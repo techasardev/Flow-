@@ -1,7 +1,5 @@
 package io.github.aedev.flow.ui
 
-internal const val ON_REPEAT_SHUFFLE_ROUTE = "widget_on_repeat_shuffle_disabled"
-internal const val WIDGET_PLAYLIST_ROUTE = "widget_playlist_disabled"
 
 import android.net.Uri
 import androidx.compose.runtime.LaunchedEffect
@@ -33,3 +31,6 @@ internal fun NavGraphBuilder.widgetPlaybackRoutes(
 ) {}
 
 internal fun NavHostController.popTransientRouteOrNavigateStart(defaultStartRoute: String) {}
+
+internal const val ON_REPEAT_SHUFFLE_ROUTE = "widget_on_repeat_shuffle_disabled"
+internal const val WIDGET_PLAYLIST_ROUTE = "widget_playlist_disabled"
