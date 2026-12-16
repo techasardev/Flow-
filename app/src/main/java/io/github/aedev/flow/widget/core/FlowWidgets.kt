@@ -79,6 +79,8 @@ object FlowWidgets {
         context: Context,
         themeSignature: String,
     ) {
+        return // disabled
+
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
         val stamp = "${BuildConfig.VERSION_CODE}|$themeSignature"
         if (context.lastWidgetPreviewStamp() == stamp) return
