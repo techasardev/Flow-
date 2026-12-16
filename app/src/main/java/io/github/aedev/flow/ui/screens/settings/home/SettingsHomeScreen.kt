@@ -84,7 +84,7 @@ internal fun SettingsHomeScreen(
     val results =
         remember(query, searchable) {
             SettingsSearch.search(query, searchable).filterNot { entry ->
-                when (val action = SettingsSearchResultAction.of(entry)) {
+                when (val action = SettingsSearchResultAction.of(entry.entry)) {
                     SettingsSearchResultAction.OpenDonations,
                     SettingsSearchResultAction.CheckForUpdates,
                     -> true
