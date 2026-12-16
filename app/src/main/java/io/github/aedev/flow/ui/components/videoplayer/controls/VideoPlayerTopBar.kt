@@ -325,7 +325,7 @@ internal fun VideoPlayerTopBar(
                     )
                 }
 
-                PlayOnButton(tint = PlayerScrimContent, buttonSize = actionButtonSize, iconSize = actionIconSize)
+                // disabled PlayOnButton
 
                 TopBarIconButton(
                     onClick = actions.onSettingsClick,

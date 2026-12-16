@@ -143,7 +143,7 @@ fun HomeScreen(
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         coroutineScope.launch { DeepFlowManager.toggle(context) }
     }
-    val logoClicks = Modifier.homeLogoClicks(homeLabel, deepFlowLabel, onClick = reselectHome, onLongClick = toggleDeepFlow)
+    val logoClicks = Modifier.homeLogoClicks(homeLabel, deepFlowLabel, onClick = reselectHome, onLongClick = {})
     OnTabReselected(FlowTab.Home.route) { headerState.show(headerSpec) }
 
     Scaffold(
@@ -174,7 +174,7 @@ fun HomeScreen(
                         if (showAppLogoIcon) {
                             {
                                 FlowHeaderLogoIcon(
-                                    isDeepFlowActive = deepFlowActive,
+                                    isDeepFlowActive = false,
                                     modifier = Modifier.size(32.dp).then(logoClicks),
                                 )
                             }

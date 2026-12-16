@@ -84,6 +84,8 @@ fun ProfileTopBarAction(
     onOpenSettingsPage: (SettingsTarget) -> Unit,
     viewModel: ProfileSwitchViewModel,
 ) {
+    return // disabled
+
     val context = LocalContext.current
     val state by viewModel.state.collectAsStateWithLifecycle()
     val running = state?.profiles?.firstOrNull { it.id == viewModel.runningId } ?: return

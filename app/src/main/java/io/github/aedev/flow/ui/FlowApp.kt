@@ -172,7 +172,7 @@ fun FlowApp(
     LaunchedEffect(Unit) {
         PendingSlice.await()
         LinkedCatchUp.await()
-        DeepFlowManager.initialize(context)
+        // disabled DeepFlowManager
         val bypass = activity?.intent?.getBooleanExtra(MainActivity.EXTRA_BENCHMARK_BYPASS_ONBOARDING, false) == true
         // A viewer who is past onboarding never waits for the engine here; everyone else asks it (#1301).
         needsOnboarding =
@@ -489,7 +489,7 @@ fun FlowApp(
                                     if (needsOnboarding == false) SubscriptionBellAlerts(snackbarHostState)
                                     LinkedSyncAlerts(snackbarHostState)
                                     SwitchRefusals(profileSwitchViewModel)
-                                    PlayOnHost(onManageDevices = { mediaNavigator.openSettings(SettingsTarget(SettingsDestination.SYNC)) })
+                                    // disabled PlayOnHost
                                     FlowSharedTransitions(enabled = !lowRamDevice) {
                                         NavHost(
                                             navController = navController,

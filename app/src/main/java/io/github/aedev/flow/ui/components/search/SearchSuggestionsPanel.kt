@@ -74,7 +74,7 @@ fun SearchSuggestionsPanel(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = flowBottomContentPadding()),
     ) {
-        if (deepFlow.showOnSearch && query.isBlank()) {
+        if (false) {
             item(key = "deepflow") {
                 FlowSwitchRow(
                     title = stringResource(R.string.deep_flow_mode_title),

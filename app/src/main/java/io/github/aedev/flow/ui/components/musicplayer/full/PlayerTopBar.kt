@@ -84,7 +84,7 @@ fun PlayerTopBar(
         },
         actions = {
             MusicCastButton(cast)
-            PlayOnButton(tint = contentColor)
+            // disabled PlayOnButton
         },
         colors =
             TopAppBarDefaults.centerAlignedTopAppBarColors(

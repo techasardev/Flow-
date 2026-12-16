@@ -6248,6 +6248,7 @@ class PlayerPreferences(
         watchHistoryPaused.first() || (isDeepFlowCurrentlyActive() && !isDeepFlowSaveToHistoryEnabled())
 
     suspend fun isDeepFlowCurrentlyActive(): Boolean {
+        return false
         val prefs = context.playerPreferencesDataStore.data.first()
         val active = prefs[Keys.DEEP_FLOW_ACTIVE] ?: false
         if (!active) return false

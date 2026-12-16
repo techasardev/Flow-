@@ -204,6 +204,9 @@ android {
     }
 
     packaging {
+        jniLibs {
+            excludes += setOf("**/libimage_processing_util_jni.so", "**/libsurface_util_jni.so")
+        }
         resources {
             excludes +=
                 listOf(

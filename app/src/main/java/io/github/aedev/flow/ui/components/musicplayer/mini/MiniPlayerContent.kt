@@ -242,7 +242,7 @@ internal fun MiniPlayerContent(
                 horizontalArrangement = Arrangement.spacedBy(2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (elsewhere != null) PlayOnButton()
+                // disabled PlayOnButton
                 MiniBarButtons(
                     buttons = barButtons(look.buttons, showPrevious, deviceFile = LocalMediaIds.isLocal(track.videoId)),
                     isPlaying = playerState.isPlaying,

@@ -158,7 +158,7 @@ class MainActivity : ComponentActivity() {
         splashController.install(installSplashScreen())
 
         super.onCreate(savedInstanceState)
-        DiscordPresenceRuntime.attachActivity(this)
+        // disabled: DiscordPresenceRuntime.attachActivity(this)
 
         window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING)
 
@@ -239,13 +239,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        DiscordPresenceRuntime.setAppForeground(true)
+        // disabled: DiscordPresenceRuntime.setAppForeground(true)
         LinkedSyncWorker.syncOnOpen(this)
     }
 
     override fun onDestroy() {
         videoLifecycleLog("onDestroy")
-        DiscordPresenceRuntime.detachActivity(this)
+        // disabled: DiscordPresenceRuntime.detachActivity(this)
         val playerManager =
             io.github.aedev.flow.player.EnhancedPlayerManager
                 .getInstance()
@@ -417,7 +417,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
-        DiscordPresenceRuntime.setAppForeground(false)
+        // disabled: DiscordPresenceRuntime.setAppForeground(false)
         super.onStop()
         FlowCrashHandler.recordPhase(
             "activity",
