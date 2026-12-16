@@ -92,7 +92,6 @@ android {
             isEnable = false
         }
     }
-    }
 
     flavorDimensions += "version"
     productFlavors {
