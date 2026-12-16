@@ -67,19 +67,19 @@ internal fun SettingsDetail(
         }
 
         SettingsDestination.TASTE -> {
-            TasteScreen(onBack = onBack, highlight = target.highlight, onNavigate = onNavigate, onOpenRecap = onOpenRecap)
+            Unit
         }
 
         SettingsDestination.HIDDEN_CONTENT -> {
-            HiddenContentScreen(onBack = onBack, highlight = target.highlight)
+            Unit
         }
 
         SettingsDestination.FAVOURITE_ARTISTS -> {
-            FavouriteArtistsScreen(onBack = onBack, highlight = target.highlight)
+            Unit
         }
 
         SettingsDestination.DISCOVER_CHANNELS -> {
-            DiscoverChannelsScreen(onBack = onBack, highlight = target.highlight)
+            Unit
         }
 
         SettingsDestination.THEME -> {
@@ -171,11 +171,11 @@ internal fun SettingsDetail(
         }
 
         SettingsDestination.PROFILES -> {
-            ProfilesScreen(onBack = onBack, highlight = target.highlight, onNavigate = onNavigate)
+            Unit
         }
 
         SettingsDestination.PROFILE_EDIT -> {
-            ProfileEditScreen(profileId = target.tab, onBack = onBack, highlight = target.highlight)
+            Unit
         }
 
         SettingsDestination.HISTORY -> {
@@ -199,7 +199,7 @@ internal fun SettingsDetail(
         }
 
         SettingsDestination.NETWORK -> {
-            NetworkSettingsScreen(onBack = onBack, highlight = target.highlight)
+            Unit
         }
 
         SettingsDestination.WELLBEING -> {

@@ -79,6 +79,13 @@ internal fun SettingsHomeScreen(
                 SettingsDestination.SECURITY,
                 SettingsDestination.SCROBBLING,
                 SettingsDestination.DISCORD_PRESENCE,
+                SettingsDestination.TASTE,
+                SettingsDestination.HIDDEN_CONTENT,
+                SettingsDestination.FAVOURITE_ARTISTS,
+                SettingsDestination.DISCOVER_CHANNELS,
+                SettingsDestination.PROFILES,
+                SettingsDestination.PROFILE_EDIT,
+                SettingsDestination.NETWORK,
             )
         }
     val results =
