@@ -300,7 +300,6 @@ class Media3MusicService : MediaLibraryService() {
     lateinit var deviceTier: DeviceTier
 
     @Inject
-    lateinit var widgetPublisher: io.github.aedev.flow.widget.nowplaying.NowPlayingWidgetPublisher
 
     @Inject
     lateinit var queueNamer: MusicQueueNamer
@@ -322,9 +321,6 @@ class Media3MusicService : MediaLibraryService() {
 
     private val prefs by lazy { PlayerPreferences(this) }
     private val lockScreenPlayer by lazy { LockScreenPlayerLauncher(this) }
-
-    @Inject
-    lateinit var widgetContentSync: dagger.Lazy<io.github.aedev.flow.widget.core.refresh.WidgetContentSync>
 
     @Inject
     lateinit var equalizerRepository: EqualizerRepository
@@ -381,7 +377,6 @@ class Media3MusicService : MediaLibraryService() {
         lifecycleScope.launch {
             io.github.aedev.flow.player.EnhancedMusicPlayerManager.isLiked.collectLatest {
                 updateNotification()
-                if (::player.isInitialized) widgetPublisher.publish(player)
             }
         }
 
@@ -749,7 +744,6 @@ class Media3MusicService : MediaLibraryService() {
                         if (!versionSwap) sessionLyrics?.load(item)
                     }
 
-                    widgetPublisher.publish(player)
                 }
 
                 override fun onTimelineChanged(
@@ -778,7 +772,6 @@ class Media3MusicService : MediaLibraryService() {
 
                 override fun onPlaybackStateChanged(playbackState: Int) {
                     onPlaybackActivityChanged(isPlaybackActive())
-                    widgetPublisher.publish(player)
                     val endsListen =
                         playbackState == Player.STATE_ENDED ||
                             (playbackState == Player.STATE_IDLE && ListenRecovery.endsOnIdle(failed = player.playerError != null))
@@ -862,7 +855,6 @@ class Media3MusicService : MediaLibraryService() {
 
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
                     onPlaybackActivityChanged(isPlaybackActive())
-                    widgetPublisher.publish(player)
                     if (isPlaying) {
                         lifecycleScope.launch {
                             HeadphoneResume.set(this@Media3MusicService, prefs.resumeFromHeadphones.first())
@@ -1053,10 +1045,6 @@ class Media3MusicService : MediaLibraryService() {
         // this service's scope is already cancelled, and the session must still land.
         musicBrain.onListenSessionAsync(track, playedMs.toDouble() / durationMs, pinnedGenre, playedMs)
         if (!alreadyScrobbled) scrobbler.onListened(track, durationMs, playedMs, startedAtMs)
-        widgetContentSync.get().run {
-            request(io.github.aedev.flow.widget.core.refresh.WidgetContentKey.ON_REPEAT)
-            request(io.github.aedev.flow.widget.core.refresh.WidgetContentKey.WEEK)
-        }
     }
 
     /**
@@ -1654,7 +1642,6 @@ class Media3MusicService : MediaLibraryService() {
         currentAudioSessionId = 0
         Log.i(TAG, "Audio session destroyed")
 
-        widgetPublisher.publishStopped()
 
         idleJob?.cancel()
         idleJob = null

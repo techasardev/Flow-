@@ -76,11 +76,6 @@ import io.github.aedev.flow.ui.screens.player.VideoPlayerViewModel
 import io.github.aedev.flow.ui.screens.playon.LocalPlayOn
 import io.github.aedev.flow.ui.screens.playon.PlayOnHost
 import io.github.aedev.flow.ui.screens.playon.remoteSlot
-import io.github.aedev.flow.ui.screens.settings.wellbeing.TIMES_UP_ROUTE
-import io.github.aedev.flow.ui.screens.settings.wellbeing.TimesUpLaunchEffect
-import io.github.aedev.flow.ui.screens.sync.linked.LinkedSyncAlerts
-import io.github.aedev.flow.ui.screens.update.UPDATE_ROUTE
-import io.github.aedev.flow.ui.screens.update.UpdateLaunchEffect
 import io.github.aedev.flow.ui.theme.ThemeMode
 import io.github.aedev.flow.ui.theme.ThemeVariant
 import io.github.aedev.flow.ui.utils.rememberPowerSaveMode
@@ -487,7 +482,6 @@ fun FlowApp(
                                     LocalNetworkOnline provides networkOnline,
                                 ) {
                                     if (needsOnboarding == false) SubscriptionBellAlerts(snackbarHostState)
-                                    LinkedSyncAlerts(snackbarHostState)
                                     SwitchRefusals(profileSwitchViewModel)
                                     // disabled PlayOnHost
                                     FlowSharedTransitions(enabled = !lowRamDevice) {
@@ -580,13 +574,7 @@ fun FlowApp(
                         IntOffset(0, -lift.roundToInt())
                     },
         )
-
-        UpdateLaunchEffect(needsOnboarding = needsOnboarding) {
-            navController.navigate(UPDATE_ROUTE) { launchSingleTop = true }
         }
-        TimesUpLaunchEffect(enabled = needsOnboarding == false && !isInPipMode) {
-            collapseExpandedPlayers()
-            navController.navigate(TIMES_UP_ROUTE) { launchSingleTop = true }
         }
 
         DonationPromptHost(

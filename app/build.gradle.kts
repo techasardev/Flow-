@@ -344,9 +344,6 @@ dependencies {
     implementation(libs.androidx.material3.adaptive.navigation)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.process)
-    implementation(libs.androidx.biometric)
-    implementation(libs.androidx.biometric.compose)
-
     // --- Image Loading ---
     implementation(libs.coil.compose)
     implementation(libs.compose.reorderable)
@@ -381,12 +378,6 @@ dependencies {
     }
     implementation(libs.ktor.server.cio)
     implementation(libs.ktor.server.websockets)
-    implementation(libs.zxing.core)
-    implementation(libs.androidx.camera.core)
-    implementation(libs.androidx.camera.camera2)
-    implementation(libs.androidx.camera.lifecycle)
-    implementation(libs.androidx.camera.view)
-
     // Serialization & JSON
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.gson)
@@ -417,8 +408,6 @@ dependencies {
     // implementation(libs.androidx.datastore) // In TOML if needed
 
     // --- Home-screen widgets (Jetpack Glance) ---
-    implementation(libs.androidx.glance.appwidget)
-    implementation(libs.androidx.glance.material3)
     implementation(libs.androidx.graphics.shapes)
 
     // --- Async & Utils ---
@@ -454,7 +443,6 @@ dependencies {
     // Han word breaker for tests; the JDK breaker does not split Han runs.
     testImplementation(libs.icu4j)
     testImplementation(libs.turbine)
-    testImplementation(libs.androidx.glance.appwidget.testing)
     testImplementation(libs.hilt.android.testing)
     kspTest(libs.hilt.android.compiler)
 

@@ -50,12 +50,8 @@ import io.github.aedev.flow.ui.screens.search.SearchScreen
 import io.github.aedev.flow.ui.screens.search.searchRoute
 import io.github.aedev.flow.ui.screens.settings.SettingsHost
 import io.github.aedev.flow.ui.screens.settings.rememberNewSettings
-import io.github.aedev.flow.ui.screens.settings.wellbeing.TIMES_UP_ROUTE
-import io.github.aedev.flow.ui.screens.settings.wellbeing.TimesUpScreen
 import io.github.aedev.flow.ui.screens.shorts.ShortsScreen
 import io.github.aedev.flow.ui.screens.subscriptions.SubscriptionsScreen
-import io.github.aedev.flow.ui.screens.update.UPDATE_ROUTE
-import io.github.aedev.flow.ui.screens.update.UpdateScreen
 import kotlinx.coroutines.flow.first
 
 @UnstableApi
@@ -120,14 +116,6 @@ fun NavGraphBuilder.flowAppGraph(
             onOpenDownloads = openDownloads,
             viewModel = homeViewModel,
         )
-    }
-
-    page(UPDATE_ROUTE) {
-        Unit
-    }
-
-    page(TIMES_UP_ROUTE) {
-        Unit
     }
 
     // Notifications Screen
@@ -351,7 +339,7 @@ fun NavGraphBuilder.flowAppGraph(
             onExit = { navController.popBackStack() },
             onOpenDonations = { navController.navigate("donations") },
             onOpenRecap = { navController.navigate(RecapRoutes.stats()) },
-            onOpenUpdate = { navController.navigate(UPDATE_ROUTE) },
+            onOpenUpdate = {},
         )
     }
 

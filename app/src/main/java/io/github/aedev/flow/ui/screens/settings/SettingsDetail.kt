@@ -33,16 +33,11 @@ import io.github.aedev.flow.ui.screens.settings.profiles.ProfilesScreen
 import io.github.aedev.flow.ui.screens.settings.quality.QualitySettingsScreen
 import io.github.aedev.flow.ui.screens.settings.region.LanguageRegionScreen
 import io.github.aedev.flow.ui.screens.settings.scrobbling.ScrobblingScreen
-import io.github.aedev.flow.ui.screens.settings.security.SecurityScreen
 import io.github.aedev.flow.ui.screens.settings.taste.DiscoverChannelsScreen
 import io.github.aedev.flow.ui.screens.settings.taste.FavouriteArtistsScreen
 import io.github.aedev.flow.ui.screens.settings.taste.HiddenContentScreen
 import io.github.aedev.flow.ui.screens.settings.taste.TasteScreen
 import io.github.aedev.flow.ui.screens.settings.topics.TopicPreferencesScreen
-import io.github.aedev.flow.ui.screens.settings.wellbeing.WellbeingScreen
-import io.github.aedev.flow.ui.screens.settings.widgets.WidgetsSettingsScreen
-import io.github.aedev.flow.ui.screens.sync.SyncScreen
-
 /**
  * The page a [SettingsTarget] opens. [onBack] is null for the root page beside the settings list,
  * where there is nothing to go back to; [onNavigate] opens a sub-page over this one.

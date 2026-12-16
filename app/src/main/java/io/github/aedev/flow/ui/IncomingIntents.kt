@@ -18,7 +18,6 @@ import io.github.aedev.flow.player.GlobalPlayerState
 import io.github.aedev.flow.ui.components.library.message
 import io.github.aedev.flow.ui.components.settings.SettingsDestination
 import io.github.aedev.flow.ui.components.settings.SettingsTarget
-import io.github.aedev.flow.ui.screens.update.UPDATE_ROUTE
 import io.github.aedev.flow.utils.PLAYLIST_FILE_MIME_TYPE
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -103,7 +102,7 @@ internal class IncomingIntents(
         }
         if (intent.getBooleanExtra(NotificationHelper.EXTRA_OPEN_UPDATE, false)) {
             intent.removeExtra(NotificationHelper.EXTRA_OPEN_UPDATE)
-            links.openRoute(UPDATE_ROUTE)
+            Unit
             return
         }
         val playlistFile = SwitchIntentQueue.heldPlaylist(activity, intent) ?: playlistFileIn(intent)
@@ -115,10 +114,10 @@ internal class IncomingIntents(
 
         val widgetRoute =
             intent.getStringExtra(
-                io.github.aedev.flow.widget.core.action.WidgetDeepLink.EXTRA_WIDGET_ROUTE,
+                "extra_widget_route_disabled",
             )
         if (widgetRoute != null) {
-            intent.removeExtra(io.github.aedev.flow.widget.core.action.WidgetDeepLink.EXTRA_WIDGET_ROUTE)
+            intent.removeExtra("extra_widget_route_disabled")
             links.openRoute(widgetRoute)
             return
         }

@@ -40,7 +40,6 @@ import io.github.aedev.flow.platform.DeviceFormFactorDetector
 import io.github.aedev.flow.player.GlobalPlayerState
 import io.github.aedev.flow.ui.FlowApp
 import io.github.aedev.flow.ui.IncomingLinks
-import io.github.aedev.flow.ui.components.applock.AppLockScreen
 import io.github.aedev.flow.ui.components.profiles.ProfileSwitchingOverlay
 import io.github.aedev.flow.ui.components.shared.AppHaptics
 import io.github.aedev.flow.ui.components.shared.ProvideChannelGroupLabels
@@ -113,7 +112,7 @@ internal fun FlowRoot(
                     report = pendingCrashLog!!,
                     onContinue = { pendingCrashLog = null },
                 )
-                if (locked) AppLockScreen(appLock)
+                Unit
             }
         }
         return
@@ -195,7 +194,7 @@ internal fun FlowRoot(
                                     },
                                 )
                             }
-                            if (showLock) AppLockScreen(appLock)
+                            Unit
                         }
                     }
                 }

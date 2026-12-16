@@ -11,7 +11,6 @@ import io.github.aedev.flow.data.model.Channel
 import io.github.aedev.flow.data.model.Playlist
 import io.github.aedev.flow.data.model.Video
 import io.github.aedev.flow.data.profile.StoreScope
-import io.github.aedev.flow.data.wellbeing.DailyLimitStore
 import io.github.aedev.flow.ui.theme.CustomTheme
 import io.github.aedev.flow.ui.theme.ThemeMode
 import io.github.aedev.flow.ui.theme.ThemeVariant
@@ -131,7 +130,7 @@ class LocalDataManager
                         MARQUEE_ENABLED.name,
                         CLASSIC_LOADING_INDICATOR.name,
                     ) +
-                    DailyLimitStore.SETTING_NAMES
+                    emptySet<String>()
 
             /** Keys in this store a backup leaves out, each with the reason. */
             internal val NOT_BACKED_UP: Map<String, String> =
@@ -140,7 +139,7 @@ class LocalDataManager
                     listOf(VIDEO_QUALITY_WIFI, VIDEO_QUALITY_CELLULAR, BACKGROUND_PLAY, TRENDING_REGION)
                         .associate { it.name to "legacy; the player settings own these names now" } +
                     DEVICE_KEY_NAMES.associateWith { "device state, kept in the device store" } +
-                    DailyLimitStore.TALLY_NAMES.associateWith { "today's watch time, not a setting" }
+                    emptySet<String>().associateWith { "today's watch time, not a setting" }
         }
 
         enum class AutoBackupFrequency { NONE, DAILY, WEEKLY, MONTHLY }
