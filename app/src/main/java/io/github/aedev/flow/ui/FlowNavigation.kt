@@ -520,10 +520,7 @@ fun NavGraphBuilder.flowAppGraph(
     }
 
     page("notes") {
-        io.github.aedev.flow.ui.screens.notes.NotesScreen(
-            onBackClick = { navController.popBackStack() },
-            onPlay = { video, startPositionMs -> playerViewModel.playVideo(video, startPositionMs = startPositionMs) },
-        )
+        Unit // disabled notes screen
     }
 
     downloadsRoutes(navController, mediaNavigator, playerViewModel, onMusicStarted)
