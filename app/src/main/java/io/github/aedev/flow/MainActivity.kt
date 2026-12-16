@@ -198,9 +198,7 @@ class MainActivity : ComponentActivity() {
         val dataManager = LocalDataManager(applicationContext)
 
         lifecycleScope.launch {
-            io.github.aedev.flow.widget.core.FlowWidgets
-                .observeThemeChanges(applicationContext)
-        }
+}
         lifecycleScope.launch(Dispatchers.Default) {
             // disabled: widgetContentSync.get().startIfPlaced()
             // disabled: nowPlayingWidgetPublisher.get().repairStalePlayback()
