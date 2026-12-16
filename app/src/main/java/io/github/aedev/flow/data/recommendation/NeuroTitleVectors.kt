@@ -117,7 +117,7 @@ internal class NeuroTitleVectors(
 
     companion object {
         /** The table shipped with the app, read once however many readers there are. */
-        private val bundled: Model? by lazy { load { NeuroTitleVectors::class.java.getResourceAsStream("/neuro/embedding/$it") } }
+        private val bundled: Model? = null
 
         private fun load(open: (String) -> InputStream?): Model? =
             try {
