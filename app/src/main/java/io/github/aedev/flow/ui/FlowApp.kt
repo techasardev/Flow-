@@ -482,6 +482,7 @@ fun FlowApp(
                                     LocalNetworkOnline provides networkOnline,
                                 ) {
                                     if (needsOnboarding == false) SubscriptionBellAlerts(snackbarHostState)
+                                    // disabled: LinkedSyncAlerts(snackbarHostState)
                                     SwitchRefusals(profileSwitchViewModel)
                                     // disabled PlayOnHost
                                     FlowSharedTransitions(enabled = !lowRamDevice) {
@@ -574,8 +575,7 @@ fun FlowApp(
                         IntOffset(0, -lift.roundToInt())
                     },
         )
-        }
-        }
+
 
         DonationPromptHost(
             enabled = needsOnboarding == false && !isInPipMode && !playerVisible,

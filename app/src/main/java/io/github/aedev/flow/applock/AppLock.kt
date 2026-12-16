@@ -21,6 +21,8 @@ class AppLock @Inject constructor() {
     fun unlock() {}
     fun onForeground() {}
     fun onBackground() {}
+    suspend fun awaitUnlocked() {}
+    fun onPictureInPictureChanged(inPip: Boolean) {}
 }
 
 fun Activity.hideFromRecentsWhenAsked(appLock: AppLock) {}

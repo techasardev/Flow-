@@ -15,7 +15,6 @@ import io.github.aedev.flow.data.music.model.toMusicTrack
 import io.github.aedev.flow.player.GlobalPlayerState
 import io.github.aedev.flow.ui.screens.music.sharedMusicPlayerViewModel
 import io.github.aedev.flow.ui.screens.player.VideoPlayerViewModel
-import io.github.aedev.flow.ui.screens.widgets.WidgetPlaybackViewModel
 
 internal const val ON_REPEAT_SHUFFLE_ROUTE = "onRepeatShuffle"
 internal const val WIDGET_PLAYLIST_ROUTE = "widgetPlaylist/{playlistId}?shuffle={shuffle}&start={start}"
@@ -25,7 +24,9 @@ internal fun widgetPlaylistRoute(
     shuffle: Boolean,
     startVideoId: String? = null,
 ): String =
-    "widgetPlaylist/${Uri.encode(playlistId)}?shuffle=$shuffle" +
+    "widgetPlaylist/${
+    // disabled widget playback
+}?shuffle=$shuffle" +
         startVideoId?.let { "&start=${Uri.encode(it)}" }.orEmpty()
 
 /** Routes a home-screen widget opens to start playback; each plays, then leaves at once. */

@@ -111,9 +111,9 @@ internal object BackgroundCheckScheduler {
                     .distinctUntilChanged()
                     .collectIndexed { index, wanted ->
                         if (wanted) {
-                            UpdateCheckWorker.schedulePeriodicCheck(context, reschedule = index > 0)
+                            // disabled: UpdateCheckWorker.schedulePeriodicCheck(context, reschedule = index > 0)
                         } else {
-                            UpdateCheckWorker.cancelScheduledChecks(context)
+                            // disabled: UpdateCheckWorker.cancelScheduledChecks(context)
                         }
                     }
             }

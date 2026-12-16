@@ -8,4 +8,5 @@ class PostSwitchWork @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
     suspend fun run() {}
+    fun runIfSwitched() {}
 }

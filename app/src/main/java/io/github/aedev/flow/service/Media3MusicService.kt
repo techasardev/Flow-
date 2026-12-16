@@ -300,8 +300,6 @@ class Media3MusicService : MediaLibraryService() {
     lateinit var deviceTier: DeviceTier
 
     @Inject
-
-    @Inject
     lateinit var queueNamer: MusicQueueNamer
 
     @Inject
@@ -377,6 +375,7 @@ class Media3MusicService : MediaLibraryService() {
         lifecycleScope.launch {
             io.github.aedev.flow.player.EnhancedMusicPlayerManager.isLiked.collectLatest {
                 updateNotification()
+                // disabled: if (::player.isInitialized) widgetPublisher.publish(player)
             }
         }
 
@@ -744,6 +743,7 @@ class Media3MusicService : MediaLibraryService() {
                         if (!versionSwap) sessionLyrics?.load(item)
                     }
 
+                    // disabled: widgetPublisher.publish(player)
                 }
 
                 override fun onTimelineChanged(
@@ -772,6 +772,7 @@ class Media3MusicService : MediaLibraryService() {
 
                 override fun onPlaybackStateChanged(playbackState: Int) {
                     onPlaybackActivityChanged(isPlaybackActive())
+                    // disabled: widgetPublisher.publish(player)
                     val endsListen =
                         playbackState == Player.STATE_ENDED ||
                             (playbackState == Player.STATE_IDLE && ListenRecovery.endsOnIdle(failed = player.playerError != null))
@@ -855,6 +856,7 @@ class Media3MusicService : MediaLibraryService() {
 
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
                     onPlaybackActivityChanged(isPlaybackActive())
+                    // disabled: widgetPublisher.publish(player)
                     if (isPlaying) {
                         lifecycleScope.launch {
                             HeadphoneResume.set(this@Media3MusicService, prefs.resumeFromHeadphones.first())
@@ -1642,6 +1644,7 @@ class Media3MusicService : MediaLibraryService() {
         currentAudioSessionId = 0
         Log.i(TAG, "Audio session destroyed")
 
+        // disabled: widgetPublisher.publishStopped()
 
         idleJob?.cancel()
         idleJob = null
