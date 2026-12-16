@@ -87,13 +87,6 @@ internal fun IntegrationsScreen(
             onEditUserId = { dialog = IntegrationsDialog.USER_ID },
             onPickColour = { colourCategory = it },
         )
-        group(key = "integrations.scrobbling.group", header = R.string.scrobbling_title) {
-            nav(
-                DestinationIndex.entry(SettingsDestination.SCROBBLING),
-                icon = Icons.Outlined.GraphicEq,
-                onClick = { onNavigate(SettingsTarget(SettingsDestination.SCROBBLING)) },
-            )
-        }
         group(key = "integrations.dearrow.group", header = R.string.player_settings_dearrow) {
             switch(IntegrationsIndex.deArrow, viewModel.deArrow, viewModel::setDeArrow, icon = Icons.Outlined.AutoFixHigh)
             // With thumbnails only, a frame is the only fallback left, so the row reads on; the stored value is kept.
@@ -127,16 +120,6 @@ internal fun IntegrationsScreen(
         )
         group(key = "integrations.dislikes.group", header = R.string.player_settings_rytd_title) {
             switch(IntegrationsIndex.dislikes, viewModel.dislikes, viewModel::setDislikes, icon = Icons.Outlined.ThumbDownOffAlt)
-        }
-        if (BuildConfig.UPDATER_ENABLED) {
-            discordSection(
-                state = discordState,
-                onEnabledChange = viewModel::setDiscordEnabled,
-                onConnect = { dialog = IntegrationsDialog.DISCORD_RISK },
-                onUnlink = viewModel::unlinkDiscord,
-                onRetry = viewModel::retryDiscord,
-                onCustomize = { onNavigate(SettingsTarget(SettingsDestination.DISCORD_PRESENCE)) },
-            )
         }
     }
 

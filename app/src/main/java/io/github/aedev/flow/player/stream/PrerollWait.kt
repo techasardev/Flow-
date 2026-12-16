@@ -12,8 +12,8 @@ import kotlinx.serialization.json.JsonPrimitive
  * later); NewTube measured the same rule on WEB_EMBED at about 0.8 of the skip offset.
  */
 internal object PrerollWait {
-    const val MAX_WAIT_MS = 8_000L
-    private const val SHARE_OF_SKIP_OFFSET = 0.8
+    const val MAX_WAIT_MS = 2_500L
+    private const val SHARE_OF_SKIP_OFFSET = 0.45
     private const val START_PLACEMENT = "AD_PLACEMENT_KIND_START"
 
     fun of(adPlacements: JsonArray?): Long {

@@ -70,7 +70,30 @@ internal fun SettingsHomeScreen(
         viewModel.refreshPersona()
         onPauseOrDispose {}
     }
-    val results = remember(query, searchable) { SettingsSearch.search(query, searchable) }
+    val hiddenDestinations =
+        remember {
+            setOf(
+                SettingsDestination.WIDGETS,
+                SettingsDestination.SYNC,
+                SettingsDestination.WELLBEING,
+                SettingsDestination.SECURITY,
+                SettingsDestination.SCROBBLING,
+                SettingsDestination.DISCORD_PRESENCE,
+            )
+        }
+    val results =
+        remember(query, searchable) {
+            SettingsSearch.search(query, searchable).filterNot { entry ->
+                when (val action = SettingsSearchResultAction.of(entry)) {
+                    SettingsSearchResultAction.OpenDonations,
+                    SettingsSearchResultAction.CheckForUpdates,
+                    -> true
+                    is SettingsSearchResultAction.OpenPage -> action.page in hiddenDestinations
+                    is SettingsSearchResultAction.OpenTarget -> action.target.destination in hiddenDestinations
+                    is SettingsSearchResultAction.Highlight -> false
+                }
+            }
+        }
 
     UpdateCheckFeedback(
         state = updateCheck,

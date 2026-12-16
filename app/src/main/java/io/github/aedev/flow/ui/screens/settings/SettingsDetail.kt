@@ -155,11 +155,11 @@ internal fun SettingsDetail(
         }
 
         SettingsDestination.SCROBBLING -> {
-            ScrobblingScreen(onBack = onBack, highlight = target.highlight)
+            Unit
         }
 
         SettingsDestination.DISCORD_PRESENCE -> {
-            DiscordCustomizeScreen(onBack = onBack, highlight = target.highlight)
+            Unit
         }
 
         SettingsDestination.BACKUP -> {
@@ -167,7 +167,7 @@ internal fun SettingsDetail(
         }
 
         SettingsDestination.SYNC -> {
-            SyncScreen(onBack = onBack)
+            Unit
         }
 
         SettingsDestination.PROFILES -> {
@@ -203,15 +203,15 @@ internal fun SettingsDetail(
         }
 
         SettingsDestination.WELLBEING -> {
-            WellbeingScreen(onBack = onBack, highlight = target.highlight)
+            Unit
         }
 
         SettingsDestination.SECURITY -> {
-            SecurityScreen(onBack = onBack, highlight = target.highlight)
+            Unit
         }
 
         SettingsDestination.WIDGETS -> {
-            WidgetsSettingsScreen(onBack = onBack, highlight = target.highlight)
+            Unit
         }
 
         SettingsDestination.ABOUT -> {

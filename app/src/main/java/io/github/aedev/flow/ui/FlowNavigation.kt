@@ -123,11 +123,11 @@ fun NavGraphBuilder.flowAppGraph(
     }
 
     page(UPDATE_ROUTE) {
-        UpdateScreen(onClose = { navController.popBackStack() })
+        Unit
     }
 
     page(TIMES_UP_ROUTE) {
-        TimesUpScreen(onClose = { navController.popBackStack() })
+        Unit
     }
 
     // Notifications Screen
