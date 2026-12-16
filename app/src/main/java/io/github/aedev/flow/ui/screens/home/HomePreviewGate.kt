@@ -30,17 +30,5 @@ internal enum class HomePreviewBlock {
 
 internal object HomePreviewGate {
     /** Null when a preview may play. */
-    fun blockOf(signals: HomePreviewSignals): HomePreviewBlock? =
-        when {
-            signals.autoplay == FeedAutoplay.OFF -> HomePreviewBlock.SETTING_OFF
-            signals.autoplay == FeedAutoplay.WIFI_ONLY && !signals.onWifi -> HomePreviewBlock.NOT_ON_WIFI
-            signals.accessibilityOn -> HomePreviewBlock.ACCESSIBILITY
-            signals.casting -> HomePreviewBlock.CASTING
-            signals.mainPlayerActive -> HomePreviewBlock.MAIN_PLAYER
-            signals.batterySaver -> HomePreviewBlock.BATTERY_SAVER
-            signals.lowRamDevice -> HomePreviewBlock.LOW_RAM
-            signals.thermalSevere -> HomePreviewBlock.THERMAL
-            !signals.foreground -> HomePreviewBlock.NOT_FOREGROUND
-            else -> null
-        }
+    fun blockOf(signals: HomePreviewSignals): HomePreviewBlock? = HomePreviewBlock.SETTING_OFF
 }

@@ -98,13 +98,11 @@ fun visibleFlowTabs(
         buildSet {
             if (visibility.home) add(FlowTab.Home)
             if (visibility.shorts) add(FlowTab.Shorts)
-            if (visibility.music) add(FlowTab.Music)
             add(FlowTab.Subscriptions)
             add(FlowTab.Library)
             if (visibility.search) add(FlowTab.Search)
             if (visibility.categories) add(FlowTab.Explore)
             if (visibility.downloads) add(FlowTab.Downloads)
-            if (visibility.localMedia) add(FlowTab.LocalMedia)
         }
     return (order + DEFAULT_NAV_TAB_ORDER)
         .distinct()

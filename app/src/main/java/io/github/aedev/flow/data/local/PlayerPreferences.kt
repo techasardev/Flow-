@@ -1924,10 +1924,7 @@ class PlayerPreferences(
     }
 
     // The top and bottom bars show the page behind them, blurred. Off by default.
-    val barBlur: Flow<Boolean> =
-        context.playerPreferencesDataStore.data
-            .map { preferences -> preferences[Keys.BAR_BLUR] ?: false }
-            .distinctUntilChanged()
+    val barBlur: Flow<Boolean> = kotlinx.coroutines.flow.flowOf(false)
 
     suspend fun setBarBlur(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->
@@ -2768,11 +2765,7 @@ class PlayerPreferences(
     }
 
     // Video Ambient Mode
-    val videoAmbientModeEnabled: Flow<Boolean> =
-        context.playerPreferencesDataStore.data
-            .map { preferences ->
-                preferences[Keys.VIDEO_AMBIENT_MODE_ENABLED] ?: false
-            }
+    val videoAmbientModeEnabled: Flow<Boolean> = kotlinx.coroutines.flow.flowOf(false)
 
     suspend fun setVideoAmbientModeEnabled(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->
@@ -2780,11 +2773,7 @@ class PlayerPreferences(
         }
     }
 
-    val videoAmbientGlowEnabled: Flow<Boolean> =
-        context.playerPreferencesDataStore.data
-            .map { preferences ->
-                preferences[Keys.VIDEO_AMBIENT_GLOW_ENABLED] ?: false
-            }
+    val videoAmbientGlowEnabled: Flow<Boolean> = kotlinx.coroutines.flow.flowOf(false)
 
     suspend fun setVideoAmbientGlowEnabled(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->
@@ -2792,11 +2781,7 @@ class PlayerPreferences(
         }
     }
 
-    val videoAmbientImmersiveEnabled: Flow<Boolean> =
-        context.playerPreferencesDataStore.data
-            .map { preferences ->
-                preferences[Keys.VIDEO_AMBIENT_IMMERSIVE_ENABLED] ?: false
-            }
+    val videoAmbientImmersiveEnabled: Flow<Boolean> = kotlinx.coroutines.flow.flowOf(false)
 
     suspend fun setVideoAmbientImmersiveEnabled(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->
@@ -2816,11 +2801,7 @@ class PlayerPreferences(
         }
     }
 
-    val videoAmbientGlowInBatterySaver: Flow<Boolean> =
-        context.playerPreferencesDataStore.data
-            .map { preferences ->
-                preferences[Keys.VIDEO_AMBIENT_GLOW_BATTERY_SAVER] ?: false
-            }
+    val videoAmbientGlowInBatterySaver: Flow<Boolean> = kotlinx.coroutines.flow.flowOf(false)
 
     suspend fun setVideoAmbientGlowInBatterySaver(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->
@@ -2829,11 +2810,7 @@ class PlayerPreferences(
     }
 
     /** Whether the ambient light follows the picture quickly instead of gliding (#2234). */
-    val videoAmbientResponsive: Flow<Boolean> =
-        context.playerPreferencesDataStore.data
-            .map { preferences ->
-                preferences[Keys.VIDEO_AMBIENT_RESPONSIVE] ?: false
-            }
+    val videoAmbientResponsive: Flow<Boolean> = kotlinx.coroutines.flow.flowOf(false)
 
     suspend fun setVideoAmbientResponsive(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->
