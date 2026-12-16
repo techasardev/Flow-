@@ -281,17 +281,7 @@
                 <action android:name="io.github.aedev.flow.action.DISMISS_NOTIFICATION" />
             </intent-filter>
         </receiver>
-
-        <!-- Restores a launcher entry after an update if the chosen icon alias no longer exists. -->
-        <receiver
-            android:name=".platform.LauncherAliasRepairReceiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-            </intent-filter>
-        </receiver>
-
-        <!-- Time Management Reminder Receiver -->
+<!-- Time Management Reminder Receiver -->
         <receiver
             android:name=".platform.ShareTargetChosenReceiver"
             android:exported="false" />
