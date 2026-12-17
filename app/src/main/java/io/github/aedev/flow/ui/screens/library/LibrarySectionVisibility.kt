@@ -16,4 +16,4 @@ internal fun visibleContentSections(
 internal fun visibleSettingsSections(
     hidden: Set<LibrarySection>,
     notesEnabled: Boolean,
-): List<LibrarySection> = LibrarySection.settingsAndData.filter { it !in hidden && (notesEnabled || it != LibrarySection.NOTES) }
+): List<LibrarySection> = LibrarySection.settingsAndData.filter { it !in hidden && it != LibrarySection.NOTES }

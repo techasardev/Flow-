@@ -112,28 +112,7 @@ fun LibraryScreen(
             contentPadding = PaddingValues(top = ListVerticalPadding, bottom = flowBottomContentPadding(ListVerticalPadding)),
             verticalArrangement = Arrangement.spacedBy(ShelfSpacing),
         ) {
-            item(key = "recap", contentType = "recap") {
-                RecapEntryCard(
-                    readyLabel =
-                        when (val ready = recapReady) {
-                            is RecapPeriod.Month -> "${ready.month.month.getDisplayName(
-                                TextStyle.FULL_STANDALONE,
-                                locale,
-                            )} ${ready.month.year}"
 
-                            is RecapPeriod.Year -> ready.year.toString()
-
-                            else -> null
-                        },
-                    onOpen = {
-                        val period = recapReady
-                        viewModel.onRecapHandled()
-                        onOpenRecap(period)
-                    },
-                    onDismiss = viewModel::onRecapHandled,
-                    modifier = Modifier.padding(horizontal = RecapCardPadding),
-                )
-            }
             val hidden = hiddenSections ?: return@LazyColumn
             val contentSections = visibleContentSections(hidden, separatePlaylistKinds, shortsEnabled)
             val settingsSections = visibleSettingsSections(hidden, notesEnabled = notesCount != null)
