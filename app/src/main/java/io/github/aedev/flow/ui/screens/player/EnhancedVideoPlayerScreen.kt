@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.screens.player
 
+import io.github.aedev.flow.ui.components.layout.FlowTopToastHost
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -326,7 +327,7 @@ internal fun EnhancedVideoPlayerScreen(
             )
         }
 
-        SnackbarHost(
+        FlowTopToastHost(
             hostState = snackbarHostState,
             modifier =
                 Modifier

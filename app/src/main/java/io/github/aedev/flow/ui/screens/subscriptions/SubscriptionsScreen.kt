@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.screens.subscriptions
 
+import io.github.aedev.flow.ui.components.layout.FlowTopToastHost
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -191,7 +192,7 @@ fun SubscriptionsScreen(
             }
         },
         snackbarHost = {
-            SnackbarHost(snackbarHostState, Modifier.floatAboveBottomChrome(LocalFlowBottomInsets.current))
+            FlowTopToastHost(snackbarHostState, Modifier.floatAboveBottomChrome(LocalFlowBottomInsets.current))
         },
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0.dp),

@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.components.settings
 
+import io.github.aedev.flow.ui.components.layout.FlowTopToastHost
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -92,7 +93,7 @@ fun SettingsPage(
             )
         },
         snackbarHost = {
-            snackbarHostState?.let { SnackbarHost(it, Modifier.floatAboveBottomChrome(LocalFlowBottomInsets.current)) }
+            snackbarHostState?.let { FlowTopToastHost(it, Modifier.floatAboveBottomChrome(LocalFlowBottomInsets.current)) }
         },
     ) { padding ->
         Column(

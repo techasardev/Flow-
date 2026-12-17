@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.screens.library
 
+import io.github.aedev.flow.ui.components.layout.FlowTopToastHost
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -222,7 +223,7 @@ fun DownloadsScreen(
             )
         },
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { if (shellSnackbar == null) SnackbarHost(snackbarHostState) },
+        snackbarHost = { if (shellSnackbar == null) FlowTopToastHost(snackbarHostState) },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             Column(Modifier.fillMaxSize()) {

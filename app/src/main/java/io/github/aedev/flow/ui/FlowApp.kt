@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui
 
+import io.github.aedev.flow.ui.components.layout.FlowTopToastHost
 import android.app.Activity
 import android.app.ActivityManager
 import androidx.compose.animation.*
@@ -562,7 +563,7 @@ fun FlowApp(
         )
 
         val keyboard = WindowInsets.ime
-        androidx.compose.material3.SnackbarHost(
+        FlowTopToastHost(
             hostState = snackbarHostState,
             modifier =
                 Modifier

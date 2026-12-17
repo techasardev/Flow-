@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.screens.shorts
 
+import io.github.aedev.flow.ui.components.layout.FlowTopToastHost
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -368,7 +369,7 @@ fun ShortsScreen(
         )
 
         if (isInPip) return@BoxWithConstraints
-        SnackbarHost(
+        FlowTopToastHost(
             hostState = snackbarHostState,
             modifier =
                 Modifier

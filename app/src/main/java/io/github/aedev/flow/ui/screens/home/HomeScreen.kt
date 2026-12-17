@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.screens.home
 
+import io.github.aedev.flow.ui.components.layout.FlowTopToastHost
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -155,7 +156,7 @@ fun HomeScreen(
         modifier = modifier.fillMaxSize().reachUnderStatusBar(),
         contentWindowInsets = WindowInsets(0.dp),
         snackbarHost = {
-            SnackbarHost(snackbarHostState, Modifier.floatAboveBottomChrome(LocalFlowBottomInsets.current))
+            FlowTopToastHost(snackbarHostState, Modifier.floatAboveBottomChrome(LocalFlowBottomInsets.current))
         },
     ) { padding ->
         FlowScrollAwayLayout(

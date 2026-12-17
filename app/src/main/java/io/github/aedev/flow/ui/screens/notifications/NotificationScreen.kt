@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.screens.notifications
 
+import io.github.aedev.flow.ui.components.layout.FlowTopToastHost
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -125,7 +126,7 @@ fun NotificationScreen(
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0.dp),
         snackbarHost = {
-            SnackbarHost(snackbarHostState, Modifier.floatAboveBottomChrome(LocalFlowBottomInsets.current))
+            FlowTopToastHost(snackbarHostState, Modifier.floatAboveBottomChrome(LocalFlowBottomInsets.current))
         },
         topBar = {
             FlowTopBar(
