@@ -27,6 +27,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,6 +65,10 @@ internal fun HomeChipRow(
     val bounds = remember { mutableStateMapOf<String, Pair<Float, Float>>() }
     var isDragging by remember { mutableStateOf(false) }
     var dragCenterX by remember { mutableFloatStateOf(0f) }
+    var hasAnimatedOnce by remember { mutableStateOf(false) }
+
+    val currentSelected by rememberUpdatedState(state.selected)
+    val currentOnSelect by rememberUpdatedState(onSelect)
 
     val activeBounds = bounds[state.selected]
     val minX = bounds.values.minOfOrNull { it.first } ?: 0f
@@ -77,16 +82,20 @@ internal fun HomeChipRow(
             activeBounds?.first ?: 0f
         }
 
-    val pillX by animateFloatAsState(
+    val animatedX by animateFloatAsState(
         targetValue = targetX,
-        animationSpec = spring(dampingRatio = 0.82f, stiffness = if (isDragging) 950f else 420f),
+        animationSpec = spring(dampingRatio = 0.85f, stiffness = if (isDragging) 1200f else 520f),
         label = "glassPillX",
     )
-    val pillW by animateFloatAsState(
+    val animatedW by animateFloatAsState(
         targetValue = activeW,
-        animationSpec = spring(dampingRatio = 0.82f, stiffness = 420f),
+        animationSpec = spring(dampingRatio = 0.85f, stiffness = 520f),
         label = "glassPillW",
     )
+
+    // First frame snaps directly to the selected tab so pill never expands from 0 on tab return
+    val pillX = if (hasAnimatedOnce) animatedX else targetX
+    val pillW = if (hasAnimatedOnce) animatedW else activeW
 
     val pillFillBrush = remember {
         Brush.verticalGradient(
@@ -117,6 +126,7 @@ internal fun HomeChipRow(
                     .pointerInput(Unit) {
                         detectHorizontalDragGestures(
                             onDragStart = { offset ->
+                                hasAnimatedOnce = true
                                 isDragging = true
                                 dragCenterX = offset.x
                             },
@@ -127,8 +137,8 @@ internal fun HomeChipRow(
                                     bounds.entries.firstOrNull { (_, pair) ->
                                         dragCenterX >= pair.first && dragCenterX <= pair.first + pair.second
                                     }?.key
-                                if (hit != null && hit != state.selected) {
-                                    onSelect(hit)
+                                if (hit != null && hit != currentSelected) {
+                                    currentOnSelect(hit)
                                 }
                             },
                             onDragEnd = { isDragging = false },
@@ -173,7 +183,10 @@ internal fun HomeChipRow(
                                 .clickable(
                                     interactionSource = interactionSource,
                                     indication = null,
-                                    onClick = { onSelect(key) },
+                                    onClick = {
+                                        hasAnimatedOnce = true
+                                        onSelect(key)
+                                    },
                                 )
                                 .padding(horizontal = 12.dp),
                     ) {

@@ -139,7 +139,7 @@ internal fun FloatingNavItem(
                     onClick = onClick,
                     role = Role.Tab,
                     interactionSource = interaction,
-                    indication = ripple(),
+                    indication = null,
                 ),
     ) { measurables, constraints ->
         val w = constraints.maxWidth

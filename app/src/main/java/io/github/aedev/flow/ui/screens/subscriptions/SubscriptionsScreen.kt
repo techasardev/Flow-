@@ -236,7 +236,7 @@ fun SubscriptionsScreen(
                 } else {
                     FlowScrollAwayLayout(
                         state = headerState,
-                        hideOnScroll = topBarHideOnScroll,
+                        hideOnScroll = showGlobalSearchAction && topBarHideOnScroll,
                         header = {
                             if (showGlobalSearchAction) {
                             FlowTopBar(
