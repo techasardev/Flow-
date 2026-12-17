@@ -123,7 +123,7 @@ internal fun ChannelContent(
             io.github.aedev.flow.data.local
                 .PlayerPreferences(context)
         }
-    val isGridView by preferences.channelIsGridView.collectAsState(initial = false)
+    val isGridView = false
     val columnPreference by preferences.homeFeedColumns.collectAsState(initial = HomeFeedColumns.AUTO)
     val coroutineScope = rememberCoroutineScope()
 

@@ -221,36 +221,7 @@ fun HomeScreen(
                         modifier =
                             Modifier
                                 .fillMaxSize()
-                                .pointerInput(chips.selected) {
-                                    awaitPointerEventScope {
-                                        while (true) {
-                                            val down = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Final)
-                                            val first = down.changes.firstOrNull { it.pressed } ?: continue
-                                            val startX = first.position.x
-                                            val startY = first.position.y
-                                            var lastX = startX
-                                            var lastY = startY
-                                            while (true) {
-                                                val ev = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Final)
-                                                val ch = ev.changes.firstOrNull { it.id == first.id } ?: break
-                                                lastX = ch.position.x
-                                                lastY = ch.position.y
-                                                if (!ch.pressed) break
-                                            }
-                                            val dx = lastX - startX
-                                            val dy = lastY - startY
-                                            if (kotlin.math.abs(dx) > 140f && kotlin.math.abs(dx) > kotlin.math.abs(dy) * 1.8f) {
-                                                val keys = FUSION_TOP_TABS.map { it.first }
-                                                val idx = keys.indexOf(chips.selected).coerceAtLeast(0)
-                                                if (dx < 0f && idx < keys.lastIndex) {
-                                                    viewModel.selectChip(keys[idx + 1])
-                                                } else if (dx > 0f && idx > 0) {
-                                                    viewModel.selectChip(keys[idx - 1])
-                                                }
-                                            }
-                                        }
-                                    }
-                                },
+                                ,
                     ) {
                         if (chips.selected == HomeChip.RecentlyUploaded.key) {
                             SubscriptionsScreen(
