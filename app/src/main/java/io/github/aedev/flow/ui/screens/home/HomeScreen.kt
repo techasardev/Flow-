@@ -192,7 +192,7 @@ fun HomeScreen(
                         }
                     },
                 )
-                if (homeFeedEnabled && chips.chips.size > 1) {
+                if (homeFeedEnabled) {
                     HomeChipRow(
                         state = chips,
                         onSelect = { key ->

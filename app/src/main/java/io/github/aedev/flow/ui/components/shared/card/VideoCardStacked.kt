@@ -50,12 +50,12 @@ internal fun VideoCardStacked(
             modifier
                 .fillMaxWidth()
                 .videoCardClickable(state, onClick)
-                ,
+                .then(if (useInternalPadding) Modifier.padding(horizontal = density.inset) else Modifier),
     ) {
         VideoCardThumbnail(
             state = state,
             isUpcoming = video.isUpcoming,
-            shape = RectangleShape,
+            shape = stackedThumbnailShape(dense, fullBleed),
             modifier = Modifier.fillMaxWidth(),
         )
 
