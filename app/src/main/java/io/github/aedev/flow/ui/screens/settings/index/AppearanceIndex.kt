@@ -262,15 +262,7 @@ internal object AppearanceIndex {
 
     val all =
         listOf(
-            skeletonGradient,
-            loadingAnimation,
-            barBlur,
-            marquee,
-            classicLoadingIndicator,
             haptics,
-            hapticsIgnoreSystem,
-            highlightNewSettings,
-            highlightNewSettingsDays,
             homeViewMode,
             homeColumns,
             libraryPreviews,
@@ -506,7 +498,7 @@ internal object ThemeIndex {
             availability = SettingAvailability.MinSdk(android.os.Build.VERSION_CODES.S),
         )
 
-    val all = listOf(followSystem, lightModeTheme, darkModeTheme, darkModeStyle, style, palettes, materialYou)
+    val all = listOf(palettes)
 }
 
 internal object CustomThemeIndex {
@@ -602,5 +594,5 @@ internal object FontIndex {
             destination = page,
         )
 
-    val all = listOf(font, customFile)
+    val all = emptyList<SettingEntry>()
 }

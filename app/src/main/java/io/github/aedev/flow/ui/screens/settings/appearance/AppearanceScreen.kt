@@ -150,57 +150,10 @@ internal fun AppearanceScreen(
                 icon = Icons.Outlined.Palette,
                 onClick = { onNavigate(SettingsTarget(SettingsDestination.THEME)) },
             )
-            nav(
-                DestinationIndex.entry(SettingsDestination.FONT),
-                value = fontSummary,
-                icon = Icons.Outlined.TextFields,
-                onClick = { onNavigate(SettingsTarget(SettingsDestination.FONT)) },
-            )
-            switch(
-                AppearanceIndex.skeletonGradient,
-                viewModel.skeletonGradient,
-                viewModel::setSkeletonGradient,
-                icon = Icons.Outlined.Gradient,
-            )
-            choice(AppearanceIndex.loadingAnimation, onClick = { showLoadingAnimationDialog = true }, icon = Icons.Outlined.Animation) {
-                val animation by viewModel.loadingAnimation.collectAsStateWithLifecycle()
-                stringResource(loadingAnimationLabel(animation))
-            }
-            if (backdropBlurSupported) {
-                switch(AppearanceIndex.barBlur, viewModel.barBlur, viewModel::setBarBlur, icon = Icons.Outlined.BlurOn)
-            }
-            switch(
-                AppearanceIndex.marquee,
-                viewModel.marqueeEnabled,
-                viewModel::setMarqueeEnabled,
-                icon = Icons.Outlined.TextRotationNone,
-            )
-            switch(
-                AppearanceIndex.classicLoadingIndicator,
-                viewModel.classicLoadingIndicator,
-                viewModel::setClassicLoadingIndicator,
-                icon = Icons.Outlined.Autorenew,
-            )
+            
+
             switch(AppearanceIndex.haptics, haptics, viewModel::setHaptics, icon = Icons.Outlined.Vibration)
-            switch(
-                AppearanceIndex.hapticsIgnoreSystem,
-                viewModel.hapticsIgnoreSystem,
-                viewModel::setHapticsIgnoreSystem,
-                enabled = haptics,
-                icon = Icons.Outlined.EdgesensorHigh,
-            )
-            switch(
-                AppearanceIndex.highlightNewSettings,
-                viewModel.newSettingsHighlight,
-                viewModel::setNewSettingsHighlight,
-                icon = Icons.Outlined.FiberNew,
-            )
-            if (highlightNewSettings) {
-                choice(AppearanceIndex.highlightNewSettingsDays, onClick = { showNewSettingsDialog = true }, icon = Icons.Outlined.Timer) {
-                    val hours by viewModel.newSettingsHours.collectAsStateWithLifecycle()
-                    newSettingsWindowLabel(hours)
-                }
-            }
+
         }
         group(key = "appearance.layout", header = R.string.settings_section_layout) {
             toggleGroup(AppearanceIndex.homeViewMode, viewModeOptions, homeViewMode, viewModel::setHomeViewMode)
@@ -240,27 +193,9 @@ internal fun AppearanceScreen(
         }
     }
 
-    if (showNewSettingsDialog) {
-        val hours by viewModel.newSettingsHours.collectAsStateWithLifecycle()
-        FlowChoiceDialog(
-            title = stringResource(R.string.settings_highlight_new_days_title),
-            options = NewSettingsPolicy.HOUR_OPTIONS.map { FlowChoice(it, newSettingsWindowLabel(it)) },
-            selected = hours,
-            onSelect = viewModel::setNewSettingsHours,
-            onDismiss = { showNewSettingsDialog = false },
-        )
-    }
 
-    if (showLoadingAnimationDialog) {
-        val animation by viewModel.loadingAnimation.collectAsStateWithLifecycle()
-        FlowChoiceDialog(
-            title = stringResource(R.string.settings_loading_animation_title),
-            options = LoadingAnimation.entries.map { FlowChoice(it, stringResource(loadingAnimationLabel(it))) },
-            selected = animation,
-            onSelect = viewModel::setLoadingAnimation,
-            onDismiss = { showLoadingAnimationDialog = false },
-        )
-    }
+
+
 
 }
 

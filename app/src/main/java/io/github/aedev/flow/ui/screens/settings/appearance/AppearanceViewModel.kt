@@ -43,8 +43,8 @@ class AppearanceViewModel
         private val localDataManager: LocalDataManager,
         fontPreferences: AppFontPreferences,
     ) : SettingsViewModel() {
-        val themeMode = localDataManager.themeMode.asState(ThemeMode.SYSTEM)
-        val themeVariant = localDataManager.themeVariant.asState(ThemeVariant.DARK)
+        val themeMode = localDataManager.themeMode.asState(ThemeMode.DARK)
+        val themeVariant = localDataManager.themeVariant.asState(ThemeVariant.AMOLED)
         val customThemeName = localDataManager.activeCustomTheme.map { it?.name }.asState(null)
         val interfaceMode = uiModePreferences.mode.asState(AppUiMode.AUTOMATIC)
         val font = fontPreferences.selection.asState(AppFontSelection())
