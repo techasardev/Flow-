@@ -157,13 +157,6 @@ internal fun AppearanceScreen(
                 onClick = { onNavigate(SettingsTarget(SettingsDestination.FONT)) },
             )
             nav(
-                AppearanceIndex.appIcon,
-                value = iconSummary,
-                icon = Icons.Outlined.AppShortcut,
-                showChevron = false,
-                onClick = { showIconDialog = true },
-            )
-            nav(
                 AppearanceIndex.interfaceMode,
                 value = interfaceSummary,
                 icon = Icons.Outlined.Tv,

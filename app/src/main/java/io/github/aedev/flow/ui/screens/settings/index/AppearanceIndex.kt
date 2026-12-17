@@ -262,7 +262,6 @@ internal object AppearanceIndex {
 
     val all =
         listOf(
-            appIcon,
             interfaceMode,
             skeletonGradient,
             loadingAnimation,
