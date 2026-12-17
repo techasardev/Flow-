@@ -7,6 +7,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -24,13 +25,17 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
@@ -59,14 +64,28 @@ internal fun HomeChipRow(
 ) {
     val density = LocalDensity.current
     val bounds = remember { mutableStateMapOf<String, Pair<Float, Float>>() }
+    var isDragging by remember { mutableStateOf(false) }
+    var dragCenterX by remember { mutableFloatStateOf(0f) }
+
     val activeBounds = bounds[state.selected]
+    val minX = bounds.values.minOfOrNull { it.first } ?: 0f
+    val maxRight = bounds.values.maxOfOrNull { it.first + it.second } ?: 0f
+    val activeW = activeBounds?.second ?: 0f
+
+    val targetX =
+        if (isDragging && activeW > 0f) {
+            (dragCenterX - activeW / 2f).coerceIn(minX, (maxRight - activeW).coerceAtLeast(minX))
+        } else {
+            activeBounds?.first ?: 0f
+        }
+
     val pillX by animateFloatAsState(
-        targetValue = activeBounds?.first ?: 0f,
-        animationSpec = spring(dampingRatio = 0.82f, stiffness = 420f),
+        targetValue = targetX,
+        animationSpec = spring(dampingRatio = 0.82f, stiffness = if (isDragging) 900f else 420f),
         label = "glassPillX",
     )
     val pillW by animateFloatAsState(
-        targetValue = activeBounds?.second ?: 0f,
+        targetValue = activeW,
         animationSpec = spring(dampingRatio = 0.82f, stiffness = 420f),
         label = "glassPillW",
     )
@@ -97,7 +116,28 @@ internal fun HomeChipRow(
                     .fillMaxWidth()
                     .height(ChipRowHeight)
                     .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 12.dp),
+                    .padding(horizontal = 12.dp)
+                    .pointerInput(Unit) {
+                        detectHorizontalDragGestures(
+                            onDragStart = { offset ->
+                                isDragging = true
+                                dragCenterX = offset.x
+                            },
+                            onHorizontalDrag = { change, _ ->
+                                change.consume()
+                                dragCenterX = change.position.x
+                                val hit =
+                                    bounds.entries.firstOrNull { (_, pair) ->
+                                        dragCenterX >= pair.first && dragCenterX <= pair.first + pair.second
+                                    }?.key
+                                if (hit != null && hit != state.selected) {
+                                    onSelect(hit)
+                                }
+                            },
+                            onDragEnd = { isDragging = false },
+                            onDragCancel = { isDragging = false },
+                        )
+                    },
             contentAlignment = Alignment.CenterStart,
         ) {
             if (pillW > 0f) {
@@ -121,7 +161,7 @@ internal fun HomeChipRow(
                     val interactionSource = remember { MutableInteractionSource() }
                     val textColor by animateColorAsState(
                         targetValue = if (selected) Color.White else Color.White.copy(alpha = 0.66f),
-                        animationSpec = tween(160),
+                        animationSpec = tween(150),
                         label = "tabTextColor",
                     )
                     Box(

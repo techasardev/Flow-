@@ -9,19 +9,15 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.SnackbarData
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -35,7 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -61,6 +56,8 @@ fun FlowTopToastHost(
             visible = false
             delay(16)
             visible = true
+            delay(2000)
+            current.dismiss()
         } else {
             visible = false
             delay(260)
@@ -72,23 +69,6 @@ fun FlowTopToastHost(
 
     val data = displayed ?: return
 
-    val fillBrush = remember {
-        Brush.verticalGradient(
-            colors = listOf(
-                Color(0xF21B1B1F),
-                Color(0xEB0E0E11),
-            ),
-        )
-    }
-    val borderBrush = remember {
-        Brush.verticalGradient(
-            colors = listOf(
-                Color.White.copy(alpha = 0.28f),
-                Color.White.copy(alpha = 0.08f),
-            ),
-        )
-    }
-
     Popup(
         alignment = Alignment.TopCenter,
         properties = PopupProperties(focusable = false, clippingEnabled = false),
@@ -98,7 +78,7 @@ fun FlowTopToastHost(
                 Modifier
                     .fillMaxWidth()
                     .statusBarsPadding()
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
             contentAlignment = Alignment.TopCenter,
         ) {
             AnimatedVisibility(
@@ -107,62 +87,48 @@ fun FlowTopToastHost(
                     slideInVertically(
                         initialOffsetY = { -it * 2 },
                         animationSpec = spring(dampingRatio = 0.80f, stiffness = 380f),
-                    ) + fadeIn(animationSpec = tween(180)),
+                    ) + fadeIn(animationSpec = tween(160)),
                 exit =
                     slideOutVertically(
                         targetOffsetY = { -it * 2 },
-                        animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
-                    ) + fadeOut(animationSpec = tween(180)),
+                        animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing),
+                    ) + fadeOut(animationSpec = tween(160)),
             ) {
                 Row(
                     modifier =
                         Modifier
-                            .widthIn(min = 160.dp, max = 380.dp)
-                            .shadow(elevation = 14.dp, shape = CircleShape, clip = false)
-                            .clip(CircleShape)
-                            .background(fillBrush, CircleShape)
-                            .border(0.85.dp, borderBrush, CircleShape)
+                            .fillMaxWidth()
+                            .widthIn(max = 420.dp)
+                            .shadow(elevation = 10.dp, shape = RoundedCornerShape(12.dp), clip = false)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Color(0xFF1F1F1F))
                             .clickable { data.dismiss() }
-                            .padding(start = 14.dp, end = if (data.visuals.actionLabel != null) 8.dp else 16.dp, top = 10.dp, bottom = 10.dp),
+                            .padding(horizontal = 16.dp, vertical = 13.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .size(7.dp)
-                                .background(Color(0xFFFF0033), CircleShape),
-                    )
                     Text(
                         text = data.visuals.message,
                         color = Color.White,
-                        fontSize = 13.5.sp,
-                        fontWeight = FontWeight.Medium,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Normal,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
+                        modifier = Modifier.weight(1f),
                     )
                     val action = data.visuals.actionLabel
                     if (action != null) {
-                        Spacer(modifier = Modifier.width(2.dp))
-                        Box(
+                        Text(
+                            text = action,
+                            color = Color(0xFF3EA6FF),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
                             modifier =
                                 Modifier
-                                    .clip(CircleShape)
-                                    .background(Color(0xFFFF0033).copy(alpha = 0.22f), CircleShape)
-                                    .border(0.7.dp, Color(0xFFFF3355).copy(alpha = 0.55f), CircleShape)
                                     .clickable { data.performAction() }
-                                    .padding(horizontal = 12.dp, vertical = 5.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = action,
-                                color = Color(0xFFFF4D6A),
-                                fontSize = 12.5.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                            )
-                        }
+                                    .padding(start = 16.dp),
+                        )
                     }
                 }
             }
