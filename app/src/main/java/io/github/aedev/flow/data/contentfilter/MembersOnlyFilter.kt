@@ -37,7 +37,7 @@ class MembersOnlyFilter(
 
 val Video.isMembersOnly: Boolean get() = membersOnlyText != null
 
-fun FeedItem.isMembersOnly(): Boolean = videoOrNull()?.isMembersOnly == true
+fun FeedItem.isMembersOnly(): Boolean = videoOrNull()?.let { it.isMembersOnly || it.isAdultContent() } == true
 
 /** A shelf left with nothing is dropped rather than drawn as an empty header, as for Shorts. */
 fun List<FeedShelf>.withoutMembersOnly(): List<FeedShelf> =

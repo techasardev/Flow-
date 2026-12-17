@@ -226,17 +226,8 @@ fun DownloadsScreen(
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             Column(Modifier.fillMaxSize()) {
-                LibraryKindHeader(
-                    query = uiState.query,
-                    onQueryChange = viewModel::setQuery,
-                    placeholder = stringResource(R.string.downloads_search_hint),
-                    selectedKind = selectedKind,
-                    onKindSelected = {
-                        exitSelection()
-                        selectedKind = it
-                    },
-                    trailing = if (sortInHeader) sortChip else null,
-                )
+                // LibraryKindHeader removed
+
                 val hasNothing =
                     uiState.totalVideoCount == 0 &&
                         uiState.totalMusicCount == 0 &&

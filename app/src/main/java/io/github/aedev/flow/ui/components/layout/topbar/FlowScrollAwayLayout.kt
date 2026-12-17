@@ -140,7 +140,7 @@ fun FlowScrollAwayLayout(
                     drawContent()
                     // Only where the header has left the status bar: over the header it would darken a blurred one.
                     val headerBottom = (headerHeightPx + state.barState.heightOffset).coerceIn(0f, statusBarTopPx.toFloat())
-                    drawRect(scrim, topLeft = Offset(0f, headerBottom), size = Size(size.width, statusBarTopPx - headerBottom))
+                    // Transparent status bar: scrim removed
                 },
     ) {
         Box(if (blur) Modifier.fillMaxSize().backdropSource(backdrop) else Modifier.fillMaxSize()) {

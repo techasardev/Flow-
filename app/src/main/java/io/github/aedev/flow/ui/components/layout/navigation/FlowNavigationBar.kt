@@ -16,6 +16,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringResource
@@ -46,8 +49,9 @@ internal fun FlowNavigationBar(
     blur: BarBackdrop? = null,
 ) {
     val container = MaterialTheme.colorScheme.surface
+    val topBorderModifier = Modifier.drawBehind { drawLine(Color.White.copy(alpha = 0.16f), Offset(0f, 0f), Offset(size.width, 0f), strokeWidth = 0.75.dp.toPx()) }
     val barModifier =
-        modifier.then(
+        modifier.then(topBorderModifier).then(
             if (blur == null) {
                 Modifier
             } else {
@@ -62,7 +66,8 @@ internal fun FlowNavigationBar(
         )
     val containerColor = if (blur == null) container else Color.Transparent
     val horizontalItems = LocalWindowSizeClass.current.isMediumWidth
-    val (barTabs, overflowTabs) = splitTabsForOverflow(tabs, MAX_BAR_TABS)
+    val barTabs = listOf(FlowTab.Home, FlowTab.Shorts, FlowTab.Downloads, FlowTab.Library)
+    val overflowTabs = emptyList<FlowTab>()
 
     if (!horizontalItems) {
         val moreName = stringResource(R.string.nav_more)
@@ -85,8 +90,8 @@ internal fun FlowNavigationBar(
                 slots = slots,
                 open = open,
                 labels = labels,
-                scrubEnabled = scrub,
-                bouncy = bouncy,
+                scrubEnabled = false,
+                bouncy = false,
                 onSelect = { index -> slots.getOrNull(index)?.tab?.let(onTabSelected) },
                 overflowMenu = { expanded, onDismiss ->
                     FlowTabOverflowMenu(

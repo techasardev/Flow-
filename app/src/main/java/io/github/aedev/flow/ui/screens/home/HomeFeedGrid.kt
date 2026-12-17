@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.aedev.flow.R
 import io.github.aedev.flow.data.local.VideoHistoryEntry
+import io.github.aedev.flow.data.contentfilter.isAdultContent
 import io.github.aedev.flow.data.model.Video
 import io.github.aedev.flow.ui.components.FeedGridLayout
 import io.github.aedev.flow.ui.components.home.ContinueWatchingShelf
@@ -52,15 +53,15 @@ internal fun HomeFeedGrid(
     showShorts: Boolean = true,
     topPadding: Dp = 0.dp,
 ) {
-    val videos = uiState.videos
+    val videos = uiState.videos.filterNot { it.isShort || it.isAdultContent() || it.title.contains("#short", ignoreCase = true) || it.title.contains("#reel", ignoreCase = true) }
     val channelMemoryReason = stringResource(R.string.home_reason_channel_memory)
     val rows =
         remember(videos, feedLayout.columns, uiState.continueWatchingVideos.isNotEmpty(), showShorts && uiState.shorts.isNotEmpty()) {
             homeFeedRows(
                 videos = videos,
                 columns = feedLayout.columns,
-                showContinueWatching = uiState.continueWatchingVideos.isNotEmpty(),
-                showShorts = showShorts && uiState.shorts.isNotEmpty(),
+                showContinueWatching = false,
+                showShorts = false,
             )
         }
     val plan =
