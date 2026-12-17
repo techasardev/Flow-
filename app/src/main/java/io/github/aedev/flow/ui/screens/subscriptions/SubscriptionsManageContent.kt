@@ -120,28 +120,8 @@ internal fun SubscriptionsManageContent(
     )
 
     Column(modifier = modifier.fillMaxSize()) {
-        FlowConnectedToggleGroup(
-            options =
-                listOf(
-                    FlowToggleOption(
-                        value = 0,
-                        label = stringResource(R.string.video),
-                        icon = Icons.Default.OndemandVideo,
-                    ),
-                    FlowToggleOption(
-                        value = 1,
-                        label = stringResource(R.string.subscriptions_music_chip_label),
-                        icon = Icons.Default.MusicNote,
-                    ),
-                ),
-            selected = selectedTabIndex,
-            onSelected = { onShowsMusicChange(it == 1) },
-            modifier =
-                Modifier.padding(
-                    horizontal = ContentHorizontalPadding,
-                    vertical = SelectorVerticalPadding,
-                ),
-        )
+        // Video/Music pills removed
+
 
         LazyColumn(
             state = listState,

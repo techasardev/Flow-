@@ -8,6 +8,7 @@ import io.github.aedev.flow.data.local.LikedVideosRepository
 import io.github.aedev.flow.data.local.SubscriptionRepository
 import io.github.aedev.flow.data.local.ViewHistory
 import io.github.aedev.flow.data.local.dao.VideoDao
+import io.github.aedev.flow.data.contentfilter.isAdultContent
 import io.github.aedev.flow.data.model.Video
 import io.github.aedev.flow.data.recommendation.ChannelMemoryRepository
 import io.github.aedev.flow.data.recommendation.FeedExclusions
@@ -209,12 +210,22 @@ class HomeChipFeeds
             when (chip) {
                 HomeChip.All -> ChipFeed.Empty
                 is HomeChip.Interest -> videos(interestVideos(chip.interest))
-                HomeChip.NewToYou -> videos(newToYou())
+                HomeChip.NewToYou -> videos(fusionTabVideos(listOf("trending india", "tech news hindi", "science documentary hindi")))
                 HomeChip.RecentlyUploaded -> videos(recentlyUploaded())
                 HomeChip.Mixes -> mixes().let { if (it.isEmpty()) ChipFeed.Empty else ChipFeed.Mixes(it) }
-                HomeChip.Live -> videos(live())
-                HomeChip.Watched -> videos(watchAgainVideos(HomeChipParams.MAX_VIDEOS))
+                HomeChip.Live -> videos(fusionTabVideos(listOf("hindi cartoon full episode", "motu patlu full episode", "kids cartoon hindi")))
+                HomeChip.Watched -> videos(fusionTabVideos(listOf("islamic bayan", "quran tilawat", "naat sharif")))
             }
+
+        private suspend fun fusionTabVideos(queries: List<String>): List<Video> {
+            val found =
+                search(queries)
+                    .distinctBy { it.id }
+                    .filterValid()
+                    .filterNot { it.isShort || it.isAdultContent() }
+                    .take(30)
+            return if (found.isEmpty()) found else withSubscriptionAvatars(found)
+        }
 
         private fun videos(list: List<Video>): ChipFeed = if (list.isEmpty()) ChipFeed.Empty else ChipFeed.Videos(list)
 

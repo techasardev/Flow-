@@ -127,7 +127,7 @@ internal fun FlowNavigationBar(
                     verticalArrangement = Arrangement.Center,
                 ) {
                     Icon(
-                        imageVector = tab.ytIcon(selected),
+                        imageVector = tab.icon(selected),
                         contentDescription = stringResource(tab.labelRes),
                         tint = contentColor,
                         modifier = Modifier.size(24.dp),
