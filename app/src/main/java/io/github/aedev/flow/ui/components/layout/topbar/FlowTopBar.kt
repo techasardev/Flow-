@@ -96,7 +96,7 @@ fun FlowTopBar(
         }
 
     TopAppBar(
-        expandedHeight = 50.dp,
+        expandedHeight = 58.dp,
         modifier = modifier,
         title = title,
         navigationIcon = {

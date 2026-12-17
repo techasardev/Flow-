@@ -2,12 +2,15 @@ package io.github.aedev.flow.ui.components.layout.navigation
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,16 +18,10 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Slideshow
-import androidx.compose.material.icons.filled.VideoLibrary
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Slideshow
-import androidx.compose.material.icons.outlined.VideoLibrary
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,7 +32,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -65,11 +61,6 @@ internal fun FlowNavigationBar(
     blur: BarBackdrop? = null,
 ) {
     val activeIdx = LOCKED_TABS.indexOf(selectedTab).coerceAtLeast(0)
-    val animatedPos by animateFloatAsState(
-        targetValue = activeIdx.toFloat(),
-        animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing),
-        label = "ytNavRedLine",
-    )
 
     Column(
         modifier =
@@ -77,87 +68,91 @@ internal fun FlowNavigationBar(
                 .fillMaxWidth()
                 .background(Color.Black)
                 .drawBehind {
-                    val borderH = 0.75.dp.toPx()
                     drawLine(
-                        color = Color.White.copy(alpha = 0.16f),
+                        color = Color.White.copy(alpha = 0.14f),
                         start = Offset(0f, 0f),
                         end = Offset(size.width, 0f),
-                        strokeWidth = borderH,
-                    )
-                    val tabW = size.width / LOCKED_TABS.size.toFloat()
-                    val redW = tabW * 0.42f
-                    val startX = animatedPos * tabW + (tabW - redW) / 2f
-                    drawLine(
-                        color = Color(0xFFFF0033),
-                        start = Offset(startX, borderH),
-                        end = Offset(startX + redW, borderH),
-                        strokeWidth = 2.dp.toPx(),
+                        strokeWidth = 0.75.dp.toPx(),
                     )
                 }
                 .navigationBarsPadding(),
     ) {
-        Row(
+        BoxWithConstraints(
             modifier =
                 Modifier
                     .fillMaxWidth()
                     .height(52.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            contentAlignment = Alignment.CenterStart,
         ) {
-            LOCKED_TABS.forEach { tab ->
-                val selected = tab == selectedTab
-                val contentColor by animateColorAsState(
-                    targetValue = if (selected) Color.White else Color(0xFFB0B0B0),
-                    animationSpec = tween(durationMillis = 160, easing = FastOutSlowInEasing),
-                    label = "ytNavColor",
-                )
-                val interactionSource = remember { MutableInteractionSource() }
-                val showLabel = labels.shows(selected)
+            val tabW = maxWidth / LOCKED_TABS.size
+            val pillW = 62.dp
+            val pillOffset by animateDpAsState(
+                targetValue = tabW * activeIdx + (tabW - pillW) / 2f,
+                animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
+                label = "navGlassPillOffset",
+            )
 
-                Column(
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .clickable(
-                                interactionSource = interactionSource,
-                                indication = null,
-                                onClick = { onTabSelected(tab) },
-                            ),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    Icon(
-                        imageVector = tab.icon(selected),
-                        contentDescription = stringResource(tab.labelRes),
-                        tint = contentColor,
-                        modifier = Modifier.size(24.dp),
+            Box(
+                modifier =
+                    Modifier
+                        .offset(x = pillOffset)
+                        .width(pillW)
+                        .height(38.dp)
+                        .background(Color.White.copy(alpha = 0.14f), CircleShape)
+                        .border(0.8.dp, Color.White.copy(alpha = 0.22f), CircleShape),
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth().fillMaxHeight(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                LOCKED_TABS.forEach { tab ->
+                    val selected = tab == selectedTab
+                    val contentColor by animateColorAsState(
+                        targetValue = if (selected) Color.White else Color(0xFFB0B0B0),
+                        animationSpec = tween(durationMillis = 160, easing = FastOutSlowInEasing),
+                        label = "ytNavColor",
                     )
-                    if (showLabel) {
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = stringResource(tab.labelRes),
-                            color = contentColor,
-                            fontSize = 10.sp,
-                            lineHeight = 12.sp,
-                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                    val interactionSource = remember { MutableInteractionSource() }
+                    val showLabel = labels.shows(selected)
+
+                    Column(
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .clickable(
+                                    interactionSource = interactionSource,
+                                    indication = null,
+                                    onClick = { onTabSelected(tab) },
+                                ),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        Icon(
+                            imageVector = tab.icon(selected),
+                            contentDescription = stringResource(tab.labelRes),
+                            tint = contentColor,
+                            modifier = Modifier.size(23.dp),
                         )
+                        if (showLabel) {
+                            Spacer(modifier = Modifier.height(1.dp))
+                            Text(
+                                text = stringResource(tab.labelRes),
+                                color = contentColor,
+                                fontSize = 10.sp,
+                                lineHeight = 11.sp,
+                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                 }
             }
         }
     }
 }
-
-private fun FlowTab.ytIcon(selected: Boolean): ImageVector =
-    when (this) {
-        FlowTab.Home -> if (selected) Icons.Filled.Home else Icons.Outlined.Home
-        FlowTab.Shorts -> if (selected) Icons.Filled.Slideshow else Icons.Outlined.Slideshow
-        FlowTab.Downloads -> if (selected) Icons.Filled.Download else Icons.Outlined.Download
-        FlowTab.Library -> if (selected) Icons.Filled.VideoLibrary else Icons.Outlined.VideoLibrary
-        else -> if (selected) Icons.Filled.Home else Icons.Outlined.Home
-    }
 
 internal fun NavBarLabels.shows(selected: Boolean): Boolean =
     when (this) {

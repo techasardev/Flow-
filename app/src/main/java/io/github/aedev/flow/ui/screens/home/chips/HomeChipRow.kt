@@ -5,34 +5,41 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
 
-private val ChipRowHeight = 38.dp
-private val ChipRowPadding = 14.dp
-private val ChipSpacing = 22.dp
+private val ChipRowHeight = 42.dp
+private val PillHeight = 32.dp
 
 internal val FUSION_TOP_TABS = listOf(
     HomeChip.All.key to "Home",
@@ -48,63 +55,78 @@ internal fun HomeChipRow(
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.fillMaxWidth()) {
-        LazyRow(
-            modifier = Modifier.fillMaxWidth().height(ChipRowHeight),
-            contentPadding = PaddingValues(horizontal = ChipRowPadding),
-            horizontalArrangement = Arrangement.spacedBy(ChipSpacing),
-            verticalAlignment = Alignment.CenterVertically,
+    val density = LocalDensity.current
+    val bounds = remember { mutableStateMapOf<String, Pair<Float, Float>>() }
+    val activeBounds = bounds[state.selected]
+    val pillX by animateFloatAsState(
+        targetValue = activeBounds?.first ?: 0f,
+        animationSpec = tween(220, easing = FastOutSlowInEasing),
+        label = "glassPillX",
+    )
+    val pillW by animateFloatAsState(
+        targetValue = activeBounds?.second ?: 0f,
+        animationSpec = tween(220, easing = FastOutSlowInEasing),
+        label = "glassPillW",
+    )
+
+    Column(modifier = modifier.fillMaxWidth().background(Color.Black)) {
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(ChipRowHeight)
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 12.dp),
+            contentAlignment = Alignment.CenterStart,
         ) {
-            items(FUSION_TOP_TABS, key = { it.first }) { (key, label) ->
-                val selected = state.selected == key
-                val interactionSource = remember { MutableInteractionSource() }
-                val textColor by animateColorAsState(
-                    targetValue = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-                    animationSpec = tween(160, easing = FastOutSlowInEasing),
-                    label = "tabTextColor",
-                )
-                val scale by animateFloatAsState(
-                    targetValue = if (selected) 1.08f else 1.0f,
-                    animationSpec = tween(160, easing = FastOutSlowInEasing),
-                    label = "tabScale",
-                )
-                val indicatorScale by animateFloatAsState(
-                    targetValue = if (selected) 1f else 0f,
-                    animationSpec = tween(160, easing = FastOutSlowInEasing),
-                    label = "tabIndicatorScale",
-                )
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
+            if (pillW > 0f) {
+                Box(
                     modifier =
                         Modifier
-                            .height(ChipRowHeight)
-                            .clickable(
-                                interactionSource = interactionSource,
-                                indication = null,
-                                onClick = { onSelect(key) },
-                            ),
-                ) {
-                    Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                        Text(
-                            text = label,
-                            fontSize = 15.sp,
-                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                            color = textColor,
-                            modifier = Modifier.graphicsLayer(scaleX = scale, scaleY = scale),
-                        )
-                    }
+                            .offset { IntOffset(pillX.roundToInt(), 0) }
+                            .width(with(density) { pillW.toDp() })
+                            .height(PillHeight)
+                            .background(Color.White.copy(alpha = 0.14f), CircleShape)
+                            .border(0.8.dp, Color.White.copy(alpha = 0.22f), CircleShape),
+                )
+            }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                FUSION_TOP_TABS.forEach { (key, label) ->
+                    val selected = state.selected == key
+                    val interactionSource = remember { MutableInteractionSource() }
+                    val textColor by animateColorAsState(
+                        targetValue = if (selected) Color.White else Color.White.copy(alpha = 0.68f),
+                        animationSpec = tween(180, easing = FastOutSlowInEasing),
+                        label = "tabTextColor",
+                    )
                     Box(
+                        contentAlignment = Alignment.Center,
                         modifier =
                             Modifier
-                                .width(40.dp)
-                                .height(2.5.dp)
-                                .graphicsLayer(scaleX = indicatorScale)
-                                .background(Color(0xFFFF0033)),
-                    )
+                                .height(PillHeight)
+                                .onGloballyPositioned { coords ->
+                                    bounds[key] = coords.positionInParent().x to coords.size.width.toFloat()
+                                }
+                                .clickable(
+                                    interactionSource = interactionSource,
+                                    indication = null,
+                                    onClick = { onSelect(key) },
+                                )
+                                .padding(horizontal = 14.dp),
+                    ) {
+                        Text(
+                            text = label,
+                            fontSize = 14.sp,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                            color = textColor,
+                        )
+                    }
                 }
             }
         }
-        HorizontalDivider(thickness = 0.5.dp, color = Color.White.copy(alpha = 0.12f))
+        HorizontalDivider(thickness = 0.5.dp, color = Color.White.copy(alpha = 0.10f))
     }
 }

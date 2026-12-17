@@ -210,7 +210,7 @@ class HomeChipFeeds
             when (chip) {
                 HomeChip.All -> ChipFeed.Empty
                 is HomeChip.Interest -> videos(interestVideos(chip.interest))
-                HomeChip.NewToYou -> videos(fusionTabVideos(listOf("trending india", "tech news hindi", "science documentary hindi")))
+                HomeChip.NewToYou -> videos(fusionTabVideos(listOf("islamic bayan", "hindi cartoon full episode", "trending india hindi", "science documentary hindi")).shuffled())
                 HomeChip.RecentlyUploaded -> videos(recentlyUploaded())
                 HomeChip.Mixes -> mixes().let { if (it.isEmpty()) ChipFeed.Empty else ChipFeed.Mixes(it) }
                 HomeChip.Live -> videos(fusionTabVideos(listOf("hindi cartoon full episode", "motu patlu full episode", "kids cartoon hindi")))
