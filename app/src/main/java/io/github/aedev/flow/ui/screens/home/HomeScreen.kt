@@ -229,7 +229,8 @@ fun HomeScreen(
                                 onShortClick = onShortClick,
                                 onOpenSearch = onSearchClick,
                                 showGlobalSearchAction = false,
-                                modifier = Modifier.fillMaxSize().padding(top = topPadding),
+                                embeddedTopPadding = topPadding,
+                                modifier = Modifier.fillMaxSize(),
                             )
                         } else HomeFeedBody(
                             viewModel = viewModel,

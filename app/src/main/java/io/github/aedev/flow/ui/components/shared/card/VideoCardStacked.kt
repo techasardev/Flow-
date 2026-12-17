@@ -1,40 +1,41 @@
 package io.github.aedev.flow.ui.components.shared.card
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.Comment
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.ThumbUp
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.aedev.flow.data.model.Video
 import io.github.aedev.flow.ui.components.shared.ChannelAvatarStack
 import io.github.aedev.flow.ui.components.shared.LocalDpadNavigation
@@ -42,10 +43,6 @@ import io.github.aedev.flow.ui.components.shared.videoMetadataLine
 import io.github.aedev.flow.ui.theme.cardTitle
 import io.github.aedev.flow.ui.theme.cardTitleSmall
 
-/**
- * The thumbnail across the full width with the details beneath: feeds and grids. A dense card has no
- * room for the feedback buttons either; the long-press menu holds the same three actions.
- */
 @Composable
 internal fun VideoCardStacked(
     video: Video,
@@ -89,56 +86,98 @@ internal fun VideoCardStacked(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .padding(top = DenseDetailsTopPadding, bottom = DenseDetailsBottomPadding),
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
             )
         } else {
-            // The avatar's 48 dp target overhangs its 40 dp image by 4 dp, so the row gives those 4 dp back
-            // and the avatar still lines up where it always has.
-            CardDetailsRow(
-                spacing = if (showChannel) 8.dp else 12.dp,
+            Column(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .padding(start = if (showChannel) 8.dp else 12.dp, top = 12.dp, bottom = 12.dp),
-                avatar = {
+                        .padding(start = 12.dp, end = 6.dp, top = 12.dp, bottom = 10.dp),
+            ) {
+                // Full-width Title (YouTube style)
+                Text(
+                    text = state.title,
+                    style = MaterialTheme.typography.cardTitle,
+                    color = Color.White,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth().padding(end = 6.dp),
+                )
+
+                Spacer(Modifier.height(10.dp))
+
+                // Bottom Row: Left = Avatar + Channel/Views, Right = Like, Comment, Save, More
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     if (showChannel) {
                         ChannelAvatarStack(
                             urls = state.avatarUrls,
                             contentDescription = state.channelName,
-                            avatarSize = VideoCardDefaults.AvatarSize,
+                            avatarSize = 36.dp,
                             modifier =
                                 Modifier
-                                    .minimumInteractiveComponentSize()
                                     .clip(CircleShape)
                                     .videoCardChannelClickable(state),
                         )
+                        Spacer(Modifier.width(10.dp))
                     }
-                },
-                actions = {
+
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        if (showChannel && state.channelName.isNotBlank()) {
+                            Text(
+                                text = state.channelName,
+                                fontSize = 13.sp,
+                                color = Color.White.copy(alpha = 0.78f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        Text(
+                            text =
+                                videoMetadataLine(
+                                    video = video,
+                                    isUpcoming = video.isUpcoming,
+                                    channelName = state.channelName,
+                                    includeChannel = false,
+                                ),
+                            fontSize = 12.5.sp,
+                            color = if (video.isUpcoming) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.62f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+
+                    Spacer(Modifier.width(8.dp))
+
                     var liked by remember(video.id) { mutableStateOf(false) }
                     var saved by remember(video.id) { mutableStateOf(false) }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        modifier = Modifier.padding(end = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
                         Icon(
                             imageVector = if (liked) Icons.Rounded.ThumbUp else Icons.Outlined.ThumbUp,
                             contentDescription = "Like",
-                            tint = if (liked) Color(0xFF3EA6FF) else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp).clickable { liked = !liked },
+                            tint = if (liked) Color(0xFF3EA6FF) else Color.White.copy(alpha = 0.90f),
+                            modifier = Modifier.size(22.dp).clickable { liked = !liked },
                         )
                         Icon(
-                            imageVector = Icons.Outlined.ChatBubbleOutline,
+                            imageVector = Icons.Outlined.Comment,
                             contentDescription = "Comments",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp).clickable { onClick() },
+                            tint = Color.White.copy(alpha = 0.90f),
+                            modifier = Modifier.size(22.dp).clickable { onClick() },
                         )
                         Icon(
                             imageVector = if (saved) Icons.Rounded.Bookmark else Icons.Outlined.BookmarkBorder,
                             contentDescription = "Save",
-                            tint = if (saved) Color(0xFF3EA6FF) else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp).clickable { saved = !saved },
+                            tint = if (saved) Color(0xFF3EA6FF) else Color.White.copy(alpha = 0.90f),
+                            modifier = Modifier.size(22.dp).clickable { saved = !saved },
                         )
                         VideoCardSideActions(
                             state = state,
@@ -147,9 +186,10 @@ internal fun VideoCardStacked(
                             alignTo = 0.dp,
                         )
                     }
-                },
-            ) {
-                StackedCardText(video = video, state = state, showChannel = showChannel, reason = reason, dense = false)
+                }
+
+                MembersOnlyLabel(video)
+                (rememberAiListLabel(video) ?: reason)?.let { CardReasonLabel(it) }
             }
         }
 
@@ -191,7 +231,6 @@ private fun StackedCardText(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
-
         Text(
             text =
                 videoMetadataLine(
@@ -201,16 +240,10 @@ private fun StackedCardText(
                     includeChannel = showChannel,
                 ),
             style = MaterialTheme.typography.bodySmall,
-            color =
-                if (video.isUpcoming) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
+            color = if (video.isUpcoming) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = if (dense) 1 else 2,
             overflow = TextOverflow.Ellipsis,
         )
-
         MembersOnlyLabel(video)
         (rememberAiListLabel(video) ?: reason)?.let { CardReasonLabel(it) }
     }
@@ -228,10 +261,7 @@ internal fun stackedThumbnailShape(
     }
 
 private val DenseTextSpacing = 2.dp
-private val DenseDetailsTopPadding = 6.dp
-private val DenseDetailsBottomPadding = 8.dp
 
-/** Whether [width] holds the avatar, the menu and a title of at least [minTitleWidth] side by side. */
 internal fun showsAvatarBesideTitle(
     width: Int,
     avatarWidth: Int,
@@ -239,48 +269,3 @@ internal fun showsAvatarBesideTitle(
     gap: Int,
     minTitleWidth: Int,
 ): Boolean = avatarWidth > 0 && width - actionsWidth - gap - avatarWidth - gap >= minTitleWidth
-
-/** Narrower than this, a title beside the avatar wraps to a few letters a line. */
-private val MinTitleWidth = 80.dp
-
-/**
- * The details under the thumbnail: avatar, text, then the menu. A card too narrow for a readable
- * title beside the avatar, such as three cards across a phone, leaves the avatar out; the channel
- * name is still in the line under the title.
- */
-@Composable
-private fun CardDetailsRow(
-    spacing: Dp,
-    avatar: @Composable () -> Unit,
-    actions: @Composable () -> Unit,
-    modifier: Modifier = Modifier,
-    text: @Composable () -> Unit,
-) {
-    Layout(
-        contents = listOf(avatar, text, actions),
-        modifier = modifier,
-    ) { (avatarMeasurables, textMeasurables, actionMeasurables), constraints ->
-        val width = constraints.maxWidth
-        val gap = spacing.roundToPx()
-        val loose = constraints.copy(minWidth = 0, minHeight = 0)
-        val actionPlaceables = actionMeasurables.map { it.measure(loose) }
-        val actionsWidth = actionPlaceables.maxOfOrNull { it.width } ?: 0
-        val avatarPlaceables = avatarMeasurables.map { it.measure(loose) }
-        val avatarWidth = avatarPlaceables.maxOfOrNull { it.width } ?: 0
-        val showAvatar = showsAvatarBesideTitle(width, avatarWidth, actionsWidth, gap, MinTitleWidth.roundToPx())
-        val textX = if (showAvatar) avatarWidth + gap else 0
-        val textWidth = (width - actionsWidth - gap - textX).coerceAtLeast(0)
-        val textPlaceables = textMeasurables.map { it.measure(loose.copy(minWidth = textWidth, maxWidth = textWidth)) }
-        val height =
-            maxOf(
-                textPlaceables.maxOfOrNull { it.height } ?: 0,
-                if (showAvatar) avatarPlaceables.maxOfOrNull { it.height } ?: 0 else 0,
-                actionPlaceables.maxOfOrNull { it.height } ?: 0,
-            ).coerceIn(constraints.minHeight, constraints.maxHeight)
-        layout(width, height) {
-            if (showAvatar) avatarPlaceables.forEach { it.placeRelative(0, 0) }
-            textPlaceables.forEach { it.placeRelative(textX, 0) }
-            actionPlaceables.forEach { it.placeRelative(width - actionsWidth, 0) }
-        }
-    }
-}

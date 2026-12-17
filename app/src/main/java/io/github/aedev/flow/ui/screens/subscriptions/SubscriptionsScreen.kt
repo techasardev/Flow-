@@ -8,6 +8,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -44,6 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.aedev.flow.R
@@ -70,6 +74,7 @@ fun SubscriptionsScreen(
     onChannelClick: (Channel) -> Unit = {},
     onOpenSearch: () -> Unit = {},
     showGlobalSearchAction: Boolean = true,
+    embeddedTopPadding: Dp = 0.dp,
     modifier: Modifier = Modifier,
     openMusicSubscriptions: Boolean = false,
     onMusicSubscriptionsOpened: () -> Unit = {},
@@ -140,6 +145,7 @@ fun SubscriptionsScreen(
         topBar = {
             if (isManagingSubs) {
                 FlowSearchTopBar(
+                    modifier = Modifier.statusBarsPadding(),
                     modifier = Modifier.windowInsetsPadding(WindowInsets.statusBars),
                     query = searchQuery,
                     onQueryChange = { searchQuery = it },
@@ -275,6 +281,7 @@ fun SubscriptionsScreen(
                                 onChannelClick = onChannelClick,
                                 onVideoClick = onVideoClick,
                                 header = {
+                                    if (embeddedTopPadding > 0.dp) Spacer(Modifier.height(embeddedTopPadding))
                                     SubscriptionsFeedHeader(
                                         state = uiState,
                                         topChannels = topChannels,
