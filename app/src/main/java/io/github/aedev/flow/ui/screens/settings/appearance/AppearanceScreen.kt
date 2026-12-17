@@ -152,36 +152,10 @@ internal fun AppearanceScreen(
             )
             
 
-            switch(AppearanceIndex.haptics, haptics, viewModel::setHaptics, icon = Icons.Outlined.Vibration)
-
-        }
-        group(key = "appearance.layout", header = R.string.settings_section_layout) {
-            toggleGroup(AppearanceIndex.homeViewMode, viewModeOptions, homeViewMode, viewModel::setHomeViewMode)
-            if (homeViewMode == HomeViewMode.GRID) {
-                toggleGroup(AppearanceIndex.homeColumns, columnOptions, homeColumns, viewModel::setHomeColumns)
             }
-            switch(AppearanceIndex.libraryPreviews, libraryPreviews, viewModel::setLibraryPreviews)
-            switch(AppearanceIndex.separatePlaylists, separatePlaylists, viewModel::setSeparatePlaylists)
-            switch(AppearanceIndex.playlistCards, playlistCards, viewModel::setPlaylistCards)
-            switch(AppearanceIndex.appLogo, appLogo, viewModel::setAppLogo)
-            switch(AppearanceIndex.topBarProfile, topBarProfile, viewModel::setTopBarProfile)
-            switch(
-                AppearanceIndex.settingsInProfileMenu,
-                viewModel.settingsInProfileMenu,
-                viewModel::setSettingsInProfileMenu,
-                enabled = topBarProfile,
-            )
-            switch(AppearanceIndex.topBarNotifications, viewModel.topBarNotifications, viewModel::setTopBarNotifications)
-            switch(AppearanceIndex.topBarHideOnScroll, topBarHideOnScroll, viewModel::setTopBarHideOnScroll)
+        group(key = "appearance.layout", header = R.string.settings_section_layout) {
             toggleGroup(AppearanceIndex.videoCardStyle, cardStyleOptions, videoCardStyle, viewModel::setVideoCardStyle)
-            switch(AppearanceIndex.groupBadges, groupBadges, viewModel::setGroupBadges)
-        }
-        group(key = "appearance.cards", header = R.string.settings_section_video_cards) {
-            switch(AppearanceIndex.cardLikeButtons, cardLikeButtons, viewModel::setCardLikeButtons)
-            switch(AppearanceIndex.cardWatchProgress, viewModel.cardWatchProgress, viewModel::setCardWatchProgress)
-            switch(AppearanceIndex.cardMarkWatched, cardMarkWatched, viewModel::setCardMarkWatched)
-            toggleGroup(AppearanceIndex.thumbnailSize, thumbnailSizeOptions, thumbnailSize, viewModel::setThumbnailSize)
-        }
+            }
         group(key = "appearance.more", header = R.string.settings_section_more) {
             listOf(
                 SettingsDestination.NAVIGATION_BAR,

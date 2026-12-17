@@ -55,14 +55,14 @@ class AppearanceViewModel
             preferences.gridItemSize
                 .map { raw -> GridItemSize.entries.firstOrNull { it.name == raw } ?: GridItemSize.BIG }
                 .asState(GridItemSize.BIG)
-        val libraryPreviews = preferences.libraryShelfPreviewsEnabled.asState(true)
-        val separatePlaylists = preferences.separatePlaylistKinds.asState(false)
+        val libraryPreviews = preferences.libraryShelfPreviewsEnabled.asState(false)
+        val separatePlaylists = preferences.separatePlaylistKinds.asState(true)
         val playlistCards = preferences.playlistsCompactCards.asState(false)
         val appLogo = preferences.showAppLogoIcon.asState(true)
         val topBarProfile = preferences.showProfileInTopBar.asState(true)
         val topBarHideOnScroll = preferences.topBarHideOnScroll.asState(true)
         val videoCardStyle = preferences.videoCardStyle.asState(VideoCardStyle.ROUNDED)
-        val thumbnailSize = preferences.thumbnailSize.asState(ThumbnailSize.DEFAULT)
+        val thumbnailSize = preferences.thumbnailSize.asState(ThumbnailSize.SMALL)
         val settingsInProfileMenu = preferences.settingsInProfileMenu.asState(false)
         val topBarNotifications = preferences.showNotificationsInTopBar.asState(true)
         val groupBadges = preferences.showChannelGroupBadges.asState(false)

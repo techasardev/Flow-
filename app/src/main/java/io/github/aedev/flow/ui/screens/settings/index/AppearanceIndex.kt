@@ -262,23 +262,7 @@ internal object AppearanceIndex {
 
     val all =
         listOf(
-            haptics,
-            homeViewMode,
-            homeColumns,
-            libraryPreviews,
-            separatePlaylists,
-            playlistCards,
-            appLogo,
-            topBarProfile,
-            settingsInProfileMenu,
-            topBarNotifications,
-            topBarHideOnScroll,
             videoCardStyle,
-            groupBadges,
-            cardLikeButtons,
-            cardWatchProgress,
-            cardMarkWatched,
-            thumbnailSize,
         )
 }
 
@@ -436,7 +420,6 @@ internal object NavigationBarIndex {
             localMedia,
             hideOnScroll,
             showOnSearch,
-            showOnOtherPages,
             order,
         )
 }

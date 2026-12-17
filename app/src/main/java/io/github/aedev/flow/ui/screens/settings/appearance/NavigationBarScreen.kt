@@ -38,12 +38,6 @@ internal fun NavigationBarScreen(
     ) {
         group(key = "navigation_bar.style", header = R.string.settings_section_style) {
             toggleGroup(NavigationBarIndex.labels, labelOptions, labels, viewModel::setNavLabels)
-            switch(
-                NavigationBarIndex.showOnOtherPages,
-                innerPagesShowBar,
-                viewModel::setInnerPagesShowNavBar,
-                icon = Icons.Outlined.WebAsset,
-            )
-        }
+            }
     }
 }
