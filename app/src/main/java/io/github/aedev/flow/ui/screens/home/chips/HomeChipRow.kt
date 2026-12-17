@@ -1,8 +1,8 @@
 package io.github.aedev.flow.ui.screens.home.chips
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -28,6 +28,8 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
@@ -60,14 +62,33 @@ internal fun HomeChipRow(
     val activeBounds = bounds[state.selected]
     val pillX by animateFloatAsState(
         targetValue = activeBounds?.first ?: 0f,
-        animationSpec = tween(220, easing = FastOutSlowInEasing),
+        animationSpec = spring(dampingRatio = 0.82f, stiffness = 420f),
         label = "glassPillX",
     )
     val pillW by animateFloatAsState(
         targetValue = activeBounds?.second ?: 0f,
-        animationSpec = tween(220, easing = FastOutSlowInEasing),
+        animationSpec = spring(dampingRatio = 0.82f, stiffness = 420f),
         label = "glassPillW",
     )
+
+    val pillFillBrush = remember {
+        Brush.verticalGradient(
+            colors = listOf(
+                Color(0xFFFF0033).copy(alpha = 0.24f),
+                Color.White.copy(alpha = 0.12f),
+                Color.White.copy(alpha = 0.07f),
+            ),
+        )
+    }
+    val pillBorderBrush = remember {
+        Brush.verticalGradient(
+            colors = listOf(
+                Color(0xFFFF3355).copy(alpha = 0.65f),
+                Color.White.copy(alpha = 0.22f),
+                Color.White.copy(alpha = 0.08f),
+            ),
+        )
+    }
 
     Column(modifier = modifier.fillMaxWidth().background(Color.Black)) {
         Box(
@@ -86,8 +107,9 @@ internal fun HomeChipRow(
                             .offset { IntOffset(pillX.roundToInt(), 0) }
                             .width(with(density) { pillW.toDp() })
                             .height(PillHeight)
-                            .background(Color.White.copy(alpha = 0.14f), CircleShape)
-                            .border(0.8.dp, Color.White.copy(alpha = 0.22f), CircleShape),
+                            .clip(CircleShape)
+                            .background(pillFillBrush, CircleShape)
+                            .border(0.9.dp, pillBorderBrush, CircleShape),
                 )
             }
             Row(
@@ -98,8 +120,8 @@ internal fun HomeChipRow(
                     val selected = state.selected == key
                     val interactionSource = remember { MutableInteractionSource() }
                     val textColor by animateColorAsState(
-                        targetValue = if (selected) Color.White else Color.White.copy(alpha = 0.68f),
-                        animationSpec = tween(180, easing = FastOutSlowInEasing),
+                        targetValue = if (selected) Color.White else Color.White.copy(alpha = 0.66f),
+                        animationSpec = tween(160),
                         label = "tabTextColor",
                     )
                     Box(

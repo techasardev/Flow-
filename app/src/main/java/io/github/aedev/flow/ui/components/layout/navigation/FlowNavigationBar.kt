@@ -1,8 +1,8 @@
 package io.github.aedev.flow.ui.components.layout.navigation
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -29,8 +29,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -62,6 +64,25 @@ internal fun FlowNavigationBar(
 ) {
     val activeIdx = LOCKED_TABS.indexOf(selectedTab).coerceAtLeast(0)
 
+    val pillFillBrush = remember {
+        Brush.verticalGradient(
+            colors = listOf(
+                Color(0xFFFF0033).copy(alpha = 0.24f),
+                Color.White.copy(alpha = 0.12f),
+                Color.White.copy(alpha = 0.07f),
+            ),
+        )
+    }
+    val pillBorderBrush = remember {
+        Brush.verticalGradient(
+            colors = listOf(
+                Color(0xFFFF3355).copy(alpha = 0.65f),
+                Color.White.copy(alpha = 0.22f),
+                Color.White.copy(alpha = 0.08f),
+            ),
+        )
+    }
+
     Column(
         modifier =
             modifier
@@ -85,10 +106,10 @@ internal fun FlowNavigationBar(
             contentAlignment = Alignment.CenterStart,
         ) {
             val tabW = maxWidth / LOCKED_TABS.size
-            val pillW = 62.dp
+            val pillW = 64.dp
             val pillOffset by animateDpAsState(
                 targetValue = tabW * activeIdx + (tabW - pillW) / 2f,
-                animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
+                animationSpec = spring(dampingRatio = 0.82f, stiffness = 420f),
                 label = "navGlassPillOffset",
             )
 
@@ -98,8 +119,9 @@ internal fun FlowNavigationBar(
                         .offset(x = pillOffset)
                         .width(pillW)
                         .height(38.dp)
-                        .background(Color.White.copy(alpha = 0.14f), CircleShape)
-                        .border(0.8.dp, Color.White.copy(alpha = 0.22f), CircleShape),
+                        .clip(CircleShape)
+                        .background(pillFillBrush, CircleShape)
+                        .border(0.9.dp, pillBorderBrush, CircleShape),
             )
 
             Row(
@@ -110,7 +132,7 @@ internal fun FlowNavigationBar(
                     val selected = tab == selectedTab
                     val contentColor by animateColorAsState(
                         targetValue = if (selected) Color.White else Color(0xFFB0B0B0),
-                        animationSpec = tween(durationMillis = 160, easing = FastOutSlowInEasing),
+                        animationSpec = tween(durationMillis = 150),
                         label = "ytNavColor",
                     )
                     val interactionSource = remember { MutableInteractionSource() }
