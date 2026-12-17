@@ -51,7 +51,7 @@ internal fun FlowNavigationBar(
     bouncy: Boolean = false,
     blur: BarBackdrop? = null,
 ) {
-    val container = MaterialTheme.colorScheme.surface
+    val container = Color.Black
     val activeIdx = listOf(FlowTab.Home, FlowTab.Shorts, FlowTab.Downloads, FlowTab.Library).indexOf(selectedTab).coerceAtLeast(0)
     val animatedTabPos by animateFloatAsState(
         targetValue = activeIdx.toFloat(),
@@ -81,7 +81,7 @@ internal fun FlowNavigationBar(
                 )
             },
         )
-    val containerColor = if (blur == null) container else Color.Transparent
+    val containerColor = Color.Black
     val horizontalItems = LocalWindowSizeClass.current.isMediumWidth
     val barTabs = listOf(FlowTab.Home, FlowTab.Shorts, FlowTab.Downloads, FlowTab.Library)
     val overflowTabs = emptyList<FlowTab>()
@@ -106,7 +106,7 @@ internal fun FlowNavigationBar(
             FlowNavigationBarRow(
                 slots = slots,
                 open = open,
-                labels = NavBarLabels.ALWAYS,
+                labels = labels,
                 scrubEnabled = false,
                 bouncy = false,
                 onSelect = { index -> slots.getOrNull(index)?.tab?.let(onTabSelected) },

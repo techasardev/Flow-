@@ -115,7 +115,7 @@ fun FlowNavigationChrome(
 ) {
     val usesRail = flowUsesNavigationRail()
     val showRail = usesRail && railVisible
-    val shrinks = !usesRail && barLook.style == NavBarStyle.FLOATING && barLook.scroll == NavBarScroll.SHRINK
+    val shrinks = false
     SideEffect { barScrollState?.shrinks = shrinks }
     val shrinkOnScroll =
         if (barScrollState != null && barScrollState.shrinks) {
@@ -223,7 +223,7 @@ private fun BoxScope.NavigationBarSlot(
                 }.offset { IntOffset(0, scrollState?.offsetPx?.roundToInt() ?: 0) }
                 .graphicsLayer { translationY = coveredFraction().coerceIn(0f, 1f) * travelToBottom.floatValue }
                 .then(if (covered) Modifier.clearAndSetSemantics { } else Modifier)
-        when (look.style) {
+        when (NavBarStyle.STANDARD) {
             NavBarStyle.STANDARD -> {
                 FlowNavigationBar(
                     tabs = tabs,

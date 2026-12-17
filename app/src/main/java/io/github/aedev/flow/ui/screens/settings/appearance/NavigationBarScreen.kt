@@ -91,7 +91,8 @@ internal fun NavigationBarScreen(
         group(key = "navigation_bar.style", header = R.string.settings_section_style) {
             toggleGroup(NavigationBarIndex.style, styleOptions, style, viewModel::setNavStyle)
             toggleGroup(NavigationBarIndex.labels, labelOptions, labels, viewModel::setNavLabels)
-            switch(NavigationBarIndex.scrub, scrub, viewModel::setNavScrub, icon = Icons.Outlined.Swipe)
+            /* removed */
+
             switch(NavigationBarIndex.bouncyPill, bouncyPill, viewModel::setNavBouncyPill, icon = Icons.Outlined.SportsBasketball)
             if (style == NavBarStyle.FLOATING) {
                 toggleGroup(
@@ -110,7 +111,8 @@ internal fun NavigationBarScreen(
                         icon = Icons.Outlined.PictureInPictureAlt,
                     )
                 }
-                switch(NavigationBarIndex.iconPop, iconPop, viewModel::setNavIconPop, icon = Icons.Outlined.Animation)
+                /* removed */
+
             }
         }
         group(key = "navigation_bar.tabs", header = R.string.settings_section_tabs) {

@@ -60,7 +60,9 @@ import io.github.aedev.flow.ui.components.shared.card.LocalVideoCardThumbnailOve
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import io.github.aedev.flow.ui.screens.home.chips.FUSION_TOP_TABS
+import io.github.aedev.flow.ui.screens.home.chips.HomeChip
 import io.github.aedev.flow.ui.screens.home.chips.HomeChipRow
+import io.github.aedev.flow.ui.screens.subscriptions.SubscriptionsScreen
 import io.github.aedev.flow.ui.utils.reachUnderStatusBar
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -235,7 +237,15 @@ fun HomeScreen(
                                     )
                                 },
                     ) {
-                        HomeFeedBody(
+                        if (chips.selected == HomeChip.RecentlyUploaded.key) {
+                            SubscriptionsScreen(
+                                onVideoClick = onVideoClick,
+                                onShortClick = onShortClick,
+                                onOpenSearch = onSearchClick,
+                                showGlobalSearchAction = false,
+                                modifier = Modifier.fillMaxSize().padding(top = topPadding),
+                            )
+                        } else HomeFeedBody(
                             viewModel = viewModel,
                             uiState = uiState,
                             chips = chips,

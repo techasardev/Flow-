@@ -154,7 +154,14 @@ class HomeChipFeeds
         }
 
         private fun chipFor(key: String): HomeChip? =
-            visibleChips(interests, emptySet(), hasMixSeeds = true, hasWatched = true, selected = key).firstOrNull { it.key == key }
+            when (key) {
+                HomeChip.All.key -> HomeChip.All
+                HomeChip.RecentlyUploaded.key -> HomeChip.RecentlyUploaded
+                HomeChip.Live.key -> HomeChip.Live
+                HomeChip.Watched.key -> HomeChip.Watched
+                HomeChip.NewToYou.key -> HomeChip.NewToYou
+                else -> visibleChips(interests, emptySet(), hasMixSeeds = true, hasWatched = true, selected = key).firstOrNull { it.key == key }
+            }
 
         private fun publishChips() {
             val now = System.currentTimeMillis()
