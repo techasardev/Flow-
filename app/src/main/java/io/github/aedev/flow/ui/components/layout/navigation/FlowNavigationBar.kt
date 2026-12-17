@@ -1,212 +1,160 @@
 package io.github.aedev.flow.ui.components.layout.navigation
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreHoriz
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationItemIconPosition
-import androidx.compose.material3.ShortNavigationBar
-import androidx.compose.material3.ShortNavigationBarArrangement
-import androidx.compose.material3.ShortNavigationBarItem
-import androidx.compose.material3.Text
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Slideshow
+import androidx.compose.material.icons.filled.VideoLibrary
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Slideshow
+import androidx.compose.material.icons.outlined.VideoLibrary
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import io.github.aedev.flow.R
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.aedev.flow.data.local.NavBarLabels
-import io.github.aedev.flow.ui.theme.bottomBarBlurTint
-import io.github.aedev.flow.ui.utils.LocalWindowSizeClass
-import io.github.aedev.flow.ui.utils.backdropBlur
-import io.github.aedev.flow.ui.utils.isMediumWidth
 
 internal const val MAX_BAR_TABS = 5
 
-/**
- * The bottom navigation bar. Material allows at most five destinations in a bar, so a sixth and
- * seventh enabled tab move behind a "More" item. On compact windows one indicator travels between the
- * tabs, [scrub] lets a drag along the bar move between them and [bouncy] makes the indicator bounce as it
- * travels; medium windows keep Material's items, whose labels sit beside their icons.
- */
+private val LOCKED_TABS =
+    listOf(
+        FlowTab.Home,
+        FlowTab.Shorts,
+        FlowTab.Downloads,
+        FlowTab.Library,
+    )
+
 @Composable
 internal fun FlowNavigationBar(
     tabs: List<FlowTab>,
     selectedTab: FlowTab?,
     onTabSelected: (FlowTab) -> Unit,
     modifier: Modifier = Modifier,
-    labels: NavBarLabels = NavBarLabels.ALWAYS,
-    scrub: Boolean = true,
+    labels: NavBarLabels = NavBarLabels.NEVER,
+    scrub: Boolean = false,
     bouncy: Boolean = false,
     blur: BarBackdrop? = null,
 ) {
-    val container = Color.Black
-    val activeIdx = listOf(FlowTab.Home, FlowTab.Shorts, FlowTab.Downloads, FlowTab.Library).indexOf(selectedTab).coerceAtLeast(0)
-    val animatedTabPos by animateFloatAsState(
+    val activeIdx = LOCKED_TABS.indexOf(selectedTab).coerceAtLeast(0)
+    val animatedPos by animateFloatAsState(
         targetValue = activeIdx.toFloat(),
-        animationSpec = tween(240, easing = FastOutSlowInEasing),
-        label = "navTopRedLine",
+        animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing),
+        label = "ytNavRedLine",
     )
-    val topBorderModifier =
-        Modifier.drawBehind {
-            val h = 1.dp.toPx()
-            drawLine(Color.White.copy(alpha = 0.16f), Offset(0f, 0f), Offset(size.width, 0f), strokeWidth = h)
-            val tabW = size.width / 4f
-            val lineW = tabW * 0.48f
-            val startX = animatedTabPos * tabW + (tabW - lineW) / 2f
-            drawLine(Color(0xFFFF0033), Offset(startX, h), Offset(startX + lineW, h), strokeWidth = 2.dp.toPx())
-        }
-    val barModifier =
-        modifier.then(topBorderModifier).then(
-            if (blur == null) {
-                Modifier
-            } else {
-                Modifier.backdropBlur(
-                    backdrop = blur.backdrop,
-                    tint = bottomBarBlurTint(container),
-                    fallback = container,
-                    shape = RectangleShape,
-                    blurred = blur.inSight,
-                )
-            },
-        )
-    val containerColor = Color.Black
-    val horizontalItems = LocalWindowSizeClass.current.isMediumWidth
-    val barTabs = listOf(FlowTab.Home, FlowTab.Shorts, FlowTab.Downloads, FlowTab.Library)
-    val overflowTabs = emptyList<FlowTab>()
 
-    if (!horizontalItems) {
-        val moreName = stringResource(R.string.nav_more)
-        val slots =
-            barTabs.map { BarSlot(it, stringResource(it.labelRes)) } +
-                listOfNotNull(BarSlot(null, moreName).takeIf { overflowTabs.isNotEmpty() })
-        val open =
-            when (selectedTab) {
-                null -> -1
-                in barTabs -> barTabs.indexOf(selectedTab)
-                in overflowTabs -> slots.lastIndex
-                else -> -1
-            }
-        ShortNavigationBar(
-            modifier = barModifier,
-            containerColor = containerColor,
-            arrangement = ShortNavigationBarArrangement.EqualWeight,
-        ) {
-            FlowNavigationBarRow(
-                slots = slots,
-                open = open,
-                labels = labels,
-                scrubEnabled = false,
-                bouncy = false,
-                onSelect = { index -> slots.getOrNull(index)?.tab?.let(onTabSelected) },
-                overflowMenu = { expanded, onDismiss ->
-                    FlowTabOverflowMenu(
-                        expanded = expanded,
-                        onDismissRequest = onDismiss,
-                        tabs = overflowTabs,
-                        selectedTab = selectedTab,
-                        onTabSelected = onTabSelected,
+    Column(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .background(Color.Black)
+                .drawBehind {
+                    val borderH = 0.75.dp.toPx()
+                    drawLine(
+                        color = Color.White.copy(alpha = 0.16f),
+                        start = Offset(0f, 0f),
+                        end = Offset(size.width, 0f),
+                        strokeWidth = borderH,
                     )
-                },
-            )
-        }
-        return
-    }
-
-    ShortNavigationBar(
-        modifier = barModifier,
-        containerColor = containerColor,
-        arrangement = ShortNavigationBarArrangement.Centered,
+                    val tabW = size.width / LOCKED_TABS.size.toFloat()
+                    val redW = tabW * 0.42f
+                    val startX = animatedPos * tabW + (tabW - redW) / 2f
+                    drawLine(
+                        color = Color(0xFFFF0033),
+                        start = Offset(startX, borderH),
+                        end = Offset(startX + redW, borderH),
+                        strokeWidth = 2.dp.toPx(),
+                    )
+                }
+                .navigationBarsPadding(),
     ) {
-        barTabs.forEach { tab ->
-            val selected = tab == selectedTab
-            FlowTabBarItem(
-                tab = tab,
-                selected = selected,
-                onClick = { onTabSelected(tab) },
-                showsLabel = labels.shows(selected),
-                iconPosition = NavigationItemIconPosition.Start,
-            )
-        }
-        if (overflowTabs.isNotEmpty()) {
-            FlowOverflowBarItem(
-                tabs = overflowTabs,
-                selectedTab = selectedTab,
-                onTabSelected = onTabSelected,
-                showsLabel = labels.shows(selectedTab in overflowTabs),
-                iconPosition = NavigationItemIconPosition.Start,
-            )
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            LOCKED_TABS.forEach { tab ->
+                val selected = tab == selectedTab
+                val contentColor by animateColorAsState(
+                    targetValue = if (selected) Color.White else Color(0xFFB0B0B0),
+                    animationSpec = tween(durationMillis = 160, easing = FastOutSlowInEasing),
+                    label = "ytNavColor",
+                )
+                val interactionSource = remember { MutableInteractionSource() }
+                val showLabel = labels.shows(selected)
+
+                Column(
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .clickable(
+                                interactionSource = interactionSource,
+                                indication = null,
+                                onClick = { onTabSelected(tab) },
+                            ),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Icon(
+                        imageVector = tab.ytIcon(selected),
+                        contentDescription = stringResource(tab.labelRes),
+                        tint = contentColor,
+                        modifier = Modifier.size(24.dp),
+                    )
+                    if (showLabel) {
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = stringResource(tab.labelRes),
+                            color = contentColor,
+                            fontSize = 10.sp,
+                            lineHeight = 12.sp,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
         }
     }
 }
 
-/** One tab in a bottom bar; without its label the icon carries the tab's name for TalkBack. */
-@Composable
-internal fun FlowTabBarItem(
-    tab: FlowTab,
-    selected: Boolean,
-    onClick: () -> Unit,
-    showsLabel: Boolean,
-    iconPosition: NavigationItemIconPosition,
-    modifier: Modifier = Modifier,
-) {
-    val name = stringResource(tab.labelRes)
-    ShortNavigationBarItem(
-        selected = selected,
-        onClick = onClick,
-        icon = { Icon(imageVector = tab.icon(selected), contentDescription = if (showsLabel) null else name) },
-        label = if (showsLabel) ({ Text(text = name) }) else null,
-        iconPosition = iconPosition,
-        modifier = modifier,
-    )
-}
-
-/** The "More" slot of a bottom bar, opening the tabs it had no room for. */
-@Composable
-internal fun FlowOverflowBarItem(
-    tabs: List<FlowTab>,
-    selectedTab: FlowTab?,
-    onTabSelected: (FlowTab) -> Unit,
-    showsLabel: Boolean,
-    iconPosition: NavigationItemIconPosition,
-    modifier: Modifier = Modifier,
-) {
-    var expanded by remember { mutableStateOf(false) }
-    val name = stringResource(R.string.nav_more)
-    // One Box per bar slot: the bar measures every direct child as an item, and the menu's
-    // popup anchor would otherwise count as one.
-    Box(modifier = modifier, propagateMinConstraints = true) {
-        ShortNavigationBarItem(
-            selected = selectedTab in tabs,
-            onClick = { expanded = true },
-            icon = { Icon(imageVector = Icons.Filled.MoreHoriz, contentDescription = if (showsLabel) null else name) },
-            label = if (showsLabel) ({ Text(text = name) }) else null,
-            iconPosition = iconPosition,
-        )
-        FlowTabOverflowMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            tabs = tabs,
-            selectedTab = selectedTab,
-            onTabSelected = onTabSelected,
-        )
-    }
-}
-
-internal fun NavBarLabels.shows(selected: Boolean): Boolean =
+private fun FlowTab.ytIcon(selected: Boolean): ImageVector =
     when (this) {
-        NavBarLabels.ALWAYS -> true
-        NavBarLabels.SELECTED -> selected
-        NavBarLabels.NEVER -> false
+        FlowTab.Home -> if (selected) Icons.Filled.Home else Icons.Outlined.Home
+        FlowTab.Shorts -> if (selected) Icons.Filled.Slideshow else Icons.Outlined.Slideshow
+        FlowTab.Downloads -> if (selected) Icons.Filled.Download else Icons.Outlined.Download
+        FlowTab.Library -> if (selected) Icons.Filled.VideoLibrary else Icons.Outlined.VideoLibrary
+        else -> if (selected) Icons.Filled.Home else Icons.Outlined.Home
     }
