@@ -145,8 +145,7 @@ fun SubscriptionsScreen(
         topBar = {
             if (isManagingSubs) {
                 FlowSearchTopBar(
-                    modifier = Modifier.statusBarsPadding(),
-                    modifier = Modifier.windowInsetsPadding(WindowInsets.statusBars),
+                    modifier = Modifier.statusBarsPadding().windowInsetsPadding(WindowInsets.statusBars),
                     query = searchQuery,
                     onQueryChange = { searchQuery = it },
                     onClose = closeManage,
