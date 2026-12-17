@@ -54,8 +54,7 @@ internal fun SubscriptionsQuickAccessRow(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = stringResource(R.string.subscriptions_quick_access_title),
+            Spacer(Modifier.height(0.dp)),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
             )

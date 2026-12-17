@@ -112,6 +112,9 @@ internal fun ShortsPagerPlaybackEffects(
         shorts.getOrNull(settled + 2)?.let { preload ->
             launch { runCatching { viewModel.getPlaybackStreams(preload.id, height, preferredLang) } }
         }
+        shorts.getOrNull(settled + 3)?.let { preloadNext ->
+            launch { runCatching { viewModel.getPlaybackStreams(preloadNext.id, height, preferredLang) } }
+        }
     }
 
     val previousTargetHeight = remember { mutableStateOf<Int?>(null) }
