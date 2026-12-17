@@ -10,6 +10,9 @@ import androidx.compose.material3.ShortNavigationBar
 import androidx.compose.material3.ShortNavigationBarArrangement
 import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Text
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,7 +52,21 @@ internal fun FlowNavigationBar(
     blur: BarBackdrop? = null,
 ) {
     val container = MaterialTheme.colorScheme.surface
-    val topBorderModifier = Modifier.drawBehind { drawLine(Color.White.copy(alpha = 0.16f), Offset(0f, 0f), Offset(size.width, 0f), strokeWidth = 0.75.dp.toPx()) }
+    val activeIdx = listOf(FlowTab.Home, FlowTab.Shorts, FlowTab.Downloads, FlowTab.Library).indexOf(selectedTab).coerceAtLeast(0)
+    val animatedTabPos by animateFloatAsState(
+        targetValue = activeIdx.toFloat(),
+        animationSpec = tween(240, easing = FastOutSlowInEasing),
+        label = "navTopRedLine",
+    )
+    val topBorderModifier =
+        Modifier.drawBehind {
+            val h = 1.dp.toPx()
+            drawLine(Color.White.copy(alpha = 0.16f), Offset(0f, 0f), Offset(size.width, 0f), strokeWidth = h)
+            val tabW = size.width / 4f
+            val lineW = tabW * 0.48f
+            val startX = animatedTabPos * tabW + (tabW - lineW) / 2f
+            drawLine(Color(0xFFFF0033), Offset(startX, h), Offset(startX + lineW, h), strokeWidth = 2.dp.toPx())
+        }
     val barModifier =
         modifier.then(topBorderModifier).then(
             if (blur == null) {

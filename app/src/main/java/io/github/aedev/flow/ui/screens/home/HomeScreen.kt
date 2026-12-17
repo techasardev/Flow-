@@ -57,6 +57,9 @@ import io.github.aedev.flow.ui.components.layout.topbar.rememberFlowScrollAwaySt
 import io.github.aedev.flow.ui.components.rememberFeedGridLayout
 import io.github.aedev.flow.ui.components.shared.FlowPullToRefreshBox
 import io.github.aedev.flow.ui.components.shared.card.LocalVideoCardThumbnailOverlay
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import io.github.aedev.flow.ui.screens.home.chips.FUSION_TOP_TABS
 import io.github.aedev.flow.ui.screens.home.chips.HomeChipRow
 import io.github.aedev.flow.ui.utils.reachUnderStatusBar
 import kotlinx.coroutines.flow.collectLatest
@@ -211,7 +214,27 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxSize(),
             ) {
                 CompositionLocalProvider(LocalVideoCardThumbnailOverlay provides previewOverlay) {
-                    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                    BoxWithConstraints(
+                        modifier =
+                            Modifier
+                                .fillMaxSize()
+                                .pointerInput(chips.selected) {
+                                    var totalDrag = 0f
+                                    detectHorizontalDragGestures(
+                                        onDragStart = { totalDrag = 0f },
+                                        onHorizontalDrag = { _, dragAmount -> totalDrag += dragAmount },
+                                        onDragEnd = {
+                                            val keys = FUSION_TOP_TABS.map { it.first }
+                                            val idx = keys.indexOf(chips.selected).coerceAtLeast(0)
+                                            if (totalDrag < -120f && idx < keys.lastIndex) {
+                                                viewModel.selectChip(keys[idx + 1])
+                                            } else if (totalDrag > 120f && idx > 0) {
+                                                viewModel.selectChip(keys[idx - 1])
+                                            }
+                                        },
+                                    )
+                                },
+                    ) {
                         HomeFeedBody(
                             viewModel = viewModel,
                             uiState = uiState,

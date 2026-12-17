@@ -10,10 +10,10 @@ internal fun visibleContentSections(
 ): List<LibrarySection> =
     LibrarySection
         .content(separatePlaylistKinds)
-        .filter { it !in hidden && (shortsEnabled || it != LibrarySection.SAVED_SHORTS) }
+        .filter { it !in hidden && it.name != "DOWNLOADS" && (shortsEnabled || it != LibrarySection.SAVED_SHORTS) }
 
 /** Notes goes with the notes switch in Content settings as well as its own. */
 internal fun visibleSettingsSections(
     hidden: Set<LibrarySection>,
     notesEnabled: Boolean,
-): List<LibrarySection> = LibrarySection.settingsAndData.filter { it !in hidden && it != LibrarySection.NOTES }
+): List<LibrarySection> = LibrarySection.settingsAndData.filter { it !in hidden && it != LibrarySection.NOTES && it.name != "DOWNLOADS" }

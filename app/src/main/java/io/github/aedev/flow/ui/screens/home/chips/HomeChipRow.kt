@@ -1,5 +1,9 @@
 package io.github.aedev.flow.ui.screens.home.chips
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,6 +19,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -26,7 +31,7 @@ private val ChipRowHeight = 44.dp
 private val ChipRowPadding = 14.dp
 private val ChipSpacing = 22.dp
 
-private val TopTabs = listOf(
+internal val FUSION_TOP_TABS = listOf(
     HomeChip.All.key to "Home",
     HomeChip.RecentlyUploaded.key to "Subs",
     HomeChip.Live.key to "Cartoons",
@@ -47,8 +52,18 @@ internal fun HomeChipRow(
             horizontalArrangement = Arrangement.spacedBy(ChipSpacing),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            items(TopTabs, key = { it.first }) { (key, label) ->
+            items(FUSION_TOP_TABS, key = { it.first }) { (key, label) ->
                 val selected = state.selected == key
+                val textColor by animateColorAsState(
+                    targetValue = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                    animationSpec = tween(220, easing = FastOutSlowInEasing),
+                    label = "tabTextColor",
+                )
+                val indicatorWidth by animateDpAsState(
+                    targetValue = if (selected) 38.dp else 0.dp,
+                    animationSpec = tween(240, easing = FastOutSlowInEasing),
+                    label = "tabIndicatorWidth",
+                )
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
@@ -62,19 +77,19 @@ internal fun HomeChipRow(
                             text = label,
                             fontSize = 15.sp,
                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                            color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = textColor,
                         )
                     }
                     Box(
                         modifier =
                             Modifier
-                                .width(38.dp)
+                                .width(indicatorWidth)
                                 .height(2.5.dp)
-                                .background(if (selected) Color(0xFFFF0033) else Color.Transparent),
+                                .background(Color(0xFFFF0033)),
                     )
                 }
             }
         }
-        HorizontalDivider(thickness = 0.5.dp, color = Color.White.copy(alpha = 0.10f))
+        HorizontalDivider(thickness = 0.5.dp, color = Color.White.copy(alpha = 0.12f))
     }
 }
