@@ -237,6 +237,7 @@ fun SubscriptionsScreen(
                         state = headerState,
                         hideOnScroll = topBarHideOnScroll,
                         header = {
+                            if (showGlobalSearchAction) {
                             FlowTopBar(
                                 title = stringResource(R.string.top_bar_subscriptions_title),
                                 crowded = true,
@@ -261,6 +262,7 @@ fun SubscriptionsScreen(
                                     }
                                 },
                             )
+                            }
                         },
                     ) { topPadding ->
                         if (uiState.subscribedChannels.isEmpty()) {
