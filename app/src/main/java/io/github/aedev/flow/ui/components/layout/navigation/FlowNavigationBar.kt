@@ -158,3 +158,10 @@ private fun FlowTab.ytIcon(selected: Boolean): ImageVector =
         FlowTab.Library -> if (selected) Icons.Filled.VideoLibrary else Icons.Outlined.VideoLibrary
         else -> if (selected) Icons.Filled.Home else Icons.Outlined.Home
     }
+
+internal fun NavBarLabels.shows(selected: Boolean): Boolean =
+    when (this) {
+        NavBarLabels.ALWAYS -> true
+        NavBarLabels.SELECTED -> selected
+        NavBarLabels.NEVER -> false
+    }
