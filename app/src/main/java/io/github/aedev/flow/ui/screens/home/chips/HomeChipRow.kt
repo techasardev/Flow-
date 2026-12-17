@@ -15,10 +15,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -31,11 +27,11 @@ private val ChipRowPadding = 14.dp
 private val ChipSpacing = 22.dp
 
 private val TopTabs = listOf(
-    "all" to "Home",
-    "subs" to "Subs",
-    "cartoons" to "Cartoons",
-    "islamic" to "Islamic",
-    "new" to "More",
+    HomeChip.All.key to "Home",
+    HomeChip.RecentlyUploaded.key to "Subs",
+    HomeChip.Live.key to "Cartoons",
+    HomeChip.Watched.key to "Islamic",
+    HomeChip.NewToYou.key to "More",
 )
 
 @Composable
@@ -44,8 +40,6 @@ internal fun HomeChipRow(
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var activeKey by rememberSaveable { mutableStateOf("all") }
-
     Column(modifier = modifier.fillMaxWidth()) {
         LazyRow(
             modifier = Modifier.fillMaxWidth().height(ChipRowHeight),
@@ -54,18 +48,14 @@ internal fun HomeChipRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             items(TopTabs, key = { it.first }) { (key, label) ->
-                val selected = activeKey == key
+                val selected = state.selected == key
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                     modifier =
                         Modifier
                             .height(ChipRowHeight)
-                            .clickable {
-                                activeKey = key
-                                val chipKey = if (key == "all" || key == "new") key else "all"
-                                onSelect(chipKey)
-                            },
+                            .clickable { onSelect(key) },
                 ) {
                     Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
                         Text(

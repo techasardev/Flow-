@@ -41,9 +41,9 @@ import io.github.aedev.flow.data.local.NavBarLabels
 
 // Material's short navigation bar item with the icon on top.
 private val IndicatorWidth: Dp = 56.dp
-private val IndicatorHeight: Dp = 32.dp
-private val ItemVerticalPadding: Dp = 6.dp
-private val IndicatorToLabel: Dp = 4.dp
+private val IndicatorHeight: Dp = 26.dp
+private val ItemVerticalPadding: Dp = 4.dp
+private val IndicatorToLabel: Dp = 2.dp
 
 private const val ICON_ID = "icon"
 private const val LABEL_ID = "label"
@@ -96,7 +96,7 @@ internal fun FlowNavigationBarRow(
             itemAt = { x, width -> (x / (width.toFloat() / count)).toInt().coerceIn(0, count - 1) },
             onSelect = onSelect,
         )
-    val indicatorColor = colors.selectedIndicatorColor
+    val indicatorColor = Color.Transparent
     var menuOpen by remember { mutableStateOf(false) }
 
     Layout(
@@ -109,8 +109,8 @@ internal fun FlowNavigationBarRow(
                             slot = slot,
                             selected = selected,
                             showsLabel = labels.shows(selected),
-                            iconColor = if (selected) colors.selectedIconColor else colors.unselectedIconColor,
-                            labelColor = if (selected) colors.selectedTextColor else colors.unselectedTextColor,
+                            iconColor = if (selected) Color.White else Color(0xFFAAAAAA),
+                            labelColor = if (selected) Color.White else Color(0xFFAAAAAA),
                             onClick = {
                                 if (slot.tab == null) menuOpen = true else currentSelect(index)
                             },

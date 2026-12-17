@@ -89,7 +89,7 @@ internal fun FlowNavigationBar(
             FlowNavigationBarRow(
                 slots = slots,
                 open = open,
-                labels = labels,
+                labels = NavBarLabels.ALWAYS,
                 scrubEnabled = false,
                 bouncy = false,
                 onSelect = { index -> slots.getOrNull(index)?.tab?.let(onTabSelected) },
