@@ -484,41 +484,6 @@ internal object ThemeIndex {
     val all = listOf(palettes)
 }
 
-internal object CustomThemeIndex {
-    private fun list(
-        key: String,
-        title: Int,
-        summary: Int? = null,
-    ) = SettingEntry(
-        key = "custom_themes.$key",
-        title = title,
-        summary = summary,
-        keywords = R.string.settings_keywords_custom_themes,
-        destination = SettingsDestination.CUSTOM_THEME,
-    )
-
-    val create = list("create", R.string.settings_custom_theme_create, R.string.settings_custom_theme_start_from)
-    val import = list("import", R.string.settings_custom_theme_import, R.string.settings_custom_theme_empty_body)
-
-    val name =
-        SettingEntry(
-            key = "custom_theme.name",
-            title = R.string.settings_custom_theme_name,
-            keywords = R.string.settings_keywords_custom_themes,
-            destination = SettingsDestination.CUSTOM_THEME_EDIT,
-        )
-    val variant =
-        SettingEntry(
-            key = "custom_theme.variant",
-            title = R.string.settings_custom_theme_editing,
-            keywords = R.string.settings_keywords_custom_themes,
-            destination = SettingsDestination.CUSTOM_THEME_EDIT,
-        )
-
-    /** Only the list is searchable: the editor needs a theme to open. */
-    val all = listOf(create, import)
-}
-
 internal object DateTimeIndex {
     private val page = SettingsDestination.DATE_TIME
 
@@ -559,23 +524,3 @@ internal object DateTimeIndex {
     val all = listOf(mode, format, listsOverride, watchOverride, descriptionOverride)
 }
 
-internal object FontIndex {
-    private val page = SettingsDestination.FONT
-
-    val font =
-        SettingEntry(
-            key = "font.choice",
-            title = R.string.settings_font_title,
-            keywords = R.string.settings_keywords_font,
-            destination = page,
-        )
-    val customFile =
-        SettingEntry(
-            key = "font.custom_file",
-            title = R.string.font_choose_file,
-            keywords = R.string.settings_keywords_font,
-            destination = page,
-        )
-
-    val all = emptyList<SettingEntry>()
-}

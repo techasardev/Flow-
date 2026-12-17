@@ -56,7 +56,7 @@ internal object DestinationIndex {
     val all: List<SettingEntry> =
         SettingsDestination.entries
             .filter {
-                it != SettingsDestination.HOME && it != SettingsDestination.CUSTOM_THEME_EDIT &&
+                it != SettingsDestination.HOME && it != SettingsDestination.CUSTOM_THEME_EDIT && it != SettingsDestination.FONT && it != SettingsDestination.CUSTOM_THEME &&
                     it != SettingsDestination.PROFILE_EDIT
             }.map(::entry)
 

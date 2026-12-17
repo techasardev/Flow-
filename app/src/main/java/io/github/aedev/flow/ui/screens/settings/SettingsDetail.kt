@@ -7,11 +7,8 @@ import io.github.aedev.flow.ui.screens.equalizer.EqualizerScreen
 import io.github.aedev.flow.ui.screens.settings.about.AboutScreen
 import io.github.aedev.flow.ui.screens.settings.appearance.AppearanceScreen
 import io.github.aedev.flow.ui.screens.settings.appearance.DateTimeScreen
-import io.github.aedev.flow.ui.screens.settings.appearance.FontScreen
 import io.github.aedev.flow.ui.screens.settings.appearance.NavigationBarScreen
 import io.github.aedev.flow.ui.screens.settings.appearance.player.PlayerAppearanceScreen
-import io.github.aedev.flow.ui.screens.settings.appearance.theme.CustomThemeEditorScreen
-import io.github.aedev.flow.ui.screens.settings.appearance.theme.CustomThemesScreen
 import io.github.aedev.flow.ui.screens.settings.appearance.theme.ThemeScreen
 import io.github.aedev.flow.ui.screens.settings.backup.BackupScreen
 import io.github.aedev.flow.ui.screens.settings.content.ContentSettingsScreen
@@ -81,21 +78,11 @@ internal fun SettingsDetail(
             ThemeScreen(onBack = onBack, highlight = target.highlight, onNavigate = onNavigate)
         }
 
-        SettingsDestination.FONT -> {
-            FontScreen(onBack = onBack, highlight = target.highlight)
-        }
+        SettingsDestination.FONT -> Unit
 
-        SettingsDestination.CUSTOM_THEME -> {
-            CustomThemesScreen(onBack = onBack, highlight = target.highlight, onNavigate = onNavigate)
-        }
+        SettingsDestination.CUSTOM_THEME -> Unit
 
-        SettingsDestination.CUSTOM_THEME_EDIT -> {
-            CustomThemeEditorScreen(
-                themeId = target.tab,
-                onBack = onBack,
-                highlight = target.highlight,
-            )
-        }
+        SettingsDestination.CUSTOM_THEME_EDIT -> Unit
 
         SettingsDestination.NAVIGATION_BAR -> {
             NavigationBarScreen(onBack = onBack, highlight = target.highlight)
