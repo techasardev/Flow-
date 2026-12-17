@@ -173,7 +173,7 @@ class LocalDataManager
         // Theme Settings
         val themeMode: Flow<ThemeMode> =
             context.dataStore.data.map { prefs ->
-                parseThemeMode(prefs[THEME_MODE], ThemeMode.SYSTEM)
+                parseThemeMode(prefs[THEME_MODE], ThemeMode.DARK)
             }
 
         suspend fun setThemeMode(mode: ThemeMode) {
@@ -182,18 +182,16 @@ class LocalDataManager
             }
         }
 
-        val skeletonGradient: Flow<Boolean> = context.dataStore.data.map { prefs -> prefs[SKELETON_GRADIENT] ?: false }
+        val skeletonGradient: Flow<Boolean> = kotlinx.coroutines.flow.flowOf(false)
 
-        val loadingAnimation: Flow<LoadingAnimation> =
-            context.dataStore.data.map { prefs ->
-                LoadingAnimation.entries.firstOrNull { it.name == prefs[LOADING_ANIMATION] } ?: LoadingAnimation.PULSE
+        val loadingAnimation: Flow<LoadingAnimation> = kotlinx.coroutines.flow.flowOf(LoadingAnimation.PULSE) ?: LoadingAnimation.PULSE
             }
 
         suspend fun setLoadingAnimation(animation: LoadingAnimation) {
             context.dataStore.edit { prefs -> prefs[LOADING_ANIMATION] = animation.name }
         }
 
-        val marqueeEnabled: Flow<Boolean> = context.dataStore.data.map { prefs -> prefs[MARQUEE_ENABLED] ?: true }
+        val marqueeEnabled: Flow<Boolean> = kotlinx.coroutines.flow.flowOf(false)
 
         suspend fun setMarqueeEnabled(enabled: Boolean) {
             context.dataStore.edit { prefs -> prefs[MARQUEE_ENABLED] = enabled }
@@ -203,19 +201,13 @@ class LocalDataManager
             context.dataStore.edit { prefs -> prefs[SKELETON_GRADIENT] = enabled }
         }
 
-        val classicLoadingIndicator: Flow<Boolean> = context.dataStore.data.map { prefs -> prefs[CLASSIC_LOADING_INDICATOR] ?: false }
+        val classicLoadingIndicator: Flow<Boolean> = kotlinx.coroutines.flow.flowOf(false)
 
         suspend fun setClassicLoadingIndicator(enabled: Boolean) {
             context.dataStore.edit { prefs -> prefs[CLASSIC_LOADING_INDICATOR] = enabled }
         }
 
-        val themeVariant: Flow<ThemeVariant> =
-            context.dataStore.data.map { prefs ->
-                parseThemeVariant(
-                    raw = prefs[THEME_VARIANT],
-                    fallback = ThemeMode.storedDefaultVariant(prefs[THEME_MODE]) ?: ThemeVariant.DARK,
-                )
-            }
+        val themeVariant: Flow<ThemeVariant> = kotlinx.coroutines.flow.flowOf(ThemeVariant.AMOLED)
 
         suspend fun setThemeVariant(variant: ThemeVariant) {
             context.dataStore.edit { prefs -> prefs[THEME_VARIANT] = variant.name }
@@ -597,7 +589,7 @@ class LocalDataManager
                 )
             val strings = exported.strings.toMutableMap()
 
-            strings[THEME_MODE.name] = parseThemeMode(prefs[THEME_MODE], ThemeMode.SYSTEM).name
+            strings[THEME_MODE.name] = parseThemeMode(prefs[THEME_MODE], ThemeMode.DARK).name
             strings[THEME_VARIANT.name] =
                 parseThemeVariant(
                     prefs[THEME_VARIANT],

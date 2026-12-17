@@ -8,7 +8,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,7 +18,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
@@ -45,7 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 
-private val ChipRowHeight = 42.dp
+private val ChipRowHeight = 44.dp
 private val PillHeight = 32.dp
 
 internal val FUSION_TOP_TABS = listOf(
@@ -81,7 +79,7 @@ internal fun HomeChipRow(
 
     val pillX by animateFloatAsState(
         targetValue = targetX,
-        animationSpec = spring(dampingRatio = 0.82f, stiffness = if (isDragging) 900f else 420f),
+        animationSpec = spring(dampingRatio = 0.82f, stiffness = if (isDragging) 950f else 420f),
         label = "glassPillX",
     )
     val pillW by animateFloatAsState(
@@ -115,8 +113,7 @@ internal fun HomeChipRow(
                 Modifier
                     .fillMaxWidth()
                     .height(ChipRowHeight)
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 12.dp)
+                    .padding(horizontal = 8.dp)
                     .pointerInput(Unit) {
                         detectHorizontalDragGestures(
                             onDragStart = { offset ->
@@ -153,14 +150,15 @@ internal fun HomeChipRow(
                 )
             }
             Row(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 FUSION_TOP_TABS.forEach { (key, label) ->
                     val selected = state.selected == key
                     val interactionSource = remember { MutableInteractionSource() }
                     val textColor by animateColorAsState(
-                        targetValue = if (selected) Color.White else Color.White.copy(alpha = 0.66f),
+                        targetValue = if (selected) Color.White else Color.White.copy(alpha = 0.68f),
                         animationSpec = tween(150),
                         label = "tabTextColor",
                     )
@@ -177,13 +175,14 @@ internal fun HomeChipRow(
                                     indication = null,
                                     onClick = { onSelect(key) },
                                 )
-                                .padding(horizontal = 14.dp),
+                                .padding(horizontal = 12.dp),
                     ) {
                         Text(
                             text = label,
-                            fontSize = 14.sp,
+                            fontSize = 13.5.sp,
                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                             color = textColor,
+                            maxLines = 1,
                         )
                     }
                 }

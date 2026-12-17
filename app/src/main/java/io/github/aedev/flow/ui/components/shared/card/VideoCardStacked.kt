@@ -52,15 +52,15 @@ internal fun VideoCardStacked(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 6.dp)
-                .clip(RoundedCornerShape(16.dp))
+                .padding(bottom = 12.dp)
+                .clip(RoundedCornerShape(bottomStart = 18.dp, bottomEnd = 18.dp))
                 .background(Color(0xFF1A1A1D))
                 .videoCardClickable(state, onClick),
     ) {
         VideoCardThumbnail(
             state = state,
             isUpcoming = video.isUpcoming,
-            shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
+            shape = RectangleShape,
             modifier = Modifier.fillMaxWidth(),
         )
 

@@ -1623,11 +1623,7 @@ class PlayerPreferences(
      * When OFF the Library screen drops the horizontal preview shelves and lists each section as a
      * single navigation row with its item count.
      */
-    val libraryShelfPreviewsEnabled: Flow<Boolean> =
-        context.playerPreferencesDataStore.data
-            .map { preferences ->
-                preferences[Keys.LIBRARY_SHELF_PREVIEWS_ENABLED] ?: true
-            }
+    val libraryShelfPreviewsEnabled: Flow<Boolean> = kotlinx.coroutines.flow.flowOf(false)
 
     suspend fun setLibraryShelfPreviewsEnabled(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->
@@ -1636,10 +1632,7 @@ class PlayerPreferences(
     }
 
     /** Library lists video and music playlists as two separate entries instead of one. */
-    val separatePlaylistKinds: Flow<Boolean> =
-        context.playerPreferencesDataStore.data
-            .map { preferences -> preferences[Keys.SEPARATE_PLAYLIST_KINDS] ?: false }
-            .distinctUntilChanged()
+    val separatePlaylistKinds: Flow<Boolean> = kotlinx.coroutines.flow.flowOf(true)
 
     suspend fun setSeparatePlaylistKinds(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->
@@ -1795,9 +1788,7 @@ class PlayerPreferences(
         }
     }
 
-    val showWatchProgress: Flow<Boolean> =
-        context.playerPreferencesDataStore.data
-            .map { preferences -> preferences[Keys.SHOW_WATCH_PROGRESS] ?: true }
+    val showWatchProgress: Flow<Boolean> = kotlinx.coroutines.flow.flowOf(true)
 
     suspend fun setShowWatchProgress(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->
@@ -1855,11 +1846,7 @@ class PlayerPreferences(
     }
 
     // When OFF, the feed tabs' top bar stays pinned instead of scrolling away with the feed.
-    val topBarHideOnScroll: Flow<Boolean> =
-        context.playerPreferencesDataStore.data
-            .map { preferences ->
-                preferences[Keys.TOP_BAR_HIDE_ON_SCROLL] ?: true
-            }
+    val topBarHideOnScroll: Flow<Boolean> = kotlinx.coroutines.flow.flowOf(true)
 
     suspend fun setTopBarHideOnScroll(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->
@@ -1881,13 +1868,7 @@ class PlayerPreferences(
         }
     }
 
-    val thumbnailSize: Flow<ThumbnailSize> =
-        context.playerPreferencesDataStore.data
-            .map { preferences ->
-                preferences[Keys.THUMBNAIL_SIZE]
-                    ?.let { stored -> runCatching { ThumbnailSize.valueOf(stored) }.getOrNull() }
-                    ?: ThumbnailSize.DEFAULT
-            }.distinctUntilChanged()
+    val thumbnailSize: Flow<ThumbnailSize> = kotlinx.coroutines.flow.flowOf(ThumbnailSize.SMALL).distinctUntilChanged()
 
     suspend fun setThumbnailSize(size: ThumbnailSize) {
         context.playerPreferencesDataStore.edit { preferences ->
@@ -2226,11 +2207,7 @@ class PlayerPreferences(
     }
 
     // Home view mode preference
-    val homeViewMode: Flow<HomeViewMode> =
-        context.playerPreferencesDataStore.data
-            .map { preferences ->
-                HomeViewMode.valueOf(preferences[Keys.HOME_VIEW_MODE] ?: HomeViewMode.GRID.name)
-            }
+    val homeViewMode: Flow<HomeViewMode> = kotlinx.coroutines.flow.flowOf(HomeViewMode.GRID)
 
     suspend fun setHomeViewMode(mode: HomeViewMode) {
         context.playerPreferencesDataStore.edit { preferences ->
@@ -4301,9 +4278,7 @@ class PlayerPreferences(
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SUBS_LAST_REFRESHED_COUNT] ?: 0 }
 
-    val showChannelGroupBadges: Flow<Boolean> =
-        context.playerPreferencesDataStore.data
-            .map { preferences -> preferences[Keys.SHOW_CHANNEL_GROUP_BADGES] ?: false }
+    val showChannelGroupBadges: Flow<Boolean> = kotlinx.coroutines.flow.flowOf(false)
 
     suspend fun setShowChannelGroupBadges(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->
@@ -5134,9 +5109,7 @@ class PlayerPreferences(
     }
 
     // Video card inline like/dislike action buttons (default off)
-    val videoCardActionsEnabled: Flow<Boolean> =
-        context.playerPreferencesDataStore.data
-            .map { preferences -> preferences[Keys.VIDEO_CARD_ACTIONS_ENABLED] ?: false }
+    val videoCardActionsEnabled: Flow<Boolean> = kotlinx.coroutines.flow.flowOf(false)
 
     suspend fun setVideoCardActionsEnabled(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->
@@ -5156,9 +5129,7 @@ class PlayerPreferences(
     }
 
     // Show app logo icon in home screen top bar (default on)
-    val showAppLogoIcon: Flow<Boolean> =
-        context.playerPreferencesDataStore.data
-            .map { preferences -> preferences[Keys.SHOW_APP_LOGO_ICON] ?: true }
+    val showAppLogoIcon: Flow<Boolean> = kotlinx.coroutines.flow.flowOf(true)
 
     suspend fun setShowAppLogoIcon(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->
@@ -5186,9 +5157,7 @@ class PlayerPreferences(
         }
     }
 
-    val showNotificationsInTopBar: Flow<Boolean> =
-        context.playerPreferencesDataStore.data
-            .map { preferences -> preferences[Keys.SHOW_NOTIFICATIONS_IN_TOP_BAR] ?: true }
+    val showNotificationsInTopBar: Flow<Boolean> = kotlinx.coroutines.flow.flowOf(true)
 
     suspend fun setShowNotificationsInTopBar(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->
