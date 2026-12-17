@@ -1,5 +1,9 @@
 package io.github.aedev.flow.ui.screens.subscriptions
 
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -116,6 +120,18 @@ internal fun ChannelAvatarItem(
                         .background(MaterialTheme.colorScheme.surfaceVariant),
             )
             ChannelGroupBadge(channelId = channel.id)
+            if (hasNewUploads && !channel.isMusic) {
+                Box(
+                    modifier =
+                        Modifier
+                            .align(Alignment.BottomEnd)
+                            .offset(x = (-1).dp, y = (-1).dp)
+                            .size(13.dp)
+                            .clip(CircleShape)
+                            .background(Color(0xFF3EA6FF))
+                            .border(2.dp, Color.Black, CircleShape),
+                )
+            }
             if (channel.isMusic) {
                 ChannelTypeBadge(
                     icon = Icons.Default.MusicNote,
@@ -141,7 +157,7 @@ internal fun ChannelAvatarItem(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.weight(1f, fill = false).titleMarquee(),
             )
-            if (hasNewUploads) FlowNewBadge()
+            
         }
     }
 }
@@ -151,40 +167,19 @@ internal fun AllSubscriptionsAvatarItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
+    Box(
+        contentAlignment = Alignment.Center,
         modifier =
             modifier
-                .width(AvatarItemWidth)
-                .focusLift(interactionSource)
-                .clickable(
-                    interactionSource = interactionSource,
-                    indication = ripple(focusRingShape = MaterialTheme.shapes.medium),
-                    onClick = onClick,
-                ),
+                .height(AvatarSize)
+                .clickable(onClick = onClick)
+                .padding(horizontal = 14.dp),
     ) {
-        Box(
-            modifier =
-                Modifier
-                    .size(AvatarSize)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                contentDescription = stringResource(R.string.view_all_button_label),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Spacer(modifier = Modifier.height(LabelSpacing))
         Text(
-            text = stringResource(R.string.view_all_button_label),
-            style = MaterialTheme.typography.labelSmall,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
+            text = "All",
+            color = Color(0xFF3EA6FF),
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Medium,
         )
     }
 }

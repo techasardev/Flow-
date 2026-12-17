@@ -1,5 +1,8 @@
 package io.github.aedev.flow.ui.components.shared.card
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -49,13 +52,15 @@ internal fun VideoCardStacked(
         modifier =
             modifier
                 .fillMaxWidth()
-                .videoCardClickable(state, onClick)
-                ,
+                .padding(horizontal = 12.dp, vertical = 6.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(Color(0xFF1A1A1D))
+                .videoCardClickable(state, onClick),
     ) {
         VideoCardThumbnail(
             state = state,
             isUpcoming = video.isUpcoming,
-            shape = RectangleShape,
+            shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
             modifier = Modifier.fillMaxWidth(),
         )
 

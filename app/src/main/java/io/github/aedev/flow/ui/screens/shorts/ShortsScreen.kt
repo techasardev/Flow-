@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.PagerDefaults
+import androidx.compose.foundation.pager.PagerSnapDistance
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.LinearProgressIndicator
@@ -213,7 +216,12 @@ fun ShortsScreen(
                             playerPreferences = playerPreferences,
                             onHoldChange = { keyHoldActive = it },
                         ),
-                    beyondViewportPageCount = 1,
+                    beyondViewportPageCount = 2,
+                    flingBehavior = PagerDefaults.flingBehavior(
+                        state = pagerState,
+                        pagerSnapDistance = PagerSnapDistance.atMost(1),
+                        snapAnimationSpec = spring(dampingRatio = 0.85f, stiffness = 420f),
+                    ),
                     key = { uiState.shorts[it].id },
                 ) { page ->
                     val short = uiState.shorts[page]

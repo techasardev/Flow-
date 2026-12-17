@@ -52,7 +52,7 @@ internal fun VideoCardRow(
             state = state,
             isUpcoming = isUpcomingRow,
             shape = MaterialTheme.shapes.medium,
-            width = thumbnailWidth,
+            width = thumbnailWidth.coerceAtLeast(164.dp),
         )
 
         Spacer(modifier = Modifier.width(VideoCardDefaults.Inset))
