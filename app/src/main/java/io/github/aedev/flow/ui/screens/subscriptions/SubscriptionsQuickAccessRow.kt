@@ -54,10 +54,7 @@ internal fun SubscriptionsQuickAccessRow(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Spacer(Modifier.height(0.dp)),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-            )
+            
             if (channels.any { it.isMusic }) {
                 SubscriptionMusicPill(
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
