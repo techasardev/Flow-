@@ -30,7 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val ChipRowHeight = 44.dp
+private val ChipRowHeight = 38.dp
 private val ChipRowPadding = 14.dp
 private val ChipSpacing = 22.dp
 
