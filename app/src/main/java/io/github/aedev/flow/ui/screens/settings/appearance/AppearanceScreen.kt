@@ -156,13 +156,6 @@ internal fun AppearanceScreen(
                 icon = Icons.Outlined.TextFields,
                 onClick = { onNavigate(SettingsTarget(SettingsDestination.FONT)) },
             )
-            nav(
-                AppearanceIndex.interfaceMode,
-                value = interfaceSummary,
-                icon = Icons.Outlined.Tv,
-                showChevron = false,
-                onClick = { showInterfaceDialog = true },
-            )
             switch(
                 AppearanceIndex.skeletonGradient,
                 viewModel.skeletonGradient,
@@ -214,7 +207,6 @@ internal fun AppearanceScreen(
             if (homeViewMode == HomeViewMode.GRID) {
                 toggleGroup(AppearanceIndex.homeColumns, columnOptions, homeColumns, viewModel::setHomeColumns)
             }
-            toggleGroup(AppearanceIndex.musicArtworkSize, artworkOptions, gridItemSize, viewModel::setGridItemSize)
             switch(AppearanceIndex.libraryPreviews, libraryPreviews, viewModel::setLibraryPreviews)
             switch(AppearanceIndex.separatePlaylists, separatePlaylists, viewModel::setSeparatePlaylists)
             switch(AppearanceIndex.playlistCards, playlistCards, viewModel::setPlaylistCards)
@@ -270,18 +262,6 @@ internal fun AppearanceScreen(
         )
     }
 
-    if (showInterfaceDialog) {
-        FlowChoiceDialog(
-            title = stringResource(R.string.interface_mode_title),
-            options =
-                AppUiMode.entries.map { mode ->
-                    FlowChoice(mode, stringResource(interfaceModeLabel(mode)), stringResource(interfaceModeSummary(mode)))
-                },
-            selected = interfaceMode,
-            onSelect = viewModel::setInterfaceMode,
-            onDismiss = { showInterfaceDialog = false },
-        )
-    }
 }
 
 @Composable

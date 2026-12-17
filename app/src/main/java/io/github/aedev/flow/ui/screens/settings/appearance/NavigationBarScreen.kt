@@ -123,7 +123,6 @@ internal fun NavigationBarScreen(
                 summary = if (shortsContent) null else shortsHiddenSummary,
                 icon = Icons.Outlined.Slideshow,
             )
-            switch(NavigationBarIndex.music, visibility.music, viewModel::setMusicTab, icon = Icons.Outlined.MusicNote)
             switch(NavigationBarIndex.search, visibility.search, viewModel::setSearchTab, icon = Icons.Outlined.Search)
             if (visibility.search) {
                 switch(NavigationBarIndex.hideTopSearch, hideTopSearch, viewModel::setHideTopSearchWithTab, icon = Icons.Outlined.SearchOff)

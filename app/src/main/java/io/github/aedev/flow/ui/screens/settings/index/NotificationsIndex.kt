@@ -54,5 +54,5 @@ internal object NotificationsIndex {
     val system =
         entry("system", R.string.notif_system_settings, R.string.settings_section_more, R.string.notif_system_settings_subtitle)
 
-    val all = listOf(enabled, interval, newVideos, inbox, shorts, downloads, reminders, updates, updatePageOnLaunch, general, system)
+    val all = listOf(enabled, interval, newVideos, inbox, shorts, downloads, reminders, general, system)
 }

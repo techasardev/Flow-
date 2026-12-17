@@ -262,7 +262,6 @@ internal object AppearanceIndex {
 
     val all =
         listOf(
-            interfaceMode,
             skeletonGradient,
             loadingAnimation,
             barBlur,
@@ -274,7 +273,6 @@ internal object AppearanceIndex {
             highlightNewSettingsDays,
             homeViewMode,
             homeColumns,
-            musicArtworkSize,
             libraryPreviews,
             separatePlaylists,
             playlistCards,

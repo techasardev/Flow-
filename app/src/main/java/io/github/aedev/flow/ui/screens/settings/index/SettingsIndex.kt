@@ -22,7 +22,6 @@ internal object SettingsIndex {
             BufferIndex.all +
             QualityIndex.all +
             ContentIndex.all +
-            MusicHomeIndex.all +
             LibrarySectionsIndex.all +
             TopicsIndex.all +
             IntegrationsIndex.all +

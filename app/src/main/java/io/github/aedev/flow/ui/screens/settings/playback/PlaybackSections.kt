@@ -106,7 +106,6 @@ internal fun SettingsListScope.playbackSections(
     }
     group(key = "playback.speed", header = R.string.settings_section_speed) {
         switch(PlaybackIndex.rememberSpeed, viewModel.rememberSpeed, viewModel::setRememberSpeed)
-        switch(PlaybackIndex.musicNormalSpeed, viewModel.musicNormalSpeed, viewModel::setMusicNormalSpeed)
         switch(PlaybackIndex.speedPerChannel, viewModel.speedPerChannel, viewModel::setSpeedPerChannel)
         switch(PlaybackIndex.customSpeeds, viewModel.customSpeeds, viewModel::setCustomSpeeds)
         if (state.customSpeeds) {
@@ -207,8 +206,6 @@ internal fun SettingsListScope.playbackSections(
             val tap by viewModel.audioBarTap.collectAsStateWithLifecycle()
             audioBarTapLabel(tap)
         }
-        switch(PlaybackIndex.restoreMusicMiniPlayer, viewModel.restoreMusicMiniPlayer, viewModel::setRestoreMusicMiniPlayer)
-        switch(PlaybackIndex.openMusicPlayerOnPlay, viewModel.openMusicPlayerOnPlay, viewModel::setOpenMusicPlayerOnPlay)
     }
     group(key = "playback.languages", header = R.string.settings_section_language_captions) {
         choice(PlaybackIndex.audioLanguage, onClick = { openDialog(PlaybackDialog.AUDIO_LANGUAGE) }) {
@@ -223,87 +220,6 @@ internal fun SettingsListScope.playbackSections(
     }
     watchPageSection(viewModel, state, openDialog)
     shortsPlayerSection(viewModel, state, openDialog)
-    group(key = "playback.music", header = R.string.settings_section_music) {
-        switch(PlaybackIndex.endlessRadio, viewModel.endlessRadio, viewModel::setEndlessRadio)
-        switch(PlaybackIndex.similarMix, viewModel.similarMix, viewModel::setSimilarMix)
-        switch(PlaybackIndex.pauseMusicWhenMuted, viewModel.pauseMusicWhenMuted, viewModel::setPauseMusicWhenMuted)
-        switch(PlaybackIndex.musicNormalizeVolume, viewModel.musicNormalizeVolume, viewModel::setMusicNormalizeVolume)
-        switch(PlaybackCrossfadeIndex.crossfade, viewModel.crossfadeEnabled, viewModel::setCrossfadeEnabled)
-        if (state.crossfadeEnabled) {
-            choice(PlaybackCrossfadeIndex.crossfadeDuration, onClick = { openDialog(PlaybackDialog.CROSSFADE_DURATION) }) {
-                val ms by viewModel.crossfadeMs.collectAsStateWithLifecycle()
-                crossfadeDurationLabel(ms.toLong())
-            }
-            switch(PlaybackCrossfadeIndex.crossfadeOnAutoAdvance, viewModel.crossfadeOnAutoAdvance, viewModel::setCrossfadeOnAutoAdvance)
-            switch(PlaybackCrossfadeIndex.crossfadeOnManualSkip, viewModel.crossfadeOnManualSkip, viewModel::setCrossfadeOnManualSkip)
-            switch(PlaybackCrossfadeIndex.crossfadeKeepAlbums, viewModel.crossfadeKeepAlbums, viewModel::setCrossfadeKeepAlbums)
-            choice(PlaybackCrossfadeIndex.crossfadeCurve, onClick = { openDialog(PlaybackDialog.CROSSFADE_CURVE) }) {
-                val curve by viewModel.crossfadeCurve.collectAsStateWithLifecycle()
-                crossfadeCurveLabel(curve)
-            }
-        }
-        choice(
-            PlaybackCrossfadeIndex.trackGap,
-            enabled = !state.crossfadeEnabled,
-            onClick = { openDialog(PlaybackDialog.TRACK_GAP) },
-        ) {
-            if (state.crossfadeEnabled) {
-                stringResource(R.string.settings_track_gap_crossfade_on)
-            } else {
-                val ms by viewModel.trackGapMs.collectAsStateWithLifecycle()
-                trackGapLabel(ms.toLong())
-            }
-        }
-        if (state.trackGapOn && !state.crossfadeEnabled) {
-            switch(PlaybackCrossfadeIndex.trackGapKeepAlbums, viewModel.trackGapKeepAlbums, viewModel::setTrackGapKeepAlbums)
-        }
-        switch(PlaybackCrossfadeIndex.pauseFade, viewModel.pauseFadeEnabled, viewModel::setPauseFadeEnabled)
-        if (state.pauseFadeEnabled) {
-            choice(PlaybackCrossfadeIndex.pauseFadeDuration, onClick = { openDialog(PlaybackDialog.PAUSE_FADE_DURATION) }) {
-                val ms by viewModel.pauseFadeMs.collectAsStateWithLifecycle()
-                pauseFadeDurationLabel(ms.toLong())
-            }
-        }
-        switch(PlaybackCrossfadeIndex.seekCrossfade, viewModel.seekCrossfadeEnabled, viewModel::setSeekCrossfadeEnabled)
-        if (state.seekCrossfadeEnabled) {
-            choice(PlaybackCrossfadeIndex.seekCrossfadeDuration, onClick = { openDialog(PlaybackDialog.SEEK_CROSSFADE_DURATION) }) {
-                val ms by viewModel.seekCrossfadeMs.collectAsStateWithLifecycle()
-                pauseFadeDurationLabel(ms.toLong())
-            }
-        }
-        switch(PlaybackIndex.musicResume, viewModel.musicResume, viewModel::setMusicResume)
-        switch(PlaybackIndex.resumeFromHeadphones, viewModel.resumeFromHeadphones, viewModel::setResumeFromHeadphones)
-        switch(PlaybackIndex.musicSpeedSwipe, viewModel.musicSpeedSwipe, viewModel::setMusicSpeedSwipe)
-        switch(PlaybackIndex.musicVolumeSwipe, viewModel.musicVolumeSwipe, viewModel::setMusicVolumeSwipe)
-        switch(PlaybackIndex.musicVideoSwitch, viewModel.musicVideoSwitch, viewModel::setMusicVideoSwitch)
-        entryRow(PlaybackIndex.lockScreenPlayer) { shape ->
-            LockScreenPlayerSwitch(viewModel.lockScreenPlayer, viewModel::setLockScreenPlayer, shape)
-        }
-        switch(PlaybackLyricsIndex.lyricsOnLockScreen, viewModel.lyricsOnLockScreen, viewModel::setLyricsOnLockScreen)
-        if (state.lyricsOnLockScreen) {
-            slider(
-                entry = PlaybackLyricsIndex.lyricsOnLockScreenTiming,
-                value = state.lyricsOnLockScreenDelayMs.toFloat(),
-                onValueCommitted = { viewModel.setLyricsOnLockScreenDelayMs(SessionLyricDelay.snap(it)) },
-                valueRange = -SessionLyricDelay.MAX_MS.toFloat()..SessionLyricDelay.MAX_MS.toFloat(),
-                steps = 2 * SessionLyricDelay.MAX_MS / SessionLyricDelay.STEP_MS - 1,
-                valueLabel = { lyricsTimingLabel(SessionLyricDelay.snap(it)) },
-                centered = true,
-            )
-        }
-        switch(PlaybackLyricsIndex.lyricsInMiniPlayer, viewModel.lyricsInMiniPlayer, viewModel::setLyricsInMiniPlayer)
-        switch(PlaybackLyricsIndex.lyricsSponsorBlockTiming, viewModel.lyricsSponsorBlockTiming, viewModel::setLyricsSponsorBlockTiming)
-        switch(PlaybackLyricsIndex.lyricsOnDemand, viewModel.lyricsOnDemand, viewModel::setLyricsOnDemand)
-        choice(PlaybackLyricsIndex.lyricsProviders, onClick = { openDialog(PlaybackDialog.LYRICS) }) {
-            val providers by viewModel.lyricsProviders.collectAsStateWithLifecycle()
-            pluralStringResource(
-                R.plurals.lyrics_providers_enabled,
-                providers.size,
-                providers.count { it.enabled },
-                providers.size,
-            )
-        }
-    }
     group(key = "playback.advanced", header = R.string.settings_section_advanced) {
         nav(DestinationIndex.entry(SettingsDestination.BUFFER), onClick = { onNavigate(SettingsTarget(SettingsDestination.BUFFER)) })
     }

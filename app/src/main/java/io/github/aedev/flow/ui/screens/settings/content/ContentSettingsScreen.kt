@@ -77,12 +77,6 @@ internal fun ContentSettingsScreen(
             switch(ContentIndex.homeSubscriptions, viewModel.homeSubscriptions, viewModel::setHomeSubscriptions)
             switch(ContentIndex.hideWatchedHome, viewModel.hideWatchedHome, viewModel::setHideWatchedHome)
         }
-        group(key = "content.music", header = R.string.screen_title_music) {
-            nav(
-                DestinationIndex.entry(SettingsDestination.MUSIC_HOME),
-                onClick = { onNavigate(SettingsTarget(SettingsDestination.MUSIC_HOME)) },
-            )
-        }
         group(key = "content.library", header = R.string.library) {
             nav(
                 DestinationIndex.entry(SettingsDestination.LIBRARY),
@@ -154,11 +148,6 @@ internal fun ContentSettingsScreen(
                 }
             }
             switch(ContentIndex.countImportedAsWatched, viewModel.countImportedAsWatched, viewModel::setCountImportedAsWatched)
-        }
-        group(key = "content.notes", header = R.string.content_settings_notes_title) {
-            switch(ContentIndex.notes, viewModel.notes, viewModel::setNotes)
-            switch(ContentIndex.channelNotes, viewModel.channelNotes, viewModel::setChannelNotes, enabled = notes)
-            switch(ContentIndex.videoNotes, viewModel.videoNotes, viewModel::setVideoNotes, enabled = notes)
         }
         group(key = "content.sharing", header = R.string.settings_section_sharing) {
             switch(ContentIndex.shareWithoutText, viewModel.shareWithoutText, viewModel::setShareWithoutText)

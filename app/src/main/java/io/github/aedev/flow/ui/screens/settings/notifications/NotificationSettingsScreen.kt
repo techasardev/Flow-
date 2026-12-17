@@ -134,19 +134,6 @@ internal fun NotificationSettingsScreen(
                 icon = Icons.Outlined.Bedtime,
             )
             if (BuildConfig.UPDATER_ENABLED) {
-                switch(
-                    NotificationsIndex.updates,
-                    viewModel.updates,
-                    viewModel::setUpdates,
-                    enabled = enabled,
-                    icon = Icons.Outlined.Update,
-                )
-                switch(
-                    NotificationsIndex.updatePageOnLaunch,
-                    viewModel.updatePageOnLaunch,
-                    viewModel::setUpdatePageOnLaunch,
-                    icon = Icons.Outlined.NewReleases,
-                )
             }
             switch(
                 NotificationsIndex.general,
