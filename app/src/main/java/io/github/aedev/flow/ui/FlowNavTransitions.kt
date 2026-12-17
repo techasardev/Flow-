@@ -1,18 +1,15 @@
 package io.github.aedev.flow.ui
 
 import androidx.compose.animation.AnimatedContentTransitionScope
-import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.ui.unit.IntOffset
 import androidx.navigation.NavBackStackEntry
 import io.github.aedev.flow.ui.components.layout.navigation.FlowTab
 
@@ -47,16 +44,16 @@ internal fun navTransitionKind(
 }
 
 /**
- * 120Hz/144Hz smooth spring + subtle depth scale-fade transitions across tabs and pages.
+ * 120Hz/144Hz Freebuff-style zero-slide depth scale + silky fade transitions.
  */
 internal class FlowNavTransitions(
     private val searchIsTab: () -> Boolean,
     private val reducedMotion: () -> Boolean = { false },
 ) {
-    private fun pageSpring() = spring<IntOffset>(dampingRatio = 0.88f, stiffness = 420f)
-    private fun fadeEnterSpec() = tween<Float>(210, easing = FastOutSlowInEasing)
-    private fun fadeExitSpec() = tween<Float>(160, easing = FastOutSlowInEasing)
-    private fun scaleSpec() = tween<Float>(240, easing = FastOutSlowInEasing)
+    private fun fadeEnter() = tween<Float>(220, easing = FastOutSlowInEasing)
+    private fun fadeExit() = tween<Float>(170, easing = FastOutSlowInEasing)
+    private fun scaleEnter() = tween<Float>(240, easing = FastOutSlowInEasing)
+    private fun scaleExit() = tween<Float>(200, easing = FastOutSlowInEasing)
 
     private var tabTapTargetId: String? = null
 
@@ -88,11 +85,10 @@ internal class FlowNavTransitions(
             NavTransitionKind.NONE -> EnterTransition.None
             NavTransitionKind.TAB ->
                 fadeIn(tween(180, easing = FastOutSlowInEasing)) +
-                    scaleIn(tween(200, easing = FastOutSlowInEasing), initialScale = 0.975f)
+                    scaleIn(tween(200, easing = FastOutSlowInEasing), initialScale = 0.97f)
             NavTransitionKind.PAGE ->
-                slideIntoContainer(SlideDirection.Start, pageSpring()) { it / 5 } +
-                    fadeIn(fadeEnterSpec()) +
-                    scaleIn(scaleSpec(), initialScale = 0.96f)
+                fadeIn(fadeEnter()) +
+                    scaleIn(scaleEnter(), initialScale = 0.94f)
         }
     }
 
@@ -101,11 +97,10 @@ internal class FlowNavTransitions(
             NavTransitionKind.NONE -> ExitTransition.None
             NavTransitionKind.TAB ->
                 fadeOut(tween(150, easing = FastOutSlowInEasing)) +
-                    scaleOut(tween(180, easing = FastOutSlowInEasing), targetScale = 0.985f)
+                    scaleOut(tween(180, easing = FastOutSlowInEasing), targetScale = 1.02f)
             NavTransitionKind.PAGE ->
-                slideOutOfContainer(SlideDirection.Start, pageSpring()) { it / 12 } +
-                    fadeOut(fadeExitSpec()) +
-                    scaleOut(scaleSpec(), targetScale = 0.96f)
+                fadeOut(fadeExit()) +
+                    scaleOut(scaleExit(), targetScale = 1.03f)
         }
     }
 
@@ -114,11 +109,10 @@ internal class FlowNavTransitions(
             NavTransitionKind.NONE -> EnterTransition.None
             NavTransitionKind.TAB ->
                 fadeIn(tween(180, easing = FastOutSlowInEasing)) +
-                    scaleIn(tween(200, easing = FastOutSlowInEasing), initialScale = 0.975f)
+                    scaleIn(tween(200, easing = FastOutSlowInEasing), initialScale = 0.97f)
             NavTransitionKind.PAGE ->
-                slideIntoContainer(SlideDirection.End, pageSpring()) { it / 12 } +
-                    fadeIn(fadeEnterSpec()) +
-                    scaleIn(scaleSpec(), initialScale = 0.96f)
+                fadeIn(fadeEnter()) +
+                    scaleIn(scaleEnter(), initialScale = 1.03f)
         }
     }
 
@@ -127,37 +121,34 @@ internal class FlowNavTransitions(
             NavTransitionKind.NONE -> ExitTransition.None
             NavTransitionKind.TAB ->
                 fadeOut(tween(150, easing = FastOutSlowInEasing)) +
-                    scaleOut(tween(180, easing = FastOutSlowInEasing), targetScale = 0.985f)
+                    scaleOut(tween(180, easing = FastOutSlowInEasing), targetScale = 0.98f)
             NavTransitionKind.PAGE ->
-                slideOutOfContainer(SlideDirection.End, pageSpring()) { it / 5 } +
-                    fadeOut(fadeExitSpec()) +
-                    scaleOut(scaleSpec(), targetScale = 0.96f)
+                fadeOut(fadeExit()) +
+                    scaleOut(scaleExit(), targetScale = 0.94f)
         }
     }
 
     val predictivePopEnter: AnimatedContentTransitionScope<NavBackStackEntry>.(Int) -> EnterTransition = {
         when (kind()) {
             NavTransitionKind.NONE -> EnterTransition.None
-            NavTransitionKind.TAB -> fadeIn(tween(PREDICTIVE_BACK_DURATION_MS, easing = LinearEasing))
+            NavTransitionKind.TAB -> fadeIn(predictiveBackSpec())
             NavTransitionKind.PAGE ->
-                slideIntoContainer(SlideDirection.End, predictiveBackSpec()) { it / 10 } +
-                    fadeIn(predictiveBackSpec()) +
-                    scaleIn(predictiveBackSpec(), initialScale = 0.96f)
+                fadeIn(predictiveBackSpec()) +
+                    scaleIn(predictiveBackSpec(), initialScale = 1.03f)
         }
     }
 
     val predictivePopExit: AnimatedContentTransitionScope<NavBackStackEntry>.(Int) -> ExitTransition = {
         when (kind()) {
             NavTransitionKind.NONE -> ExitTransition.None
-            NavTransitionKind.TAB -> fadeOut(tween(PREDICTIVE_BACK_DURATION_MS, easing = LinearEasing))
+            NavTransitionKind.TAB -> fadeOut(predictiveBackSpec())
             NavTransitionKind.PAGE ->
-                slideOutOfContainer(SlideDirection.End, predictiveBackSpec()) { it / 4 } +
-                    fadeOut(predictiveBackSpec()) +
-                    scaleOut(predictiveBackSpec(), targetScale = 0.96f)
+                fadeOut(predictiveBackSpec()) +
+                    scaleOut(predictiveBackSpec(), targetScale = 0.94f)
         }
     }
 
     private fun <T> predictiveBackSpec() = tween<T>(PREDICTIVE_BACK_DURATION_MS, easing = LinearEasing)
 }
 
-private const val PREDICTIVE_BACK_DURATION_MS = 300
+private const val PREDICTIVE_BACK_DURATION_MS = 280

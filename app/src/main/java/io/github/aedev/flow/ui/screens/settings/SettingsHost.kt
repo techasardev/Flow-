@@ -8,6 +8,10 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.core.animateDp
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.unit.dp
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -182,11 +186,22 @@ fun SettingsHost(
                     val spec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
                     AnimatedContent(
                         targetState = current,
-                        transitionSpec = { (slideInHorizontally(tween(220, easing = FastOutSlowInEasing)) { it / 10 } + fadeIn(tween(200, easing = FastOutSlowInEasing)) + scaleIn(tween(220, easing = FastOutSlowInEasing), initialScale = 0.97f)) togetherWith (slideOutHorizontally(tween(180, easing = FastOutSlowInEasing)) { -it / 14 } + fadeOut(tween(160, easing = FastOutSlowInEasing)) + scaleOut(tween(180, easing = FastOutSlowInEasing), targetScale = 0.97f)) },
+                        transitionSpec = { (fadeIn(tween(220, easing = FastOutSlowInEasing)) + scaleIn(tween(240, easing = FastOutSlowInEasing), initialScale = 0.95f)) togetherWith (fadeOut(tween(170, easing = FastOutSlowInEasing)) + scaleOut(tween(200, easing = FastOutSlowInEasing), targetScale = 1.03f)) },
                         contentKey = { it.destination },
                         label = "settingsDetail",
                     ) { target ->
-                        Box(modifier = dpadFocusOnEnter()) {
+                        val blurRadius by transition.animateDp(
+                            transitionSpec = { tween(220, easing = FastOutSlowInEasing) },
+                            label = "settingsBlur",
+                        ) { state ->
+                            if (state == EnterExitState.Visible) 0.dp else 16.dp
+                        }
+                        Box(
+                            modifier =
+                                dpadFocusOnEnter().then(
+                                    if (blurRadius > 0.dp) Modifier.blur(blurRadius) else Modifier,
+                                ),
+                        ) {
                             pageStates.SaveableStateProvider(target.destination.id) {
                                 SettingsDetail(
                                     target = target,
