@@ -104,26 +104,7 @@ internal fun LanguageRegionScreen(
             )
         }
         group(key = "language_region.translation", header = R.string.settings_translation_header) {
-            nav(
-                },
-                icon = Icons.Outlined.GTranslate,
-                showChevron = false,
-                onClick = { dialog = LanguageRegionDialog.TRANSLATE_WITH },
-            )
-            nav(
-                } },
-                icon = Icons.Outlined.Dns,
-                showChevron = false,
-                onClick = { dialog = LanguageRegionDialog.TRANSLATION_SERVER },
-            )
-            nav(
-                },
-                icon = Icons.Outlined.Language,
-                enabled = translation.server != null,
-                showChevron = false,
-                onClick = { dialog = LanguageRegionDialog.TRANSLATE_TO },
-            )
-        }
+            }
     }
 
     when (dialog) {
