@@ -184,8 +184,7 @@ class LocalDataManager
 
         val skeletonGradient: Flow<Boolean> = kotlinx.coroutines.flow.flowOf(false)
 
-        val loadingAnimation: Flow<LoadingAnimation> = kotlinx.coroutines.flow.flowOf(LoadingAnimation.PULSE) ?: LoadingAnimation.PULSE
-            }
+        val loadingAnimation: Flow<LoadingAnimation> = kotlinx.coroutines.flow.flowOf(LoadingAnimation.PULSE)
 
         suspend fun setLoadingAnimation(animation: LoadingAnimation) {
             context.dataStore.edit { prefs -> prefs[LOADING_ANIMATION] = animation.name }
