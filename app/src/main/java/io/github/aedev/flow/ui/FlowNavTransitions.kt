@@ -6,22 +6,20 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.ui.unit.IntOffset
 import androidx.navigation.NavBackStackEntry
 import io.github.aedev.flow.ui.components.layout.navigation.FlowTab
-import io.github.aedev.flow.ui.theme.NavigationMotion
 
 /** How the screen changes between two back stack entries. */
 internal enum class NavTransitionKind {
-    /** A route that leaves on its first frame is involved: nothing moves. */
     NONE,
-
-    /** Between two tabs' first screens: a fade-through, since neither is deeper than the other. */
     TAB,
-
-    /** Into or out of a page: it slides in from the edge. */
     PAGE,
 }
 
@@ -35,7 +33,6 @@ private val INSTANT_ROUTES =
         WIDGET_PLAYLIST_ROUTE,
     )
 
-/** Search counts as a tab only when the bar has a Search tab; otherwise it is a page over the tab it was opened from. */
 internal fun navTransitionKind(
     fromRoute: String?,
     fromTab: FlowTab?,
@@ -50,22 +47,19 @@ internal fun navTransitionKind(
 }
 
 /**
- * The NavHost's transitions. A page slides in over the page it came from, which drifts a quarter
- * of the way out underneath. Only translation changes, so neither page needs an offscreen layer.
- * With [reducedMotion] (a low-RAM phone, battery saver) tabs swap at once and pages slide briskly.
+ * 120Hz/144Hz smooth spring + subtle depth scale-fade transitions across tabs and pages.
  */
 internal class FlowNavTransitions(
     private val searchIsTab: () -> Boolean,
     private val reducedMotion: () -> Boolean = { false },
 ) {
-    private fun pageSlide() = tween<androidx.compose.ui.unit.IntOffset>(180, easing = FastOutSlowInEasing)
+    private fun pageSpring() = spring<IntOffset>(dampingRatio = 0.88f, stiffness = 420f)
+    private fun fadeEnterSpec() = tween<Float>(210, easing = FastOutSlowInEasing)
+    private fun fadeExitSpec() = tween<Float>(160, easing = FastOutSlowInEasing)
+    private fun scaleSpec() = tween<Float>(240, easing = FastOutSlowInEasing)
 
     private var tabTapTargetId: String? = null
 
-    /**
-     * Called right after a tab tap navigates, with the entry it landed on. A tab can reopen on a
-     * page deeper in its saved stack, and that switch still fades through like any other.
-     */
     fun markTabTap(entryId: String?) {
         tabTapTargetId = entryId
     }
@@ -92,43 +86,63 @@ internal class FlowNavTransitions(
     val enter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
         when (kind()) {
             NavTransitionKind.NONE -> EnterTransition.None
-            NavTransitionKind.TAB -> fadeIn(tween(120, easing = FastOutSlowInEasing))
-            NavTransitionKind.PAGE -> slideIntoContainer(SlideDirection.Start, pageSlide())
+            NavTransitionKind.TAB ->
+                fadeIn(tween(180, easing = FastOutSlowInEasing)) +
+                    scaleIn(tween(200, easing = FastOutSlowInEasing), initialScale = 0.975f)
+            NavTransitionKind.PAGE ->
+                slideIntoContainer(SlideDirection.Start, pageSpring()) { it / 5 } +
+                    fadeIn(fadeEnterSpec()) +
+                    scaleIn(scaleSpec(), initialScale = 0.96f)
         }
     }
 
     val exit: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
         when (kind()) {
             NavTransitionKind.NONE -> ExitTransition.None
-            NavTransitionKind.TAB -> fadeOut(tween(120, easing = FastOutSlowInEasing))
-            NavTransitionKind.PAGE -> slideOutOfContainer(SlideDirection.Start, pageSlide()) { it / UNDERNEATH_SHARE }
+            NavTransitionKind.TAB ->
+                fadeOut(tween(150, easing = FastOutSlowInEasing)) +
+                    scaleOut(tween(180, easing = FastOutSlowInEasing), targetScale = 0.985f)
+            NavTransitionKind.PAGE ->
+                slideOutOfContainer(SlideDirection.Start, pageSpring()) { it / 12 } +
+                    fadeOut(fadeExitSpec()) +
+                    scaleOut(scaleSpec(), targetScale = 0.96f)
         }
     }
 
     val popEnter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
         when (kind()) {
             NavTransitionKind.NONE -> EnterTransition.None
-            NavTransitionKind.TAB -> fadeIn(tween(120, easing = FastOutSlowInEasing))
-            NavTransitionKind.PAGE -> slideIntoContainer(SlideDirection.End, pageSlide()) { it / UNDERNEATH_SHARE }
+            NavTransitionKind.TAB ->
+                fadeIn(tween(180, easing = FastOutSlowInEasing)) +
+                    scaleIn(tween(200, easing = FastOutSlowInEasing), initialScale = 0.975f)
+            NavTransitionKind.PAGE ->
+                slideIntoContainer(SlideDirection.End, pageSpring()) { it / 12 } +
+                    fadeIn(fadeEnterSpec()) +
+                    scaleIn(scaleSpec(), initialScale = 0.96f)
         }
     }
 
     val popExit: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
         when (kind()) {
             NavTransitionKind.NONE -> ExitTransition.None
-            NavTransitionKind.TAB -> fadeOut(tween(120, easing = FastOutSlowInEasing))
-            NavTransitionKind.PAGE -> slideOutOfContainer(SlideDirection.End, pageSlide())
+            NavTransitionKind.TAB ->
+                fadeOut(tween(150, easing = FastOutSlowInEasing)) +
+                    scaleOut(tween(180, easing = FastOutSlowInEasing), targetScale = 0.985f)
+            NavTransitionKind.PAGE ->
+                slideOutOfContainer(SlideDirection.End, pageSpring()) { it / 5 } +
+                    fadeOut(fadeExitSpec()) +
+                    scaleOut(scaleSpec(), targetScale = 0.96f)
         }
     }
 
-    // A back gesture seeks these by its progress, so every part shares one linear duration and
-    // follows the finger; a spring's open-ended duration let the fades finish a quarter of the way
-    // in and left a cancelled gesture's state behind for the next one (#1069).
     val predictivePopEnter: AnimatedContentTransitionScope<NavBackStackEntry>.(Int) -> EnterTransition = {
         when (kind()) {
             NavTransitionKind.NONE -> EnterTransition.None
             NavTransitionKind.TAB -> fadeIn(tween(PREDICTIVE_BACK_DURATION_MS, easing = LinearEasing))
-            NavTransitionKind.PAGE -> slideIntoContainer(SlideDirection.End, predictiveBackSpec()) { it / UNDERNEATH_SHARE }
+            NavTransitionKind.PAGE ->
+                slideIntoContainer(SlideDirection.End, predictiveBackSpec()) { it / 10 } +
+                    fadeIn(predictiveBackSpec()) +
+                    scaleIn(predictiveBackSpec(), initialScale = 0.96f)
         }
     }
 
@@ -136,7 +150,10 @@ internal class FlowNavTransitions(
         when (kind()) {
             NavTransitionKind.NONE -> ExitTransition.None
             NavTransitionKind.TAB -> fadeOut(tween(PREDICTIVE_BACK_DURATION_MS, easing = LinearEasing))
-            NavTransitionKind.PAGE -> slideOutOfContainer(SlideDirection.End, predictiveBackSpec())
+            NavTransitionKind.PAGE ->
+                slideOutOfContainer(SlideDirection.End, predictiveBackSpec()) { it / 4 } +
+                    fadeOut(predictiveBackSpec()) +
+                    scaleOut(predictiveBackSpec(), targetScale = 0.96f)
         }
     }
 
@@ -144,4 +161,3 @@ internal class FlowNavTransitions(
 }
 
 private const val PREDICTIVE_BACK_DURATION_MS = 300
-private const val UNDERNEATH_SHARE = 4

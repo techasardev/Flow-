@@ -2,6 +2,12 @@ package io.github.aedev.flow.ui.screens.settings
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -176,7 +182,7 @@ fun SettingsHost(
                     val spec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
                     AnimatedContent(
                         targetState = current,
-                        transitionSpec = { fadeIn(spec) togetherWith fadeOut(spec) },
+                        transitionSpec = { (slideInHorizontally(tween(220, easing = FastOutSlowInEasing)) { it / 10 } + fadeIn(tween(200, easing = FastOutSlowInEasing)) + scaleIn(tween(220, easing = FastOutSlowInEasing), initialScale = 0.97f)) togetherWith (slideOutHorizontally(tween(180, easing = FastOutSlowInEasing)) { -it / 14 } + fadeOut(tween(160, easing = FastOutSlowInEasing)) + scaleOut(tween(180, easing = FastOutSlowInEasing), targetScale = 0.97f)) },
                         contentKey = { it.destination },
                         label = "settingsDetail",
                     ) { target ->
