@@ -1,4 +1,4 @@
-name: Build Flow+ APK
+name: Build Fusion APK
 on:
   push:
     branches: [ main ]
@@ -7,7 +7,7 @@ permissions:
   contents: write
   actions: write
 concurrency:
-  group: build-flow-plus
+  group: build-fusion
   cancel-in-progress: true
 jobs:
   build:
@@ -23,21 +23,28 @@ jobs:
         run: mkdir -p ~/.gradle && cp .github/ci-gradle.properties ~/.gradle/gradle.properties
       - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x gradlew
-      - name: Build Flow+ arm64-v8a Release APK
+      - name: Decode Signing Keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: echo "$KEYSTORE_BASE64" | base64 -d > release.keystore
+      - name: Build Fusion arm64-v8a Release APK
+        env:
+          STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: ./gradlew :app:assembleGithubRelease --build-cache --stacktrace
       - name: Prepare Release APK
         run: |
           APK=$(find app/build/outputs/apk/github/release -name "*.apk" | head -n 1)
-          echo "Found APK: $APK"
-          cp "$APK" FlowPlus-arm64-v8a.apk
-          ls -lh FlowPlus-arm64-v8a.apk
+          cp "$APK" Fusion-arm64-v8a.apk
+          ls -lh Fusion-arm64-v8a.apk
       - name: Publish Latest Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release delete latest --yes || true
           git push origin :refs/tags/latest || true
-          gh release create latest FlowPlus-arm64-v8a.apk --title "Flow+ Latest" --notes "Flow+ arm64-v8a (${{ github.sha }})" --latest
+          gh release create latest Fusion-arm64-v8a.apk --title "Fusion Latest" --notes "Fusion arm64-v8a (${{ github.sha }})" --latest
       - name: Cleanup Old Workflow Runs
         if: always()
         env:
