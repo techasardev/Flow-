@@ -56,15 +56,15 @@ class FlowNavigationScrollState internal constructor(
         get() = behavior.nestedScrollConnection
 
     /** Flips once the bar is more hidden than shown; safe to read in composition. */
-    val isBarVisible: Boolean by derivedStateOf { behavior.state.collapsedFraction < 0.5f }
+    val isBarVisible: Boolean = true
 
     /** How far the bar has been scrolled away, 0 shown to 1 hidden. Read in layout or draw only. */
     val hiddenFraction: Float
-        get() = behavior.state.collapsedFraction.coerceIn(0f, 1f)
+        get() = 0f
 
     /** How far down the bar has been scrolled, in px. Read in layout or draw only. */
     val offsetPx: Float
-        get() = -behavior.state.heightOffset
+        get() = 0f
 
     internal fun setBarHeight(heightPx: Float) {
         val state = behavior.state

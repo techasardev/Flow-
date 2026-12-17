@@ -60,17 +60,17 @@ internal fun HomeChipRow(
                 val interactionSource = remember { MutableInteractionSource() }
                 val textColor by animateColorAsState(
                     targetValue = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-                    animationSpec = tween(220, easing = FastOutSlowInEasing),
+                    animationSpec = tween(160, easing = FastOutSlowInEasing),
                     label = "tabTextColor",
                 )
                 val scale by animateFloatAsState(
                     targetValue = if (selected) 1.08f else 1.0f,
-                    animationSpec = tween(220, easing = FastOutSlowInEasing),
+                    animationSpec = tween(160, easing = FastOutSlowInEasing),
                     label = "tabScale",
                 )
                 val indicatorScale by animateFloatAsState(
                     targetValue = if (selected) 1f else 0f,
-                    animationSpec = tween(240, easing = FastOutSlowInEasing),
+                    animationSpec = tween(160, easing = FastOutSlowInEasing),
                     label = "tabIndicatorScale",
                 )
                 Column(

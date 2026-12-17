@@ -220,7 +220,7 @@ private fun BoxScope.NavigationBarSlot(
                 }.onSizeChanged {
                     onHeightChanged(with(density) { (it.height - bottomInsetPx).toDp() })
                     scrollState?.setBarHeight(it.height.toFloat())
-                }.offset { IntOffset(0, scrollState?.offsetPx?.roundToInt() ?: 0) }
+                }
                 .graphicsLayer { translationY = coveredFraction().coerceIn(0f, 1f) * travelToBottom.floatValue }
                 .then(if (covered) Modifier.clearAndSetSemantics { } else Modifier)
         when (NavBarStyle.STANDARD) {
