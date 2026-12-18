@@ -4,549 +4,271 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
-  <title>Fusion — Privacy-first YouTube &amp; YouTube Music for Android</title>
+  <title>Fusion — Privacy-first YouTube &amp; Music for Android</title>
   <meta name="description" content="Fusion is a fast, ad-free, Pure AMOLED YouTube and YouTube Music client for Android with local recommendations, HD thumbnails and zero tracking.">
   <link rel="icon" type="image/svg+xml" href="Assets/favicon.svg">
-  <link rel="apple-touch-icon" href="Assets/favicon.svg">
   <meta name="theme-color" content="#000000">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script></script>
   <style>
     :root {
       --bg: #000000;
-      --surface: rgba(18, 18, 22, 0.66);
-      --border: rgba(255, 255, 255, 0.10);
+      --card: rgba(20, 20, 24, 0.85);
+      --border: rgba(255, 255, 255, 0.11);
       --text: #F8F4F2;
       --muted: #A9A19E;
       --coral: #FF5443;
       --coral-soft: #FF9A8F;
-      --blue: #5B9CFF;
-      --violet: #A78BFA;
       --mint: #4ADE80;
-      --amber: #FFB648;
-      --radius-lg: 24px;
-      --shadow-card: 0 24px 70px rgba(0, 0, 0, 0.52);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    html { scroll-behavior: smooth; }
     body {
-      background: var(--bg);
+      background: #000000;
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% 0%, rgba(255, 84, 67, 0.14), transparent 65%),
+        radial-gradient(ellipse 60% 40% at 100% 60%, rgba(91, 156, 255, 0.10), transparent 65%);
       color: var(--text);
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
       min-height: 100vh;
-      line-height: 1.65;
       overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
     }
-    a { color: inherit; }
-    img { max-width: 100%; }
-    button { font: inherit; }
-    section { scroll-margin-top: 90px; }
-    .icon { width: 1.15em; height: 1.15em; flex: 0 0 auto; display: inline-block; vertical-align: middle; }
-    .svg-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
-    .bg-veil {
-      position: fixed; inset: 0; z-index: 1; pointer-events: none;
-      background:
-        radial-gradient(ellipse 80% 55% at 50% -10%, rgba(255, 84, 67, 0.09), transparent 62%),
-        radial-gradient(ellipse 60% 45% at 100% 55%, rgba(91, 156, 255, 0.07), transparent 65%),
-        linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.16) 65%, rgba(0,0,0,0.5) 100%);
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+
+    /* Top Nav */
+    .nav {
+      position: sticky; top: 0; z-index: 50;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 18px;
+      background: rgba(5, 5, 8, 0.85);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
     }
-    .page-layer { position: relative; z-index: 2; }
-    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; flex: 0 0 auto; }
-    .brand-logo { width: 38px; height: 38px; display: block; filter: drop-shadow(0 4px 14px rgba(255, 84, 67, 0.25)); }
-    .brand-wordmark { font-family: 'Fredoka', ui-rounded, sans-serif; font-size: 1.55rem; font-weight: 700; letter-spacing: -0.45px; line-height: 1; }
-    .eyebrow {
-      display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.045);
-      color: #E9DEDA; font-size: 0.73rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: #E83A35; color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 1.25rem;
     }
-    .eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 12px rgba(74, 222, 128, 0.85); }
-    .grad-text { background: linear-gradient(100deg, #FFFFFF 8%, #FFD3CD 42%, #FF7A6B 78%, #8FB8FF 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    .glass { background: linear-gradient(160deg, rgba(255,255,255,0.075), rgba(255,255,255,0.022)); border: 1px solid var(--border); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border-radius: 999px; font-weight: 800; text-decoration: none; white-space: nowrap; transition: transform .2s ease, box-shadow .2s ease; }
-    .btn-primary { background: linear-gradient(135deg, #FF6A58 0%, #FF4335 52%, #EE3A2D 100%); color: #210B08; box-shadow: 0 14px 38px rgba(255, 84, 67, 0.38); }
-    .btn-primary:hover { transform: translateY(-2px); }
-    .btn-secondary { background: rgba(255, 255, 255, 0.065); color: #FFF4F1; border: 1px solid rgba(255, 255, 255, 0.14); }
-    .btn-ghost { background: rgba(255, 255, 255, 0.04); color: #F3E9E6; border: 1px solid rgba(255, 255, 255, 0.10); }
-    .btn-obtainium { background: linear-gradient(145deg, rgba(167, 139, 250, 0.2), rgba(109, 74, 238, 0.12)); color: #EDE7FF; border: 1px solid rgba(167, 139, 250, 0.36); }
-    .btn-indus { background: linear-gradient(145deg, rgba(91, 156, 255, 0.2), rgba(45, 110, 235, 0.12)); color: #E8F1FF; border: 1px solid rgba(91, 156, 255, 0.36); }
-    .btn .btn-sub { display: block; font-size: 0.68rem; font-weight: 600; opacity: 0.78; line-height: 1.15; }
-    .btn .btn-label { display: block; font-size: 0.93rem; line-height: 1.2; }
-    .desktop-only { display: none; }
-    .mobile-only { display: block; }
-    @media (min-width: 901px) {
-      .desktop-only { display: block; }
-      .mobile-only { display: none; }
-      .d-nav { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); width: min(1180px, calc(100% - 48px)); z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 22px; padding: 10px 12px 10px 18px; border-radius: 999px; background: rgba(10, 10, 13, 0.78); border: 1px solid rgba(255, 255, 255, 0.11); backdrop-filter: blur(24px); }
-      .d-nav-links { display: flex; align-items: center; gap: 4px; }
-      .d-nav-link { padding: 9px 15px; border-radius: 999px; color: #C7BEBA; text-decoration: none; font-size: 0.9rem; font-weight: 700; }
-      .d-nav-link:hover { color: #fff; background: rgba(255, 255, 255, 0.075); }
-      .d-nav-actions { display: flex; align-items: center; gap: 9px; }
-      .d-nav-github { width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #E9DEDA; border: 1px solid rgba(255, 255, 255, 0.10); background: rgba(255, 255, 255, 0.045); text-decoration: none; }
-      .d-nav-cta { padding: 10px 18px; font-size: 0.86rem; }
-      .d-wrap { width: min(1180px, calc(100% - 48px)); margin: 0 auto; padding: 0 0 48px; }
-      .d-hero { display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr); align-items: center; gap: 46px; min-height: 760px; padding: 132px 0 76px; }
-      .d-h1 { font-family: 'Fredoka', ui-rounded, sans-serif; font-size: clamp(3.4rem, 5.8vw, 5.2rem); font-weight: 700; line-height: 0.96; letter-spacing: -2px; margin: 18px 0 22px; color: #fff; }
-      .d-h1 span { display: block; margin-top: 8px; }
-      .d-lead { color: #CFC5C1; font-size: 1.08rem; max-width: 560px; margin-bottom: 24px; }
-      .d-pills { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 30px; }
-      .d-pill { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.055); border: 1px solid rgba(255, 255, 255, 0.10); color: #EFE4E0; font-size: 0.82rem; font-weight: 700; }
-      .d-pill .icon { width: 14px; height: 14px; color: var(--coral-soft); }
-      .d-cta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-      .d-cta .btn-primary { padding: 17px 28px; font-size: 1rem; }
-      .d-cta .btn-secondary { padding: 16px 24px; font-size: 0.94rem; }
-      .d-visual { display: flex; align-items: center; justify-content: center; }
-      .phone-3d { width: 300px; height: 626px; padding: 10px; border-radius: 52px; background: linear-gradient(145deg, #45454d, #111115); box-shadow: 0 50px 100px rgba(0,0,0,0.82); }
-      .phone-screen { width: 100%; height: 100%; border-radius: 42px; overflow: hidden; background: #000; }
-      .phone-screen img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
-      .d-section { margin-top: 88px; }
-      .section-head { max-width: 690px; margin-bottom: 34px; }
-      .section-head.center { text-align: center; margin-left: auto; margin-right: auto; }
-      .section-kicker { display: inline-flex; align-items: center; gap: 8px; color: var(--coral-soft); font-size: 0.76rem; font-weight: 800; letter-spacing: 0.13em; text-transform: uppercase; margin-bottom: 12px; }
-      .section-title { font-family: 'Fredoka', ui-rounded, sans-serif; font-size: clamp(2.1rem, 3.6vw, 3rem); line-height: 1.07; color: #fff; margin-bottom: 12px; }
-      .section-sub { color: var(--muted); font-size: 1rem; }
-      .d-features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-      .d-feature { border-radius: var(--radius-lg); padding: 25px 24px; min-height: 200px; }
-      .d-feature h3 { font-size: 1.11rem; font-weight: 800; margin-bottom: 9px; }
-      .d-feature p { color: #B8AFAC; font-size: 0.9rem; }
-      .d-shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
-      .d-shot { border-radius: 28px; padding: 8px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); box-shadow: var(--shadow-card); }
-      .d-shot-screen { aspect-ratio: 9 / 19.1; border-radius: 21px; overflow: hidden; background: #050506; }
-      .d-shot-screen img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
-      .d-download-card { border-radius: 34px; padding: 38px; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 38px; align-items: center; background: linear-gradient(145deg, rgba(27, 21, 21, 0.88), rgba(10, 10, 13, 0.9)); border: 1px solid rgba(255, 255, 255, 0.12); }
-      .d-download-actions { display: grid; gap: 11px; }
-      .d-download-actions .btn-primary { padding: 18px 24px; border-radius: 18px; justify-content: flex-start; gap: 13px; text-align: left; }
-      .store-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
-      .store-btn { padding: 13px 14px; border-radius: 16px; justify-content: flex-start; text-align: left; gap: 10px; }
-      .d-download-actions .btn-ghost { padding: 12px 15px; border-radius: 14px; font-size: 0.82rem; }
-      .d-footer { margin-top: 66px; padding: 26px 0 12px; border-top: 1px solid rgba(255, 255, 255, 0.075); display: flex; align-items: center; justify-content: space-between; color: #938B87; font-size: 0.83rem; }
-      .d-footer-left { display: inline-flex; align-items: center; gap: 10px; }
-      .d-footer-left .brand-logo { width: 24px; height: 24px; filter: none; }
-      .d-footer nav { display: flex; gap: 18px; }
-      .d-footer a { text-decoration: none; color: #BEB4B0; }
+    .brand-name { font-family: 'Fredoka', sans-serif; font-size: 1.35rem; font-weight: 700; }
+    .nav-links { display: flex; align-items: center; gap: 12px; }
+    .nav-link { font-size: 0.85rem; font-weight: 700; color: #CFC7C4; }
+    .nav-btn {
+      padding: 8px 14px; border-radius: 999px;
+      background: var(--coral); color: #1E0A08;
+      font-size: 0.8rem; font-weight: 800;
     }
-    .m-header { position: fixed; top: 0; left: 0; right: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; padding: calc(10px + env(safe-area-inset-top)) 16px 10px; background: rgba(4, 4, 6, 0.82); border-bottom: 1px solid rgba(255, 255, 255, 0.075); backdrop-filter: blur(22px); }
-    .m-header .brand-logo { width: 30px; height: 30px; filter: none; }
-    .m-header .brand-wordmark { font-size: 1.32rem; }
-    .m-header-actions { display: flex; align-items: center; gap: 8px; }
-    .m-header-icon { width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #E8DEDA; background: rgba(255, 255, 255, 0.055); border: 1px solid rgba(255, 255, 255, 0.10); text-decoration: none; }
-    .m-header-apk { display: inline-flex; align-items: center; gap: 5px; padding: 8px 12px; border-radius: 999px; background: var(--coral); color: #230D09; font-size: 0.75rem; font-weight: 800; text-decoration: none; }
-    .m-main { width: 100%; max-width: 620px; margin: 0 auto; padding: calc(72px + env(safe-area-inset-top)) 16px calc(116px + env(safe-area-inset-bottom)); }
-    .m-hero { padding-top: 18px; }
-    .m-h1 { font-family: 'Fredoka', ui-rounded, sans-serif; font-size: clamp(2.45rem, 11vw, 3.3rem); line-height: 0.98; margin: 14px 0; color: #fff; }
-    .m-lead { color: #CCC2BE; font-size: 0.95rem; margin-bottom: 18px; }
-    .m-download-main { display: flex; justify-content: center; align-items: center; gap: 11px; width: 100%; min-height: 58px; padding: 15px 20px; border-radius: 20px; background: linear-gradient(135deg, #FF6D5B 0%, #FF4335 55%, #EC382C 100%); color: #210A07; text-decoration: none; font-size: 1rem; font-weight: 800; box-shadow: 0 16px 42px rgba(255, 84, 67, 0.42); }
-    .m-hero-visual { margin-top: 28px; display: flex; justify-content: center; }
-    .m-phone { width: 224px; height: 462px; padding: 8px; border-radius: 40px; background: linear-gradient(145deg, #44444c, #111114); box-shadow: 0 34px 70px rgba(0,0,0,0.76); }
-    .m-phone-screen { width: 100%; height: 100%; border-radius: 33px; overflow: hidden; background: #000; }
-    .m-phone-screen img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
-    .m-section { margin-top: 44px; }
-    .m-kicker { display: block; color: var(--coral-soft); font-size: 0.67rem; font-weight: 800; letter-spacing: 0.13em; text-transform: uppercase; margin-bottom: 6px; }
-    .m-title { font-family: 'Fredoka', ui-rounded, sans-serif; font-size: 1.65rem; color: #fff; margin-bottom: 8px; }
-    .m-sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 16px; }
-    .m-carousel { display: flex; gap: 13px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 10px; scrollbar-width: none; }
-    .m-carousel::-webkit-scrollbar { display: none; }
-    .m-slide { flex: 0 0 70%; max-width: 260px; scroll-snap-align: center; border-radius: 28px; padding: 8px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.11); }
-    .m-slide-screen { aspect-ratio: 9 / 19; border-radius: 21px; overflow: hidden; background: #050506; }
-    .m-slide-screen img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
-    .m-download-card { border-radius: 26px; padding: 20px 17px; background: linear-gradient(150deg, rgba(25,20,20,0.9), rgba(9,9,12,0.92)); border: 1px solid rgba(255,255,255,0.12); display: grid; gap: 12px; }
-    .m-store-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-    .m-store-btn { display: flex; align-items: center; gap: 8px; padding: 11px 10px; border-radius: 15px; text-decoration: none; font-size: 0.78rem; font-weight: 800; }
-    .m-footer { margin-top: 42px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,0.075); text-align: center; color: #8F8783; font-size: 0.78rem; }
-    .m-footer-links { display: flex; justify-content: center; gap: 16px; margin-top: 10px; }
-    .m-footer-links a { color: #B7AEAA; text-decoration: none; font-weight: 700; }
-    .m-bottom-nav { position: fixed; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 50; display: flex; gap: 3px; min-height: 62px; padding: 6px; border-radius: 24px; background: rgba(12, 12, 16, 0.86); border: 1px solid rgba(255, 255, 255, 0.13); backdrop-filter: blur(26px); max-width: 520px; margin: 0 auto; }
-    .m-nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 18px; color: #8E8683; text-decoration: none; font-size: 0.65rem; font-weight: 700; }
-    .m-nav-item.active { color: #FFF3EF; background: rgba(255, 84, 67, 0.18); }
+
+    /* Container */
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 32px 18px 80px; }
+
+    /* Hero */
+    .hero {
+      display: grid; grid-template-columns: 1fr; gap: 36px;
+      align-items: center; padding: 16px 0 40px;
+    }
+    @media (min-width: 820px) {
+      .hero { grid-template-columns: 1.15fr 0.85fr; padding: 48px 0 64px; }
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border-radius: 999px;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+      font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .badge .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 10px var(--mint); }
+    h1 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(2.5rem, 8vw, 4.4rem);
+      line-height: 1.02; letter-spacing: -1.2px;
+      margin-bottom: 16px; color: #fff;
+    }
+    .grad {
+      background: linear-gradient(95deg, #FFFFFF 10%, #FFD3CD 45%, #FF6B5B 80%, #8FB8FF 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .lead { color: #CFC5C1; font-size: 1rem; max-width: 520px; margin-bottom: 22px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 26px; }
+    .pill {
+      padding: 6px 12px; border-radius: 999px;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+      font-size: 0.78rem; font-weight: 700; color: #EFE4E0;
+    }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 15px 24px; border-radius: 18px;
+      background: linear-gradient(135deg, #FF6D5B, #FF4335);
+      color: #210A07; font-weight: 800; font-size: 0.98rem;
+      box-shadow: 0 12px 32px rgba(255, 84, 67, 0.35);
+    }
+    .btn-secondary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 15px 22px; border-radius: 18px;
+      background: rgba(255,255,255,0.07); border: 1px solid var(--border);
+      color: #fff; font-weight: 700; font-size: 0.94rem;
+    }
+    .phone-wrap { display: flex; justify-content: center; }
+    .phone {
+      width: 245px; aspect-ratio: 9 / 19.2; padding: 8px;
+      border-radius: 38px;
+      background: linear-gradient(145deg, #3c3c44, #101014);
+      box-shadow: 0 32px 70px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.14);
+    }
+    .phone img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 30px; }
+
+    /* Sections */
+    .section { margin-top: 64px; }
+    .kicker { color: var(--coral-soft); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 6px; display: block; }
+    h2 { font-family: 'Fredoka', sans-serif; font-size: clamp(1.7rem, 5vw, 2.5rem); margin-bottom: 10px; }
+    .sub { color: var(--muted); font-size: 0.94rem; margin-bottom: 24px; }
+
+    /* Features */
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 720px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 22px; padding: 22px;
+    }
+    .card h3 { font-size: 1.05rem; font-weight: 800; margin-bottom: 8px; }
+    .card p { color: #B8AFAC; font-size: 0.88rem; }
+
+    /* Screenshots */
+    .shots {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px;
+    }
+    @media (min-width: 720px) { .shots { grid-template-columns: repeat(4, 1fr); } }
+    .shot {
+      background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+      border-radius: 24px; padding: 7px;
+    }
+    .shot img { width: 100%; aspect-ratio: 9 / 19; object-fit: cover; object-position: top; border-radius: 18px; }
+
+    /* Download Box */
+    .dl-box {
+      background: linear-gradient(145deg, rgba(35, 22, 22, 0.9), rgba(12, 12, 16, 0.95));
+      border: 1px solid var(--border); border-radius: 28px;
+      padding: 28px 22px; display: grid; gap: 18px;
+    }
+    .dl-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+    .dl-meta span {
+      padding: 5px 10px; border-radius: 8px;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+      font-size: 0.75rem; font-weight: 700; color: #E5DAD6;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 64px; padding-top: 24px;
+      border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+      color: var(--muted); font-size: 0.82rem;
+    }
+    .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .footer-links a { color: #D4CAC6; font-weight: 600; }
   </style>
 </head>
 <body>
-  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="i-logo" viewBox="0 0 128 128">
-      <rect width="128" height="128" rx="32" fill="#FFFFFF"/>
-      <rect x="26" y="26" width="76" height="76" rx="18" fill="#E83A35"/>
-      <path d="M47,44 H83 V54 H60 V62 H78 V72 H60 V86 H47 Z" fill="#FFFFFF"/>
-    </symbol>
-    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></symbol>
-    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></symbol>
-    <symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/></symbol>
-    <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="3"/><circle cx="12" cy="9" r="2"/></symbol>
-    <symbol id="i-github" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.1c-3.12.68-3.78-1.33-3.78-1.33-.5-1.3-1.25-1.64-1.25-1.64-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 .1.72 1.61 2.5 1.15.08-.73.4-1.22.72-1.5-2.5-.29-5.12-1.25-5.12-5.56 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.15a10.7 10.7 0 0 1 5.64 0c2.15-1.46 3.1-1.15 3.1-1.15.61 1.55.23 2.7.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.32-2.63 5.27-5.13 5.55.4.35.76 1.03.76 2.08v3.08c0 .3.2.65.78.54A11.2 11.2 0 0 0 12 .8Z"/></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
-  </svg>
-
-  <div class="bg-veil" aria-hidden="true"></div>
-  <div class="page-layer">
-    <!-- DESKTOP -->
-    <div class="desktop-only">
-      <header class="d-nav">
-        <a class="brand" href="#d-home"><svg class="brand-logo"><use href="#i-logo"/></svg><span class="brand-wordmark">Fusion</span></a>
-        <nav class="d-nav-links">
-          <a class="d-nav-link" href="#d-features">Features</a>
-          <a class="d-nav-link" href="#d-screenshots">Screenshots</a>
-          <a class="d-nav-link" href="#d-download">Download</a>
-          <a class="d-nav-link" href="privacy.html">Privacy Policy</a>
-        </nav>
-        <div class="d-nav-actions">
-          <a class="d-nav-github" href="https://github.com/techasardev/fusion" target="_blank" rel="noopener"><svg class="icon"><use href="#i-github"/></svg></a>
-          <a class="btn btn-primary d-nav-cta" href="https://github.com/techasardev/fusion/releases/latest/download/Fusion-arm64-v8a.apk" download><svg class="icon"><use href="#i-download"/></svg>Get APK</a>
-        </div>
-      </header>
-      <main class="d-wrap">
-        <section class="d-hero" id="d-home">
-          <div>
-            <span class="eyebrow"><span class="dot"></span>Privacy-first YouTube for Android</span>
-            <h1 class="d-h1">Fusion <span class="grad-text">YouTube, reimagined.</span></h1>
-            <p class="d-lead">A fast, ad-free YouTube &amp; YouTube Music client built for Pure AMOLED screens. Local recommendations, crisp HD thumbnails, instant playback — and zero tracking.</p>
-            <div class="d-pills">
-              <span class="d-pill"><svg class="icon"><use href="#i-check"/></svg>No ads</span>
-              <span class="d-pill"><svg class="icon"><use href="#i-check"/></svg>No tracking</span>
-              <span class="d-pill"><svg class="icon"><use href="#i-check"/></svg>No account</span>
-              <span class="d-pill"><svg class="icon"><use href="#i-check"/></svg>Open source</span>
-            </div>
-            <div class="d-cta">
-              <a class="btn btn-primary" href="https://github.com/techasardev/fusion/releases/latest/download/Fusion-arm64-v8a.apk" download><svg class="icon"><use href="#i-download"/></svg>Download Latest APK</a>
-              <a class="btn btn-secondary" href="#d-screenshots">See Screenshots</a>
-            </div>
-          </div>
-          <div class="d-visual">
-cd ~/fusion && cat << 'EOF' > index.html
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="color-scheme" content="dark">
-  <title>Fusion — Privacy-first YouTube &amp; YouTube Music for Android</title>
-  <meta name="description" content="Fusion is a fast, ad-free, Pure AMOLED YouTube and YouTube Music client for Android with local recommendations, HD thumbnails and zero tracking.">
-  <link rel="icon" type="image/svg+xml" href="Assets/favicon.svg">
-  <link rel="apple-touch-icon" href="Assets/favicon.svg">
-  <meta name="theme-color" content="#000000">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script></script>
-  <style>
-    :root {
-      --bg: #000000;
-      --surface: rgba(18, 18, 22, 0.66);
-      --border: rgba(255, 255, 255, 0.10);
-      --text: #F8F4F2;
-      --muted: #A9A19E;
-      --coral: #FF5443;
-      --coral-soft: #FF9A8F;
-      --blue: #5B9CFF;
-      --violet: #A78BFA;
-      --mint: #4ADE80;
-      --amber: #FFB648;
-      --radius-lg: 24px;
-      --shadow-card: 0 24px 70px rgba(0, 0, 0, 0.52);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      min-height: 100vh;
-      line-height: 1.65;
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
-    a { color: inherit; }
-    img { max-width: 100%; }
-    button { font: inherit; }
-    section { scroll-margin-top: 90px; }
-    .icon { width: 1.15em; height: 1.15em; flex: 0 0 auto; display: inline-block; vertical-align: middle; }
-    .svg-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
-    .bg-veil {
-      position: fixed; inset: 0; z-index: 1; pointer-events: none;
-      background:
-        radial-gradient(ellipse 80% 55% at 50% -10%, rgba(255, 84, 67, 0.09), transparent 62%),
-        radial-gradient(ellipse 60% 45% at 100% 55%, rgba(91, 156, 255, 0.07), transparent 65%),
-        linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.16) 65%, rgba(0,0,0,0.5) 100%);
-    }
-    .page-layer { position: relative; z-index: 2; }
-    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; flex: 0 0 auto; }
-    .brand-logo { width: 38px; height: 38px; display: block; filter: drop-shadow(0 4px 14px rgba(255, 84, 67, 0.25)); }
-    .brand-wordmark { font-family: 'Fredoka', ui-rounded, sans-serif; font-size: 1.55rem; font-weight: 700; letter-spacing: -0.45px; line-height: 1; }
-    .eyebrow {
-      display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.045);
-      color: #E9DEDA; font-size: 0.73rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
-    }
-    .eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 12px rgba(74, 222, 128, 0.85); }
-    .grad-text { background: linear-gradient(100deg, #FFFFFF 8%, #FFD3CD 42%, #FF7A6B 78%, #8FB8FF 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    .glass { background: linear-gradient(160deg, rgba(255,255,255,0.075), rgba(255,255,255,0.022)); border: 1px solid var(--border); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border-radius: 999px; font-weight: 800; text-decoration: none; white-space: nowrap; transition: transform .2s ease, box-shadow .2s ease; }
-    .btn-primary { background: linear-gradient(135deg, #FF6A58 0%, #FF4335 52%, #EE3A2D 100%); color: #210B08; box-shadow: 0 14px 38px rgba(255, 84, 67, 0.38); }
-    .btn-primary:hover { transform: translateY(-2px); }
-    .btn-secondary { background: rgba(255, 255, 255, 0.065); color: #FFF4F1; border: 1px solid rgba(255, 255, 255, 0.14); }
-    .btn-ghost { background: rgba(255, 255, 255, 0.04); color: #F3E9E6; border: 1px solid rgba(255, 255, 255, 0.10); }
-    .btn-obtainium { background: linear-gradient(145deg, rgba(167, 139, 250, 0.2), rgba(109, 74, 238, 0.12)); color: #EDE7FF; border: 1px solid rgba(167, 139, 250, 0.36); }
-    .btn-indus { background: linear-gradient(145deg, rgba(91, 156, 255, 0.2), rgba(45, 110, 235, 0.12)); color: #E8F1FF; border: 1px solid rgba(91, 156, 255, 0.36); }
-    .btn .btn-sub { display: block; font-size: 0.68rem; font-weight: 600; opacity: 0.78; line-height: 1.15; }
-    .btn .btn-label { display: block; font-size: 0.93rem; line-height: 1.2; }
-    .desktop-only { display: none; }
-    .mobile-only { display: block; }
-    @media (min-width: 901px) {
-      .desktop-only { display: block; }
-      .mobile-only { display: none; }
-      .d-nav { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); width: min(1180px, calc(100% - 48px)); z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 22px; padding: 10px 12px 10px 18px; border-radius: 999px; background: rgba(10, 10, 13, 0.78); border: 1px solid rgba(255, 255, 255, 0.11); backdrop-filter: blur(24px); }
-      .d-nav-links { display: flex; align-items: center; gap: 4px; }
-      .d-nav-link { padding: 9px 15px; border-radius: 999px; color: #C7BEBA; text-decoration: none; font-size: 0.9rem; font-weight: 700; }
-      .d-nav-link:hover { color: #fff; background: rgba(255, 255, 255, 0.075); }
-      .d-nav-actions { display: flex; align-items: center; gap: 9px; }
-      .d-nav-github { width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #E9DEDA; border: 1px solid rgba(255, 255, 255, 0.10); background: rgba(255, 255, 255, 0.045); text-decoration: none; }
-      .d-nav-cta { padding: 10px 18px; font-size: 0.86rem; }
-      .d-wrap { width: min(1180px, calc(100% - 48px)); margin: 0 auto; padding: 0 0 48px; }
-      .d-hero { display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr); align-items: center; gap: 46px; min-height: 760px; padding: 132px 0 76px; }
-      .d-h1 { font-family: 'Fredoka', ui-rounded, sans-serif; font-size: clamp(3.4rem, 5.8vw, 5.2rem); font-weight: 700; line-height: 0.96; letter-spacing: -2px; margin: 18px 0 22px; color: #fff; }
-      .d-h1 span { display: block; margin-top: 8px; }
-      .d-lead { color: #CFC5C1; font-size: 1.08rem; max-width: 560px; margin-bottom: 24px; }
-      .d-pills { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 30px; }
-      .d-pill { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.055); border: 1px solid rgba(255, 255, 255, 0.10); color: #EFE4E0; font-size: 0.82rem; font-weight: 700; }
-      .d-pill .icon { width: 14px; height: 14px; color: var(--coral-soft); }
-      .d-cta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-      .d-cta .btn-primary { padding: 17px 28px; font-size: 1rem; }
-      .d-cta .btn-secondary { padding: 16px 24px; font-size: 0.94rem; }
-      .d-visual { display: flex; align-items: center; justify-content: center; }
-      .phone-3d { width: 300px; height: 626px; padding: 10px; border-radius: 52px; background: linear-gradient(145deg, #45454d, #111115); box-shadow: 0 50px 100px rgba(0,0,0,0.82); }
-      .phone-screen { width: 100%; height: 100%; border-radius: 42px; overflow: hidden; background: #000; }
-      .phone-screen img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
-      .d-section { margin-top: 88px; }
-      .section-head { max-width: 690px; margin-bottom: 34px; }
-      .section-head.center { text-align: center; margin-left: auto; margin-right: auto; }
-      .section-kicker { display: inline-flex; align-items: center; gap: 8px; color: var(--coral-soft); font-size: 0.76rem; font-weight: 800; letter-spacing: 0.13em; text-transform: uppercase; margin-bottom: 12px; }
-      .section-title { font-family: 'Fredoka', ui-rounded, sans-serif; font-size: clamp(2.1rem, 3.6vw, 3rem); line-height: 1.07; color: #fff; margin-bottom: 12px; }
-      .section-sub { color: var(--muted); font-size: 1rem; }
-      .d-features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-      .d-feature { border-radius: var(--radius-lg); padding: 25px 24px; min-height: 200px; }
-      .d-feature h3 { font-size: 1.11rem; font-weight: 800; margin-bottom: 9px; }
-      .d-feature p { color: #B8AFAC; font-size: 0.9rem; }
-      .d-shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
-      .d-shot { border-radius: 28px; padding: 8px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); box-shadow: var(--shadow-card); }
-      .d-shot-screen { aspect-ratio: 9 / 19.1; border-radius: 21px; overflow: hidden; background: #050506; }
-      .d-shot-screen img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
-      .d-download-card { border-radius: 34px; padding: 38px; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 38px; align-items: center; background: linear-gradient(145deg, rgba(27, 21, 21, 0.88), rgba(10, 10, 13, 0.9)); border: 1px solid rgba(255, 255, 255, 0.12); }
-      .d-download-actions { display: grid; gap: 11px; }
-      .d-download-actions .btn-primary { padding: 18px 24px; border-radius: 18px; justify-content: flex-start; gap: 13px; text-align: left; }
-      .store-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
-      .store-btn { padding: 13px 14px; border-radius: 16px; justify-content: flex-start; text-align: left; gap: 10px; }
-      .d-download-actions .btn-ghost { padding: 12px 15px; border-radius: 14px; font-size: 0.82rem; }
-      .d-footer { margin-top: 66px; padding: 26px 0 12px; border-top: 1px solid rgba(255, 255, 255, 0.075); display: flex; align-items: center; justify-content: space-between; color: #938B87; font-size: 0.83rem; }
-      .d-footer-left { display: inline-flex; align-items: center; gap: 10px; }
-      .d-footer-left .brand-logo { width: 24px; height: 24px; filter: none; }
-      .d-footer nav { display: flex; gap: 18px; }
-      .d-footer a { text-decoration: none; color: #BEB4B0; }
-    }
-    .m-header { position: fixed; top: 0; left: 0; right: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; padding: calc(10px + env(safe-area-inset-top)) 16px 10px; background: rgba(4, 4, 6, 0.82); border-bottom: 1px solid rgba(255, 255, 255, 0.075); backdrop-filter: blur(22px); }
-    .m-header .brand-logo { width: 30px; height: 30px; filter: none; }
-    .m-header .brand-wordmark { font-size: 1.32rem; }
-    .m-header-actions { display: flex; align-items: center; gap: 8px; }
-    .m-header-icon { width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #E8DEDA; background: rgba(255, 255, 255, 0.055); border: 1px solid rgba(255, 255, 255, 0.10); text-decoration: none; }
-    .m-header-apk { display: inline-flex; align-items: center; gap: 5px; padding: 8px 12px; border-radius: 999px; background: var(--coral); color: #230D09; font-size: 0.75rem; font-weight: 800; text-decoration: none; }
-    .m-main { width: 100%; max-width: 620px; margin: 0 auto; padding: calc(72px + env(safe-area-inset-top)) 16px calc(116px + env(safe-area-inset-bottom)); }
-    .m-hero { padding-top: 18px; }
-    .m-h1 { font-family: 'Fredoka', ui-rounded, sans-serif; font-size: clamp(2.45rem, 11vw, 3.3rem); line-height: 0.98; margin: 14px 0; color: #fff; }
-    .m-lead { color: #CCC2BE; font-size: 0.95rem; margin-bottom: 18px; }
-    .m-download-main { display: flex; justify-content: center; align-items: center; gap: 11px; width: 100%; min-height: 58px; padding: 15px 20px; border-radius: 20px; background: linear-gradient(135deg, #FF6D5B 0%, #FF4335 55%, #EC382C 100%); color: #210A07; text-decoration: none; font-size: 1rem; font-weight: 800; box-shadow: 0 16px 42px rgba(255, 84, 67, 0.42); }
-    .m-hero-visual { margin-top: 28px; display: flex; justify-content: center; }
-    .m-phone { width: 224px; height: 462px; padding: 8px; border-radius: 40px; background: linear-gradient(145deg, #44444c, #111114); box-shadow: 0 34px 70px rgba(0,0,0,0.76); }
-    .m-phone-screen { width: 100%; height: 100%; border-radius: 33px; overflow: hidden; background: #000; }
-    .m-phone-screen img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
-    .m-section { margin-top: 44px; }
-    .m-kicker { display: block; color: var(--coral-soft); font-size: 0.67rem; font-weight: 800; letter-spacing: 0.13em; text-transform: uppercase; margin-bottom: 6px; }
-    .m-title { font-family: 'Fredoka', ui-rounded, sans-serif; font-size: 1.65rem; color: #fff; margin-bottom: 8px; }
-    .m-sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 16px; }
-    .m-carousel { display: flex; gap: 13px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 10px; scrollbar-width: none; }
-    .m-carousel::-webkit-scrollbar { display: none; }
-    .m-slide { flex: 0 0 70%; max-width: 260px; scroll-snap-align: center; border-radius: 28px; padding: 8px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.11); }
-    .m-slide-screen { aspect-ratio: 9 / 19; border-radius: 21px; overflow: hidden; background: #050506; }
-    .m-slide-screen img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
-    .m-download-card { border-radius: 26px; padding: 20px 17px; background: linear-gradient(150deg, rgba(25,20,20,0.9), rgba(9,9,12,0.92)); border: 1px solid rgba(255,255,255,0.12); display: grid; gap: 12px; }
-    .m-store-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-    .m-store-btn { display: flex; align-items: center; gap: 8px; padding: 11px 10px; border-radius: 15px; text-decoration: none; font-size: 0.78rem; font-weight: 800; }
-    .m-footer { margin-top: 42px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,0.075); text-align: center; color: #8F8783; font-size: 0.78rem; }
-    .m-footer-links { display: flex; justify-content: center; gap: 16px; margin-top: 10px; }
-    .m-footer-links a { color: #B7AEAA; text-decoration: none; font-weight: 700; }
-    .m-bottom-nav { position: fixed; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 50; display: flex; gap: 3px; min-height: 62px; padding: 6px; border-radius: 24px; background: rgba(12, 12, 16, 0.86); border: 1px solid rgba(255, 255, 255, 0.13); backdrop-filter: blur(26px); max-width: 520px; margin: 0 auto; }
-    .m-nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 18px; color: #8E8683; text-decoration: none; font-size: 0.65rem; font-weight: 700; }
-    .m-nav-item.active { color: #FFF3EF; background: rgba(255, 84, 67, 0.18); }
-  </style>
-</head>
-<body>
-  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="i-logo" viewBox="0 0 128 128">
-      <rect width="128" height="128" rx="32" fill="#FFFFFF"/>
-      <rect x="26" y="26" width="76" height="76" rx="18" fill="#E83A35"/>
-      <path d="M47,44 H83 V54 H60 V62 H78 V72 H60 V86 H47 Z" fill="#FFFFFF"/>
-    </symbol>
-    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></symbol>
-    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></symbol>
-    <symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/></symbol>
-    <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="3"/><circle cx="12" cy="9" r="2"/></symbol>
-    <symbol id="i-github" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.1c-3.12.68-3.78-1.33-3.78-1.33-.5-1.3-1.25-1.64-1.25-1.64-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 .1.72 1.61 2.5 1.15.08-.73.4-1.22.72-1.5-2.5-.29-5.12-1.25-5.12-5.56 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.15a10.7 10.7 0 0 1 5.64 0c2.15-1.46 3.1-1.15 3.1-1.15.61 1.55.23 2.7.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.32-2.63 5.27-5.13 5.55.4.35.76 1.03.76 2.08v3.08c0 .3.2.65.78.54A11.2 11.2 0 0 0 12 .8Z"/></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
-  </svg>
-
-  <div class="bg-veil" aria-hidden="true"></div>
-  <div class="page-layer">
-    <!-- DESKTOP -->
-    <div class="desktop-only">
-      <header class="d-nav">
-        <a class="brand" href="#d-home"><svg class="brand-logo"><use href="#i-logo"/></svg><span class="brand-wordmark">Fusion</span></a>
-        <nav class="d-nav-links">
-          <a class="d-nav-link" href="#d-features">Features</a>
-          <a class="d-nav-link" href="#d-screenshots">Screenshots</a>
-          <a class="d-nav-link" href="#d-download">Download</a>
-          <a class="d-nav-link" href="privacy.html">Privacy Policy</a>
-        </nav>
-        <div class="d-nav-actions">
-          <a class="d-nav-github" href="https://github.com/techasardev/fusion" target="_blank" rel="noopener"><svg class="icon"><use href="#i-github"/></svg></a>
-          <a class="btn btn-primary d-nav-cta" href="https://github.com/techasardev/fusion/releases/latest/download/Fusion-arm64-v8a.apk" download><svg class="icon"><use href="#i-download"/></svg>Get APK</a>
-        </div>
-      </header>
-      <main class="d-wrap">
-        <section class="d-hero" id="d-home">
-          <div>
-            <span class="eyebrow"><span class="dot"></span>Privacy-first YouTube for Android</span>
-            <h1 class="d-h1">Fusion <span class="grad-text">YouTube, reimagined.</span></h1>
-            <p class="d-lead">A fast, ad-free YouTube &amp; YouTube Music client built for Pure AMOLED screens. Local recommendations, crisp HD thumbnails, instant playback — and zero tracking.</p>
-            <div class="d-pills">
-              <span class="d-pill"><svg class="icon"><use href="#i-check"/></svg>No ads</span>
-              <span class="d-pill"><svg class="icon"><use href="#i-check"/></svg>No tracking</span>
-              <span class="d-pill"><svg class="icon"><use href="#i-check"/></svg>No account</span>
-              <span class="d-pill"><svg class="icon"><use href="#i-check"/></svg>Open source</span>
-            </div>
-            <div class="d-cta">
-              <a class="btn btn-primary" href="https://github.com/techasardev/fusion/releases/latest/download/Fusion-arm64-v8a.apk" download><svg class="icon"><use href="#i-download"/></svg>Download Latest APK</a>
-              <a class="btn btn-secondary" href="#d-screenshots">See Screenshots</a>
-            </div>
-          </div>
-          <div class="d-visual">
-            <div class="phone-3d"><div class="phone-screen"><img src="Assets/1.jpg" alt="Fusion app home screen"></div></div>
-          </div>
-        </section>
-
-        <section class="d-section" id="d-features">
-          <div class="section-head">
-            <span class="section-kicker">Why Fusion</span>
-            <h2 class="section-title">Built to feel fast, private and premium.</h2>
-          </div>
-          <div class="d-features">
-            <article class="d-feature glass"><h3>Instant Ad-Free Playback</h3><p>Powered by Media3 with SponsorBlock, chapters, gestures, 4K &amp; background play.</p></article>
-            <article class="d-feature glass"><h3>Pure AMOLED Interface</h3><p>True black surfaces that save battery on OLED screens with crisp HD thumbnails.</p></article>
-            <article class="d-feature glass"><h3>100% Local &amp; Private</h3><p>History, playlists, subscriptions and recommendations stay strictly on your device.</p></article>
-          </div>
-        </section>
-
-        <section class="d-section" id="d-screenshots">
-          <div class="section-head center">
-            <span class="section-kicker">App Screenshots</span>
-            <h2 class="section-title">A look inside Fusion.</h2>
-          </div>
-          <div class="d-shots">
-            <figure class="d-shot"><div class="d-shot-screen"><img src="Assets/1.jpg" alt="Fusion screen 1" loading="lazy"></div></figure>
-            <figure class="d-shot"><div class="d-shot-screen"><img src="Assets/2.jpg" alt="Fusion screen 2" loading="lazy"></div></figure>
-            <figure class="d-shot"><div class="d-shot-screen"><img src="Assets/3.jpg" alt="Fusion screen 3" loading="lazy"></div></figure>
-            <figure class="d-shot"><div class="d-shot-screen"><img src="Assets/4.jpg" alt="Fusion screen 4" loading="lazy"></div></figure>
-          </div>
-        </section>
-
-        <section class="d-section" id="d-download">
-          <div class="d-download-card">
-            <div>
-              <h2 class="section-title">Download Fusion.<br><span class="grad-text">Own your feed.</span></h2>
-              <p class="section-sub">Direct arm64-v8a APK fetched automatically from GitHub Releases.</p>
-            </div>
-            <div class="d-download-actions">
-              <a class="btn btn-primary" href="https://github.com/techasardev/fusion/releases/latest/download/Fusion-arm64-v8a.apk" download>
-                <svg class="icon"><use href="#i-download"/></svg>
-                <span><span class="btn-label">Download Latest APK</span><span class="btn-sub">Direct from GitHub Releases · arm64-v8a</span></span>
-              </a>
-              <div class="store-grid">
-                <a class="btn btn-obtainium store-btn" href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/techasardev/fusion/" target="_blank" rel="noopener"><span><span class="btn-label">Obtainium</span><span class="btn-sub">Auto update</span></span></a>
-                <a class="btn btn-indus store-btn" href="https://www.indusappstore.com/" target="_blank" rel="noopener"><span><span class="btn-label">Indus Store</span><span class="btn-sub">Open Appstore</span></span></a>
-              </div>
-              <a class="btn btn-ghost" href="https://github.com/techasardev/fusion" target="_blank" rel="noopener"><svg class="icon"><use href="#i-github"/></svg>View source &amp; releases on GitHub</a>
-            </div>
-          </div>
-        </section>
-
-        <footer class="d-footer">
-          <div class="d-footer-left"><svg class="brand-logo"><use href="#i-logo"/></svg><span>Made with ❤️ by TECH ASAR · Fusion</span></div>
-          <nav>
-            <a href="#d-features">Features</a>
-            <a href="#d-screenshots">Screenshots</a>
-            <a href="#d-download">Download</a>
-            <a href="privacy.html">Privacy Policy</a>
-            <a href="https://github.com/techasardev/fusion" target="_blank" rel="noopener">GitHub</a>
-          </nav>
-        </footer>
-      </main>
+  <header class="nav">
+    <a class="brand" href="#">
+      <span class="brand-icon">F</span>
+      <span class="brand-name">Fusion</span>
+    </a>
+    <div class="nav-links">
+      <a class="nav-link" href="#screenshots">Screens</a>
+      <a class="nav-link" href="privacy.html">Privacy</a>
+      <a class="nav-btn" href="https://github.com/techasardev/fusion/releases/latest/download/Fusion-arm64-v8a.apk" download>Get APK</a>
     </div>
+  </header>
 
-    <!-- MOBILE -->
-    <div class="mobile-only">
-      <header class="m-header">
-        <a class="brand" href="#m-home"><svg class="brand-logo"><use href="#i-logo"/></svg><span class="brand-wordmark">Fusion</span></a>
-        <div class="m-header-actions">
-          <a class="m-header-icon" href="https://github.com/techasardev/fusion" target="_blank" rel="noopener"><svg class="icon"><use href="#i-github"/></svg></a>
-          <a class="m-header-apk" href="https://github.com/techasardev/fusion/releases/latest/download/Fusion-arm64-v8a.apk" download><svg class="icon"><use href="#i-download"/></svg>APK</a>
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <span class="badge"><span class="dot"></span>Privacy-first Android App</span>
+        <h1>Fusion <span class="grad">YouTube, reimagined.</span></h1>
+        <p class="lead">Fast, ad-free YouTube &amp; Music client built for Pure AMOLED displays. Local recommendations, crisp HD thumbnails, smooth 120Hz UI — and zero tracking.</p>
+        <div class="pills">
+          <span class="pill">No Ads</span>
+          <span class="pill">Pure AMOLED</span>
+          <span class="pill">No Tracking</span>
+          <span class="pill">Open Source</span>
         </div>
-      </header>
-      <main class="m-main">
-        <section class="m-hero" id="m-home">
-          <span class="eyebrow"><span class="dot"></span>Privacy-first YouTube for Android</span>
-          <h1 class="m-h1">YouTube,<br><span class="grad-text">without the noise.</span></h1>
-          <p class="m-lead">Fusion is a fast, ad-free YouTube &amp; YouTube Music client with Pure AMOLED design, local recommendations and crisp HD thumbnails.</p>
-          <a class="m-download-main" href="https://github.com/techasardev/fusion/releases/latest/download/Fusion-arm64-v8a.apk" download><svg class="icon"><use href="#i-download"/></svg>Download Latest APK</a>
-          <div class="m-hero-visual"><div class="m-phone"><div class="m-phone-screen"><img src="Assets/1.jpg" alt="Fusion app home screen"></div></div></div>
-        </section>
+        <div class="cta-row">
+          <a class="btn-primary" href="https://github.com/techasardev/fusion/releases/latest/download/Fusion-arm64-v8a.apk" download>Download Latest APK</a>
+          <a class="btn-secondary" href="https://github.com/techasardev/fusion" target="_blank" rel="noopener">GitHub Repo</a>
+        </div>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone"><img src="Assets/1.jpg" alt="Fusion Home Screen"></div>
+      </div>
+    </section>
 
-        <section class="m-section" id="m-screenshots">
-          <span class="m-kicker">Screenshots</span>
-          <h2 class="m-title">A look inside Fusion.</h2>
-          <p class="m-sub">Swipe through the app screens.</p>
-          <div class="m-carousel">
-            <figure class="m-slide"><div class="m-slide-screen"><img src="Assets/1.jpg" alt="Fusion 1" loading="lazy"></div></figure>
-            <figure class="m-slide"><div class="m-slide-screen"><img src="Assets/2.jpg" alt="Fusion 2" loading="lazy"></div></figure>
-            <figure class="m-slide"><div class="m-slide-screen"><img src="Assets/3.jpg" alt="Fusion 3" loading="lazy"></div></figure>
-            <figure class="m-slide"><div class="m-slide-screen"><img src="Assets/4.jpg" alt="Fusion 4" loading="lazy"></div></figure>
-          </div>
-        </section>
+    <section class="section" id="features">
+      <span class="kicker">Why Fusion</span>
+      <h2>Fast, private, made for Android.</h2>
+      <p class="sub">Everything you need for video, Shorts, and music without ads or trackers.</p>
+      <div class="grid-3">
+        <article class="card">
+          <h3>Ad-Free Playback</h3>
+          <p>Media3 player with SponsorBlock, 4K playback, Picture-in-Picture, and background play.</p>
+        </article>
+        <article class="card">
+          <h3>Pure AMOLED UI</h3>
+          <p>True black interface that saves OLED battery with crisp HD artwork and smooth motion.</p>
+        </article>
+        <article class="card">
+          <h3>100% Local &amp; Private</h3>
+          <p>History, playlists, subscriptions, and local media stay strictly on your device.</p>
+        </article>
+      </div>
+    </section>
 
-        <section class="m-section" id="m-download">
-          <span class="m-kicker">Download</span>
-          <h2 class="m-title">Get Fusion on Android.</h2>
-          <div class="m-download-card">
-            <a class="m-download-main" href="https://github.com/techasardev/fusion/releases/latest/download/Fusion-arm64-v8a.apk" download><svg class="icon"><use href="#i-download"/></svg>Download Latest APK</a>
-            <div class="m-store-grid">
-              <a class="m-store-btn btn-obtainium" href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/techasardev/fusion/" target="_blank" rel="noopener">Obtainium</a>
-              <a class="m-store-btn btn-indus" href="https://www.indusappstore.com/" target="_blank" rel="noopener">Indus Store</a>
-            </div>
-          </div>
-        </section>
+    <section class="section" id="screenshots">
+      <span class="kicker">Screenshots</span>
+      <h2>A look inside Fusion.</h2>
+      <p class="sub">Clean Pure AMOLED screens built for high-refresh displays.</p>
+      <div class="shots">
+        <figure class="shot"><img src="Assets/1.jpg" alt="Fusion Screenshot 1" loading="lazy"></figure>
+        <figure class="shot"><img src="Assets/2.jpg" alt="Fusion Screenshot 2" loading="lazy"></figure>
+        <figure class="shot"><img src="Assets/3.jpg" alt="Fusion Screenshot 3" loading="lazy"></figure>
+        <figure class="shot"><img src="Assets/4.jpg" alt="Fusion Screenshot 4" loading="lazy"></figure>
+      </div>
+    </section>
 
-        <footer class="m-footer">
-          <div>Made with ❤️ by TECH ASAR</div>
-          <div class="m-footer-links">
-            <a href="#m-screenshots">Screenshots</a>
-            <a href="privacy.html">Privacy Policy</a>
-            <a href="https://github.com/techasardev/fusion" target="_blank" rel="noopener">GitHub</a>
+    <section class="section" id="download">
+      <div class="dl-box">
+        <div>
+          <span class="kicker">Latest Release</span>
+          <h2>Download Fusion for Android.</h2>
+          <p class="sub" style="margin-bottom:14px;">Direct arm64-v8a APK fetched automatically from GitHub Releases.</p>
+          <div class="dl-meta">
+            <span>Android 8.0+</span>
+            <span>arm64-v8a</span>
+            <span>Free &amp; Open Source</span>
           </div>
-        </footer>
-      </main>
-      <nav class="m-bottom-nav">
-        <a class="m-nav-item active" href="#m-home"><svg class="icon"><use href="#i-home"/></svg><span>Home</span></a>
-        <a class="m-nav-item" href="#m-screenshots"><svg class="icon"><use href="#i-image"/></svg><span>Shots</span></a>
-        <a class="m-nav-item" href="#m-download"><svg class="icon"><use href="#i-download"/></svg><span>Download</span></a>
-        <a class="m-nav-item" href="privacy.html"><svg class="icon"><use href="#i-sparkles"/></svg><span>Privacy</span></a>
-      </nav>
-    </div>
-  </div>
+        </div>
+        <div class="cta-row">
+          <a class="btn-primary" href="https://github.com/techasardev/fusion/releases/latest/download/Fusion-arm64-v8a.apk" download>Download Latest APK</a>
+          <a class="btn-secondary" href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/techasardev/fusion/" target="_blank" rel="noopener">Auto-Update via Obtainium</a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>Made with ❤️ by TECH ASAR · Fusion</span>
+      <div class="footer-links">
+        <a href="#features">Features</a>
+        <a href="#screenshots">Screenshots</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="https://github.com/techasardev/fusion" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </footer>
+  </main>
 </body>
 </html>
