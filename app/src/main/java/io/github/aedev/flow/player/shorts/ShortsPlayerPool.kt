@@ -84,6 +84,20 @@ class ShortsPlayerPool private constructor() {
     private var hostToken: Long = 0L
     private var nextHostToken: Long = 1L
 
+    @Volatile private var isScreenVisible: Boolean = true
+
+    fun setScreenVisible(visible: Boolean) {
+        isScreenVisible = visible
+        if (!visible) {
+            for (i in 0 until POOL_SIZE) {
+                players[i]?.let {
+                    it.playWhenReady = false
+                    it.pause()
+                }
+            }
+        }
+    }
+
     fun acquireHost(): Long = nextHostToken++.also { hostToken = it }
 
     fun releaseIfHost(token: Long) {
@@ -340,12 +354,13 @@ class ShortsPlayerPool private constructor() {
 
         // Set playback state
         player.setPlaybackSpeed(basePlaybackSpeed)
-        player.playWhenReady = shouldPlay
+        val playNow = shouldPlay && isScreenVisible
+        player.playWhenReady = playNow
         player.repeatMode = repeatMode()
 
-        if (shouldPlay) _currentVideoId.value = videoId
+        if (playNow) _currentVideoId.value = videoId
         // Only the reel on screen takes audio focus; the buffering neighbours must not.
-        player.setAudioAttributes(MovieAudio, shouldPlay)
+        player.setAudioAttributes(MovieAudio, playNow)
         showCaptions()
     }
 
@@ -371,9 +386,9 @@ class ShortsPlayerPool private constructor() {
             if (isTarget) {
                 if (ShortsSlotRules.isOwnedBy(slots.ownerIndices[i], slots.videoIds[i], index, videoId)) {
                     if (player.playbackState == Player.STATE_ENDED) player.seekToDefaultPosition()
-                    player.playWhenReady = true
+                    player.playWhenReady = isScreenVisible
                     player.setPlaybackSpeed(basePlaybackSpeed)
-                    player.setAudioAttributes(MovieAudio, true)
+                    player.setAudioAttributes(MovieAudio, isScreenVisible)
                     _currentVideoId.value = slots.videoIds[i]
                 } else {
                     // The slot still holds another short until prepare() swaps it; it must not play meanwhile.
