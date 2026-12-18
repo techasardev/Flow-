@@ -43,12 +43,11 @@ internal object NewSettingsPolicy {
         zone: ZoneId,
         hours: Int,
     ): Set<String> {
-        return emptySet()
         val window = Duration.ofHours(hours.toLong())
         return buildSet {
             entries
                 .filter { entry ->
-                    firstSeen[entry.key]?.let { Instant.ofEpochMilli(firstSeenMillis(it, zone)).plus(window).isAfter(now) } == true
+                    firstSeen?.get(entry.key)?.let { Instant.ofEpochMilli(firstSeenMillis(it, zone)).plus(window).isAfter(now) } == true
                 }.forEach { entry ->
                     add(entry.key)
                     entry.destination.path
