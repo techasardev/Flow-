@@ -1,66 +1,57 @@
 package io.github.aedev.flow.ui.components.shorts
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.vectorResource
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.ThumbUp
-import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material.icons.outlined.ChatBubbleOutline
-import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material.icons.outlined.ThumbUp
-import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.aedev.flow.R
 import io.github.aedev.flow.ui.components.shared.ChannelAvatarImage
-import io.github.aedev.flow.ui.components.videoplayer.controls.PlayerPillIconButton
 import io.github.aedev.flow.ui.theme.PlayerScrimContent
-import io.github.aedev.flow.ui.theme.PlayerScrimPanel
+import kotlinx.coroutines.launch
 
-private const val DISC_SPIN_MS = 4_000
-private val RailSpacing = 16.dp
+private val LikeRed = Color(0xFFFF2D55)
+private val RailSpacing = 18.dp
 private val RailButtonSize = 44.dp
 private val RailIconSize = 28.dp
 private val RailLabelSpacing = 2.dp
 private val SoundDiscSize = 36.dp
-private val SoundDiscRim = 3.dp
+private val AvatarCornerRadius = 8.dp
 
-/** The column of actions down a reel's right edge. Labels are the caller's: a count, a name, or nothing. */
+/** Right-edge YouTube Shorts action rail: Heart, Comment, Bookmark, Share, rounded-square avatar (••• moved to top bar). */
 @Composable
 internal fun ShortsActionRail(
     isLiked: Boolean,
@@ -80,7 +71,37 @@ internal fun ShortsActionRail(
     isDiscSpinning: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    Column(
+    val likeScale = remember { Animatable(1f) }
+    val ringProgress = remember { Animatable(1f) }
+    var wasLiked by remember { mutableStateOf(isLiked) }
+
+    LaunchedEffect(isLiked) {
+        if (isLiked && !wasLiked) {
+            launch {
+                likeScale.snapTo(0.68f)
+                likeScale.animateTo(
+                    targetValue = 1.28f,
+                    animationSpec = tween(durationMillis = 120, easing = FastOutSlowInEasing),
+                )
+                likeScale.animateTo(
+                    targetValue = 1f,
+                    animationSpec = spring(dampingRatio = 0.4f, stiffness = 480f),
+                )
+            }
+            launch {
+                ringProgress.snapTo(0f)
+                ringProgress.animateTo(
+                    targetValue = 1f,
+                    animationSpec = tween(durationMillis = 360, easing = FastOutSlowInEasing),
+                )
+            }
+        } else if (!isLiked) {
+            likeScale.snapTo(1f)
+            ringProgress.snapTo(1f)
+        }
+        wasLiked = isLiked
+    }
+Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(RailSpacing),
         modifier = modifier,
@@ -89,9 +110,15 @@ internal fun ShortsActionRail(
             icon = ImageVector.vectorResource(if (isLiked) R.drawable.ic_yt_like_filled else R.drawable.ic_yt_like_outline),
             label = likeLabel,
             contentDescription = stringResource(R.string.action_like),
-            contentColor = if (isLiked) MaterialTheme.colorScheme.primary else PlayerScrimContent,
+            contentColor = if (isLiked) LikeRed else PlayerScrimContent,
             onClick = onLikeClick,
             haptic = null,
+            ringProgress = if (ringProgress.value < 0.99f) ringProgress.value else null,
+            iconModifier =
+                Modifier.graphicsLayer {
+                    scaleX = likeScale.value
+                    scaleY = likeScale.value
+                },
         )
         ShortsRailAction(
             icon = ImageVector.vectorResource(R.drawable.ic_yt_comment_outline),
@@ -103,7 +130,7 @@ internal fun ShortsActionRail(
             icon = ImageVector.vectorResource(if (isSaved) R.drawable.ic_yt_bookmark_filled else R.drawable.ic_yt_bookmark_outline),
             label = saveLabel,
             contentDescription = stringResource(R.string.action_save),
-            contentColor = if (isSaved) MaterialTheme.colorScheme.primary else PlayerScrimContent,
+            contentColor = if (isSaved) PlayerScrimContent else PlayerScrimContent,
             onClick = onSaveClick,
             haptic = null,
         )
@@ -113,16 +140,9 @@ internal fun ShortsActionRail(
             contentDescription = stringResource(R.string.action_share),
             onClick = onShareClick,
         )
-        ShortsRailAction(
-            icon = ImageVector.vectorResource(R.drawable.ic_yt_more_horiz),
-            label = moreLabel,
-            contentDescription = stringResource(R.string.cd_more_options),
-            onClick = onMoreClick,
-        )
         ShortsSoundDisc(
             avatarUrl = channelAvatarUrl,
             channelName = channelName,
-            spinning = isDiscSpinning,
         )
     }
 }
@@ -135,9 +155,11 @@ private fun ShortsRailAction(
     onClick: () -> Unit,
     contentColor: Color = PlayerScrimContent,
     haptic: HapticFeedbackType? = HapticFeedbackType.ContextClick,
+    ringProgress: Float? = null,
+    iconModifier: Modifier = Modifier,
 ) {
+    val haptics = LocalHapticFeedback.current
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        val haptics = LocalHapticFeedback.current
         Box(
             contentAlignment = Alignment.Center,
             modifier =
@@ -152,11 +174,21 @@ private fun ShortsRailAction(
                         },
                     ),
         ) {
+            if (ringProgress != null) {
+                Canvas(modifier = Modifier.size(RailButtonSize)) {
+                    val radius = size.minDimension * (0.28f + 0.24f * ringProgress)
+                    drawCircle(
+                        color = LikeRed.copy(alpha = (1f - ringProgress).coerceIn(0f, 1f) * 0.75f),
+                        radius = radius,
+                        style = Stroke(width = (3.5f * (1f - ringProgress)).coerceAtLeast(1f)),
+                    )
+                }
+            }
             Icon(
                 imageVector = icon,
                 contentDescription = contentDescription,
                 tint = contentColor,
-                modifier = Modifier.size(RailIconSize),
+                modifier = iconModifier.size(RailIconSize),
             )
         }
         if (label.isNotBlank()) {
@@ -171,42 +203,23 @@ private fun ShortsRailAction(
     }
 }
 
-/**
- * The channel's avatar as a record that turns while the reel plays. The transition is only
- * composed while it spins: a hidden or paused page must not own a running animation.
- */
 @Composable
 private fun ShortsSoundDisc(
     avatarUrl: String,
     channelName: String,
-    spinning: Boolean,
 ) {
+    val shape = RoundedCornerShape(AvatarCornerRadius)
     Box(
         modifier =
             Modifier
                 .size(SoundDiscSize)
-                .clip(RoundedCornerShape(8.dp))
-                .border(1.5.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(8.dp)),
+                .clip(shape)
+                .border(1.5.dp, Color.White.copy(alpha = 0.9f), shape),
     ) {
         ChannelAvatarImage(
             url = avatarUrl,
             contentDescription = channelName,
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .clip(RoundedCornerShape(8.dp)),
+            modifier = Modifier.fillMaxSize().clip(shape),
         )
     }
-}
-
-@Composable
-private fun spinningDiscModifier(): Modifier {
-    val transition = rememberInfiniteTransition(label = "album_spin")
-    val rotation by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(tween(DISC_SPIN_MS, easing = LinearEasing), RepeatMode.Restart),
-        label = "album_rotation",
-    )
-    return Modifier.graphicsLayer { rotationZ = rotation }
 }

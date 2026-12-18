@@ -34,6 +34,7 @@ internal fun ShortsTopBar(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     onSearch: (() -> Unit)? = null,
+    onMoreClick: (() -> Unit)? = null,
 ) {
     if (!visible) return
 
@@ -60,14 +61,26 @@ internal fun ShortsTopBar(
             Spacer(modifier = Modifier.size(1.dp))
         }
 
-        if (onSearch != null) {
-            IconButton(onClick = onSearch) {
-                Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.ic_yt_search_outline),
-                    contentDescription = stringResource(R.string.search),
-                    tint = PlayerScrimContent,
-                    modifier = Modifier.size(TopBarIconSize),
-                )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (onSearch != null) {
+                IconButton(onClick = onSearch) {
+                    Icon(
+                        imageVector = ImageVector.vectorResource(R.drawable.ic_yt_search_outline),
+                        contentDescription = stringResource(R.string.search),
+                        tint = PlayerScrimContent,
+                        modifier = Modifier.size(TopBarIconSize),
+                    )
+                }
+            }
+            if (onMoreClick != null) {
+                IconButton(onClick = onMoreClick) {
+                    Icon(
+                        imageVector = ImageVector.vectorResource(R.drawable.ic_yt_more_horiz),
+                        contentDescription = stringResource(R.string.cd_more_options),
+                        tint = PlayerScrimContent,
+                        modifier = Modifier.size(TopBarIconSize),
+                    )
+                }
             }
         }
     }
