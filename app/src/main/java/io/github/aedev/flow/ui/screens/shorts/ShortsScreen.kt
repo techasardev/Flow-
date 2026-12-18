@@ -21,6 +21,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -226,7 +227,7 @@ fun ShortsScreen(
                 VerticalPager(
                     state = pagerState,
                     modifier =
-                        Modifier.fillMaxSize().padding(top = if (isInPip) 0.dp else 48.dp).clipToBounds().shortsKeyboardShortcuts(
+                        Modifier.fillMaxSize().padding(top = if (isInPip) 0.dp else 48.dp, bottom = if (isInPip) 0.dp else bottomNavOverlayPadding).clipToBounds().shortsKeyboardShortcuts(
                             enabled = !screenSheetOpen && !isInPip,
                             pagerState = pagerState,
                             shortIdAt = { uiState.shorts.getOrNull(it)?.id },
@@ -252,7 +253,7 @@ fun ShortsScreen(
                         settings = reelSettings,
                         sheetInsets = sheetInsets,
                         screenSheetOpen = screenSheetOpen,
-                        bottomNavOverlayPadding = bottomNavOverlayPadding,
+                        bottomNavOverlayPadding = 0.dp,
                         keyHoldActive = keyHoldActive && page == playPage,
                         actions =
                             ShortsReelActions(
@@ -390,7 +391,7 @@ fun ShortsScreen(
             visible = uiState.shorts.isNotEmpty() && !isInPip,
             showBackButton = source != ShortsQueueSource.Feed,
             onBack = onBack,
-            modifier = Modifier.align(Alignment.TopCenter),
+            modifier = Modifier.align(Alignment.TopCenter).zIndex(10f),
             onSearch = onSearch,
         )
 

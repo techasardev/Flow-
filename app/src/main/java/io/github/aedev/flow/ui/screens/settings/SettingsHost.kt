@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
@@ -158,11 +159,11 @@ fun SettingsHost(
     CompositionLocalProvider(LocalNewSettings provides rememberNewSettings()) {
         val ease = CubicBezierEasing(0.2f, 0f, 0f, 1f)
         val paneEnter =
-            fadeIn(tween(210, easing = ease)) +
-                scaleIn(tween(240, easing = ease), initialScale = 0.985f)
+            fadeIn(tween(200, easing = ease)) +
+                scaleIn(tween(220, easing = ease), initialScale = 0.96f)
         val paneExit =
-            fadeOut(tween(180, delayMillis = 50, easing = ease)) +
-                scaleOut(tween(220, easing = ease), targetScale = 1.015f)
+            fadeOut(tween(100, easing = FastOutLinearInEasing)) +
+                scaleOut(tween(120, easing = FastOutLinearInEasing), targetScale = 1.02f)
         NavigableListDetailPaneScaffold(
             navigator = navigator,
             listPane = {

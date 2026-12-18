@@ -37,6 +37,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -234,8 +235,8 @@ fun SubscriptionsScreen(
                 targetState = isManagingSubs,
                 transitionSpec = {
                     val ease = CubicBezierEasing(0.2f, 0f, 0f, 1f)
-                    (fadeIn(tween(210, easing = ease)) + scaleIn(tween(240, easing = ease), initialScale = 0.985f)) togetherWith
-                        (fadeOut(tween(180, delayMillis = 50, easing = ease)) + scaleOut(tween(220, easing = ease), targetScale = 1.015f))
+                    (fadeIn(tween(200, easing = ease)) + scaleIn(tween(220, easing = ease), initialScale = 0.96f)) togetherWith
+                        (fadeOut(tween(100, easing = FastOutLinearInEasing)) + scaleOut(tween(120, easing = FastOutLinearInEasing), targetScale = 1.02f))
                 },
                 label = "subscriptionsMode",
             ) { manageMode ->
