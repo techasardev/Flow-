@@ -23,7 +23,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +37,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.aedev.flow.R
 import io.github.aedev.flow.data.local.PlayerPreferences
 import io.github.aedev.flow.data.model.toVideo
@@ -87,14 +88,19 @@ fun ShortsScreen(
     val context = LocalContext.current
     val playerPreferences = remember(context) { PlayerPreferences(context) }
     val reelSettings = rememberShortsReelSettings(playerPreferences)
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val shareVideo = rememberVideoShareAction()
 
-    val isInPip by GlobalPlayerState.isInPipMode.collectAsState()
+    val isInPip by GlobalPlayerState.isInPipMode.collectAsStateWithLifecycle()
+    var isScreenResumed by remember { mutableStateOf(false) }
+    LifecycleResumeEffect(Unit) {
+        isScreenResumed = true
+        onPauseOrDispose { isScreenResumed = false }
+    }
 
     val snackbarHostState = remember { SnackbarHostState() }
-    val snackbarMessage by viewModel.snackbarMessage.collectAsState()
+    val snackbarMessage by viewModel.snackbarMessage.collectAsStateWithLifecycle()
     val undoLabel = stringResource(R.string.undo)
     LaunchedEffect(snackbarMessage) {
         snackbarMessage?.let { message ->
@@ -116,7 +122,7 @@ fun ShortsScreen(
     // three pooled players on every entry to the screen.
     val shortsQualityPair by remember(playerPreferences) {
         playerPreferences.shortsQualityWifi.combine(playerPreferences.shortsQualityCellular, ::Pair)
-    }.collectAsState(initial = null)
+    }.collectAsStateWithLifecycle(initialValue = null)
     val shortsTargetHeight by remember(isWifi, shortsQualityPair) {
         derivedStateOf { shortsQualityPair?.let { (wifi, cellular) -> shortsTargetHeight(isWifi, wifi, cellular) } }
     }
@@ -126,15 +132,15 @@ fun ShortsScreen(
     var keyHoldActive by remember { mutableStateOf(false) }
     val settingsSheet = remember { ShortsSettingsSheetState() }
     var commentSortFilter by remember { mutableStateOf(CommentSortFilter.TOP) }
-    val comments by viewModel.commentsState.collectAsState()
-    val isLoadingComments by viewModel.isLoadingComments.collectAsState()
-    val commentSortOptions by viewModel.commentSortOptions.collectAsState()
-    val isLoadingMoreComments by viewModel.isLoadingMoreComments.collectAsState()
-    val hasMoreComments by viewModel.hasMoreComments.collectAsState()
-    val commentTotalText by viewModel.commentTotalText.collectAsState()
-    val commentsDisabled by viewModel.commentsDisabled.collectAsState()
-    val oldestCommentsCapped by viewModel.oldestCommentsCapped.collectAsState()
-    val descriptionPages by viewModel.shortDescriptionPages.collectAsState()
+    val comments by viewModel.commentsState.collectAsStateWithLifecycle()
+    val isLoadingComments by viewModel.isLoadingComments.collectAsStateWithLifecycle()
+    val commentSortOptions by viewModel.commentSortOptions.collectAsStateWithLifecycle()
+    val isLoadingMoreComments by viewModel.isLoadingMoreComments.collectAsStateWithLifecycle()
+    val hasMoreComments by viewModel.hasMoreComments.collectAsStateWithLifecycle()
+    val commentTotalText by viewModel.commentTotalText.collectAsStateWithLifecycle()
+    val commentsDisabled by viewModel.commentsDisabled.collectAsStateWithLifecycle()
+    val oldestCommentsCapped by viewModel.oldestCommentsCapped.collectAsStateWithLifecycle()
+    val descriptionPages by viewModel.shortDescriptionPages.collectAsStateWithLifecycle()
     val visibleComments =
         remember(comments, commentSortFilter) {
             applyVideoCommentFilters(comments, commentSortFilter)
@@ -228,6 +234,7 @@ fun ShortsScreen(
                     ShortsReelPage(
                         short = short,
                         isActive = page == playPage,
+                        isScreenResumed = isScreenResumed,
                         attachSurface = abs(page - playPage) <= 1,
                         pageIndex = page,
                         viewModel = viewModel,

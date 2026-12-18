@@ -2,10 +2,10 @@ package io.github.aedev.flow.ui.screens.shorts
 
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.aedev.flow.data.local.PlayerPreferences
 import io.github.aedev.flow.player.shorts.ShortsPlayerPool
 import io.github.aedev.flow.ui.components.shared.MediaKeyAction
@@ -27,7 +27,7 @@ internal fun Modifier.shortsKeyboardShortcuts(
     onHoldChange: (Boolean) -> Unit,
 ): Modifier {
     val scope = rememberCoroutineScope()
-    val seekSeconds by playerPreferences.doubleTapSeekSeconds.collectAsState(initial = 10)
+    val seekSeconds by playerPreferences.doubleTapSeekSeconds.collectAsStateWithLifecycle(initialValue = 10)
 
     fun page(offset: Int): Boolean {
         val target = pagerState.currentPage + offset

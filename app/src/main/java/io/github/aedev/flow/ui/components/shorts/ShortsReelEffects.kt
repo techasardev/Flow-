@@ -3,10 +3,10 @@ package io.github.aedev.flow.ui.components.shorts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.Player
 import androidx.media3.ui.PlayerView
 import io.github.aedev.flow.data.model.ShortVideo
@@ -40,6 +40,7 @@ internal fun ShortsReelPlaybackEffects(
     short: ShortVideo,
     pageIndex: Int,
     isActive: Boolean,
+    isScreenResumed: Boolean,
     attachSurface: Boolean,
     settings: ShortsReelSettings,
     pageState: ShortsReelPageState,
@@ -51,7 +52,7 @@ internal fun ShortsReelPlaybackEffects(
     onAttachedPlayerChange: (Player?) -> Unit,
 ) {
     val context = LocalContext.current
-    val ownershipGeneration by playerPool.ownershipGeneration.collectAsState()
+    val ownershipGeneration by playerPool.ownershipGeneration.collectAsStateWithLifecycle()
     val latestSheetOpen by rememberUpdatedState(sheetOpen)
 
     LaunchedEffect(isActive, settings.playbackSpeed) {
@@ -182,6 +183,7 @@ internal fun ShortsReelPlaybackEffects(
 
     LaunchedEffect(
         isActive,
+        isScreenResumed,
         pageIndex,
         short.id,
         ownershipGeneration,
@@ -194,13 +196,15 @@ internal fun ShortsReelPlaybackEffects(
         while (true) {
             val position = player.currentPosition.coerceAtLeast(0L)
             val duration = player.duration.coerceAtLeast(0L)
-            if (duration != pageState.duration) pageState.duration = duration
-            if (
-                pageState.currentPosition == 0L ||
-                position < pageState.currentPosition ||
-                abs(position - pageState.currentPosition) >= POSITION_WRITE_STEP_MS
-            ) {
-                pageState.currentPosition = position
+            if (isScreenResumed) {
+                if (duration != pageState.duration) pageState.duration = duration
+                if (
+                    pageState.currentPosition == 0L ||
+                    position < pageState.currentPosition ||
+                    abs(position - pageState.currentPosition) >= POSITION_WRITE_STEP_MS
+                ) {
+                    pageState.currentPosition = position
+                }
             }
 
             if (!pageState.isDragging && !pageState.isBuffering) {

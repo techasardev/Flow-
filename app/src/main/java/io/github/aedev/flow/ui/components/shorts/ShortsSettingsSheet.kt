@@ -11,7 +11,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -23,6 +22,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.aedev.flow.R
 import io.github.aedev.flow.data.local.PlayerPreferences
 import io.github.aedev.flow.data.model.ShortVideo
@@ -97,7 +97,7 @@ internal fun ShortsSettingsSheet(
             ShortsSettingsPage.CaptionStyle -> ShortsSettingsPage.Captions
             else -> ShortsSettingsPage.Main
         }
-    val captionState by playerPool.captionState.collectAsState()
+    val captionState by playerPool.captionState.collectAsStateWithLifecycle()
     val captions = captionState.takeIf { it.videoId == short.id } ?: ShortsCaptionState()
 
     fun pickCaption(option: SubtitleOption?) {

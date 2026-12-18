@@ -24,7 +24,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,6 +47,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.zIndex
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
 import androidx.media3.ui.PlayerView
@@ -87,6 +87,7 @@ private val AutoScrollBadgeEndPadding = 16.dp
 internal fun ShortsReelPage(
     short: ShortVideo,
     isActive: Boolean,
+    isScreenResumed: Boolean,
     attachSurface: Boolean,
     pageIndex: Int,
     viewModel: ShortsViewModel,
@@ -109,20 +110,20 @@ internal fun ShortsReelPage(
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     val playerPool = remember { ShortsPlayerPool.getInstance() }
-    val renderedVideoIds = playerPool.renderedVideoIds.collectAsState()
+    val renderedVideoIds = playerPool.renderedVideoIds.collectAsStateWithLifecycle()
     val firstFrameShown by remember(short.id) { derivedStateOf { short.id in renderedVideoIds.value } }
     val video = remember(short) { short.toVideo() }
 
-    val isLiked by remember(short.id) { viewModel.isVideoLikedState(short.id) }.collectAsState()
-    val isSubscribed by remember(short.channelId) { viewModel.isChannelSubscribedState(short.channelId) }.collectAsState()
+    val isLiked by remember(short.id) { viewModel.isVideoLikedState(short.id) }.collectAsStateWithLifecycle()
+    val isSubscribed by remember(short.channelId) { viewModel.isChannelSubscribedState(short.channelId) }.collectAsStateWithLifecycle()
     val bell = sharedSubscriptionBellViewModel()
-    val notifyingChannelIds by bell.notifyingChannelIds.collectAsState()
-    val isSaved by remember(short.id) { viewModel.isShortSavedState(short.id) }.collectAsState()
-    val captionState by playerPool.captionState.collectAsState()
+    val notifyingChannelIds by bell.notifyingChannelIds.collectAsStateWithLifecycle()
+    val isSaved by remember(short.id) { viewModel.isShortSavedState(short.id) }.collectAsStateWithLifecycle()
+    val captionState by playerPool.captionState.collectAsStateWithLifecycle()
 
     // In Picture-in-Picture the window is a thumbnail: every overlay drawn at its authored size
     // would bury the reel it is meant to annotate, so the page renders the video and nothing else.
-    val isInPip by GlobalPlayerState.isInPipMode.collectAsState()
+    val isInPip by GlobalPlayerState.isInPipMode.collectAsStateWithLifecycle()
     val controlsVisible = !isInPip && (!style.controlsOnDemand || sessionState.showOnDemandControls)
     val sheetOpen = screenSheetOpen
     val chromeAlpha =
@@ -161,6 +162,7 @@ internal fun ShortsReelPage(
         short = short,
         pageIndex = pageIndex,
         isActive = isActive,
+        isScreenResumed = isScreenResumed,
         attachSurface = attachSurface,
         settings = settings,
         pageState = pageState,
@@ -402,7 +404,7 @@ internal fun ShortsReelPage(
                     onMoreClick = actions.onMoreClick,
                     channelAvatarUrl = short.channelThumbnailUrl,
                     channelName = short.channelName,
-                    isDiscSpinning = isActive && pageState.isPlaying,
+                    isDiscSpinning = isActive && isScreenResumed && pageState.isPlaying,
                 )
             }
         }
