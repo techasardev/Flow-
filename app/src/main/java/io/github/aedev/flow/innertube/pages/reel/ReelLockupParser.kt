@@ -79,12 +79,22 @@ internal fun JsonObject.parseReelLockup(): ReelLockup? {
                 ?.takeIf { it.isNotBlank() }
             ?: return null
     val overlay = lockup["overlayMetadata"].objectOrNull()
-    val viewsText =
+    val rawSecondary =
         overlay
             ?.get("secondaryText")
             .objectOrNull()
             ?.get("content")
             .stringOrNull()
+            ?: overlay?.get("secondaryText").youtubeText()
+    val rawAccessibility = lockup["accessibilityText"].stringOrNull()
+    val viewsText =
+        rawSecondary?.takeIf { it.isNotBlank() }
+            ?: rawAccessibility?.let { acc ->
+                Regex("([\d.,]+\s*(?:[KMBkmb]|lakh|lakhs|crore|crores|thousand|million|billion)?\s*views?)", RegexOption.IGNORE_CASE)
+                    .find(acc)
+                    ?.groupValues
+                    ?.getOrNull(1)
+            }
     return ReelLockup(
         id = id,
         title =

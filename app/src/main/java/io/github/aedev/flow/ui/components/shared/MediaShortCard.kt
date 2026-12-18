@@ -1,5 +1,9 @@
 package io.github.aedev.flow.ui.components.shared
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -125,6 +129,20 @@ fun MediaShortCard(
                 portrait = true,
             )
             ShortWatchedIndicator(videoId = video.id)
+            if (video.viewCount > 0L) {
+                Text(
+                    text = stringResource(R.string.views_template, formatViewCount(video.viewCount)),
+                    style =
+                        MaterialTheme.typography.labelMedium.copy(
+                            shadow = Shadow(color = Color.Black.copy(alpha = 0.85f), offset = Offset(0f, 1f), blurRadius = 4f),
+                        ),
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.White,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.align(Alignment.BottomStart).padding(horizontal = 8.dp, vertical = 6.dp),
+                )
+            }
         }
         Spacer(modifier = Modifier.height(TitleSpacing))
         Text(
