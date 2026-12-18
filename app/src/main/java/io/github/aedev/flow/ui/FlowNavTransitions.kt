@@ -3,6 +3,7 @@ package io.github.aedev.flow.ui
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -50,10 +51,11 @@ internal class FlowNavTransitions(
     private val searchIsTab: () -> Boolean,
     private val reducedMotion: () -> Boolean = { false },
 ) {
-    private fun fadeEnter() = tween<Float>(220, easing = FastOutSlowInEasing)
-    private fun fadeExit() = tween<Float>(170, easing = FastOutSlowInEasing)
-    private fun scaleEnter() = tween<Float>(240, easing = FastOutSlowInEasing)
-    private fun scaleExit() = tween<Float>(200, easing = FastOutSlowInEasing)
+    private val emphasizedDecelerate = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+    private fun fadeEnter() = tween<Float>(210, easing = emphasizedDecelerate)
+    private fun fadeExit() = tween<Float>(180, delayMillis = 50, easing = emphasizedDecelerate)
+    private fun scaleEnter() = tween<Float>(240, easing = emphasizedDecelerate)
+    private fun scaleExit() = tween<Float>(220, easing = emphasizedDecelerate)
 
     private var tabTapTargetId: String? = null
 
@@ -84,42 +86,42 @@ internal class FlowNavTransitions(
     val enter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
         when (kind()) {
             NavTransitionKind.NONE -> EnterTransition.None
-            NavTransitionKind.TAB, NavTransitionKind.PAGE -> fadeIn(fadeEnter()) + scaleIn(scaleEnter(), initialScale = 0.95f)
+            NavTransitionKind.TAB, NavTransitionKind.PAGE -> fadeIn(fadeEnter()) + scaleIn(scaleEnter(), initialScale = 0.985f)
         }
     }
 
     val exit: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
         when (kind()) {
             NavTransitionKind.NONE -> ExitTransition.None
-            NavTransitionKind.TAB, NavTransitionKind.PAGE -> fadeOut(fadeExit()) + scaleOut(scaleExit(), targetScale = 1.03f)
+            NavTransitionKind.TAB, NavTransitionKind.PAGE -> fadeOut(fadeExit()) + scaleOut(scaleExit(), targetScale = 1.015f)
         }
     }
 
     val popEnter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
         when (kind()) {
             NavTransitionKind.NONE -> EnterTransition.None
-            NavTransitionKind.TAB, NavTransitionKind.PAGE -> fadeIn(fadeEnter()) + scaleIn(scaleEnter(), initialScale = 1.03f)
+            NavTransitionKind.TAB, NavTransitionKind.PAGE -> fadeIn(fadeEnter()) + scaleIn(scaleEnter(), initialScale = 1.015f)
         }
     }
 
     val popExit: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
         when (kind()) {
             NavTransitionKind.NONE -> ExitTransition.None
-            NavTransitionKind.TAB, NavTransitionKind.PAGE -> fadeOut(fadeExit()) + scaleOut(scaleExit(), targetScale = 0.95f)
+            NavTransitionKind.TAB, NavTransitionKind.PAGE -> fadeOut(fadeExit()) + scaleOut(scaleExit(), targetScale = 0.985f)
         }
     }
 
     val predictivePopEnter: AnimatedContentTransitionScope<NavBackStackEntry>.(Int) -> EnterTransition = {
         when (kind()) {
             NavTransitionKind.NONE -> EnterTransition.None
-            NavTransitionKind.TAB, NavTransitionKind.PAGE -> fadeIn(predictiveBackSpec()) + scaleIn(predictiveBackSpec(), initialScale = 1.03f)
+            NavTransitionKind.TAB, NavTransitionKind.PAGE -> fadeIn(predictiveBackSpec()) + scaleIn(predictiveBackSpec(), initialScale = 1.015f)
         }
     }
 
     val predictivePopExit: AnimatedContentTransitionScope<NavBackStackEntry>.(Int) -> ExitTransition = {
         when (kind()) {
             NavTransitionKind.NONE -> ExitTransition.None
-            NavTransitionKind.TAB, NavTransitionKind.PAGE -> fadeOut(predictiveBackSpec()) + scaleOut(predictiveBackSpec(), targetScale = 0.95f)
+            NavTransitionKind.TAB, NavTransitionKind.PAGE -> fadeOut(predictiveBackSpec()) + scaleOut(predictiveBackSpec(), targetScale = 0.985f)
         }
     }
 
