@@ -15,7 +15,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.ThumbUp
@@ -47,7 +55,7 @@ import io.github.aedev.flow.ui.theme.PlayerScrimPanel
 private const val DISC_SPIN_MS = 4_000
 private val RailSpacing = 16.dp
 private val RailButtonSize = 44.dp
-private val RailIconSize = 24.dp
+private val RailIconSize = 28.dp
 private val RailLabelSpacing = 2.dp
 private val SoundDiscSize = 36.dp
 private val SoundDiscRim = 3.dp
@@ -78,7 +86,7 @@ internal fun ShortsActionRail(
         modifier = modifier,
     ) {
         ShortsRailAction(
-            icon = if (isLiked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
+            icon = ImageVector.vectorResource(if (isLiked) R.drawable.ic_yt_like_filled else R.drawable.ic_yt_like_outline),
             label = likeLabel,
             contentDescription = stringResource(R.string.action_like),
             contentColor = if (isLiked) MaterialTheme.colorScheme.primary else PlayerScrimContent,
@@ -86,13 +94,13 @@ internal fun ShortsActionRail(
             haptic = null,
         )
         ShortsRailAction(
-            icon = Icons.Outlined.ChatBubbleOutline,
+            icon = ImageVector.vectorResource(R.drawable.ic_yt_comment_outline),
             label = commentLabel,
             contentDescription = stringResource(R.string.action_comments),
             onClick = onCommentsClick,
         )
         ShortsRailAction(
-            icon = if (isSaved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+            icon = ImageVector.vectorResource(if (isSaved) R.drawable.ic_yt_bookmark_filled else R.drawable.ic_yt_bookmark_outline),
             label = saveLabel,
             contentDescription = stringResource(R.string.action_save),
             contentColor = if (isSaved) MaterialTheme.colorScheme.primary else PlayerScrimContent,
@@ -100,13 +108,13 @@ internal fun ShortsActionRail(
             haptic = null,
         )
         ShortsRailAction(
-            icon = Icons.Outlined.Share,
+            icon = ImageVector.vectorResource(R.drawable.ic_yt_share_outline),
             label = shareLabel,
             contentDescription = stringResource(R.string.action_share),
             onClick = onShareClick,
         )
         ShortsRailAction(
-            icon = Icons.Rounded.MoreVert,
+            icon = ImageVector.vectorResource(R.drawable.ic_yt_more_horiz),
             label = moreLabel,
             contentDescription = stringResource(R.string.cd_more_options),
             onClick = onMoreClick,
@@ -129,15 +137,28 @@ private fun ShortsRailAction(
     haptic: HapticFeedbackType? = HapticFeedbackType.ContextClick,
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        PlayerPillIconButton(
-            onClick = onClick,
-            icon = icon,
-            contentDescription = contentDescription,
-            buttonSize = RailButtonSize,
-            iconSize = RailIconSize,
-            contentColor = contentColor,
-            haptic = haptic,
-        )
+        val haptics = LocalHapticFeedback.current
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier =
+                Modifier
+                    .size(RailButtonSize)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = {
+                            if (haptic != null) haptics.performHapticFeedback(haptic)
+                            onClick()
+                        },
+                    ),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = contentDescription,
+                tint = contentColor,
+                modifier = Modifier.size(RailIconSize),
+            )
+        }
         if (label.isNotBlank()) {
             Spacer(modifier = Modifier.height(RailLabelSpacing))
             Text(
@@ -164,8 +185,8 @@ private fun ShortsSoundDisc(
         modifier =
             Modifier
                 .size(SoundDiscSize)
-                .background(PlayerScrimPanel, CircleShape)
-                .padding(SoundDiscRim),
+                .clip(RoundedCornerShape(8.dp))
+                .border(1.5.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(8.dp)),
     ) {
         ChannelAvatarImage(
             url = avatarUrl,
@@ -173,8 +194,7 @@ private fun ShortsSoundDisc(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .clip(CircleShape)
-                    .then(if (spinning) spinningDiscModifier() else Modifier),
+                    .clip(RoundedCornerShape(8.dp)),
         )
     }
 }

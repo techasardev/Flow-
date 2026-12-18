@@ -27,7 +27,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -165,7 +167,7 @@ internal fun VideoCardSideActions(
     Column(modifier = modifier.offset(y = -alignTo)) {
         IconButton(onClick = { state.sheets.showQuickActions = true }) {
             Icon(
-                imageVector = Icons.Default.MoreVert,
+                imageVector = ImageVector.vectorResource(R.drawable.ic_yt_more_horiz),
                 contentDescription = stringResource(R.string.more_options),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
