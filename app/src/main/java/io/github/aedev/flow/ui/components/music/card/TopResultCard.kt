@@ -6,6 +6,7 @@
 
 package io.github.aedev.flow.ui.components.music.card
 
+import androidx.compose.ui.res.vectorResource
 import androidx.annotation.StringRes
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -145,7 +146,7 @@ fun TopResultCard(
                 if (onMenuClick != null) {
                     IconButton(onClick = onMenuClick) {
                         Icon(
-                            imageVector = Icons.Rounded.MoreVert,
+                            imageVector = ImageVector.vectorResource(R.drawable.ic_yt_more_horiz),
                             contentDescription = stringResource(R.string.more_options),
                             tint = colors.onContainer,
                         )

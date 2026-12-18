@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.screens.recognition
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -110,7 +112,7 @@ fun RecognitionHistoryScreen(
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                 leadingIcon = {
                     Icon(
-                        imageVector = Icons.Rounded.Search,
+                        imageVector = ImageVector.vectorResource(R.drawable.ic_yt_search_outline),
                         contentDescription = null,
                     )
                 },

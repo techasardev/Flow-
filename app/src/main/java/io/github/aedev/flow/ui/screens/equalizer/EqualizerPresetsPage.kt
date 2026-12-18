@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.screens.equalizer
 
+import androidx.compose.ui.res.vectorResource
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -151,7 +152,7 @@ private fun UserPresetRow(
             var open by remember { mutableStateOf(false) }
             Box {
                 IconButton(onClick = { open = true }) {
-                    Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.more_options))
+                    Icon(ImageVector.vectorResource(R.drawable.ic_yt_more_horiz), contentDescription = stringResource(R.string.more_options))
                 }
                 DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
                     MenuItem(R.string.eq_rename, Icons.Outlined.DriveFileRenameOutline) {

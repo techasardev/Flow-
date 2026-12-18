@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.components.channel
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -150,7 +152,7 @@ internal fun ChannelFilterBar(
         if (!showListControls) return@Row
         IconButton(onClick = onSearchToggle) {
             Icon(
-                imageVector = Icons.Default.Search,
+                imageVector = ImageVector.vectorResource(R.drawable.ic_yt_search_outline),
                 contentDescription = stringResource(R.string.channel_search_open),
                 modifier = Modifier.size(22.dp),
             )

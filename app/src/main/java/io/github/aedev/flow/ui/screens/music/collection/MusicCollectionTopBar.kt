@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.screens.music.collection
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckBox
 import androidx.compose.material.icons.rounded.Checklist
@@ -68,7 +70,7 @@ internal fun MusicCollectionTopBar(
             }
             if (state.hasSongs) {
                 IconButton(onClick = actions.onOpenSearch) {
-                    Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.search_in_playlist))
+                    Icon(ImageVector.vectorResource(R.drawable.ic_yt_search_outline), contentDescription = stringResource(R.string.search_in_playlist))
                 }
                 IconButton(onClick = actions.onSelect) {
                     Icon(Icons.Rounded.Checklist, contentDescription = stringResource(R.string.select_songs))

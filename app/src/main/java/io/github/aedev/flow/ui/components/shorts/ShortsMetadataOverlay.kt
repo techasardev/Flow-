@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.components.shorts
 
+import androidx.compose.foundation.layout.padding
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -94,7 +95,7 @@ internal fun ShortsMetadataOverlay(
             )
             Spacer(modifier = Modifier.width(ChannelRowSpacing))
             Text(
-                text = short.channelName,
+                text = short.channelName.trim().let { if (it.startsWith("@") || it.isBlank()) it else "@$it" },
                 style = MaterialTheme.typography.titleMedium.copy(shadow = ShortsOverlayDefaults.TextShadow),
                 fontWeight = FontWeight.Bold,
                 color = PlayerScrimContent,
@@ -121,17 +122,26 @@ internal fun ShortsMetadataOverlay(
                                 },
                             isSubscribed = isSubscribed,
                         )
-                    FlowSubscribeButton(
-                        isSubscribed = isSubscribed,
-                        onSubscribeClick = onSubscribeToggle,
-                        onUnsubscribeClick = onSubscribeToggle,
-                        isNotificationsEnabled = isNotificationsEnabled,
-                        onNotificationChange = onNotificationChange,
-                        size = FlowSubscribeButtonSize.Compact,
-                        showSubscribedLabel = false,
-                        onAddNote = organize.onAddNote,
-                        onManageGroups = organize.onManageGroups,
-                    )
+                    if (!isSubscribed) {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier.clip(CircleShape).background(Color.White).clickable(onClick = onSubscribeToggle).padding(horizontal = 14.dp, vertical = 6.dp),
+                        ) {
+                            Text(stringResource(R.string.action_subscribe), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = Color.Black, maxLines = 1)
+                        }
+                    } else {
+                        FlowSubscribeButton(
+                            isSubscribed = true,
+                            onSubscribeClick = onSubscribeToggle,
+                            onUnsubscribeClick = onSubscribeToggle,
+                            isNotificationsEnabled = isNotificationsEnabled,
+                            onNotificationChange = onNotificationChange,
+                            size = FlowSubscribeButtonSize.Compact,
+                            showSubscribedLabel = false,
+                            onAddNote = organize.onAddNote,
+                            onManageGroups = organize.onManageGroups,
+                        )
+                    }
                 }
             }
         }

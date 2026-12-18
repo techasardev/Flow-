@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.screens.settings.backup
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -88,7 +90,7 @@ private fun MissRow(
             onSearch?.let { search ->
                 {
                     IconButton(onClick = { search(miss) }) {
-                        Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.import_report_search, miss.title))
+                        Icon(ImageVector.vectorResource(R.drawable.ic_yt_search_outline), contentDescription = stringResource(R.string.import_report_search, miss.title))
                     }
                 }
             },

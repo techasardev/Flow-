@@ -1,7 +1,7 @@
 package io.github.aedev.flow.ui.screens.home
 
 /** Fewer cards than this wait for the run's next attempt instead of showing on their own (#1317). */
-internal const val HOME_LOAD_MORE_MIN_CARDS = 4
+internal const val HOME_LOAD_MORE_MIN_CARDS = 1
 
 internal const val HOME_LOAD_MORE_PAGE_SIZE = 8
 
@@ -49,7 +49,7 @@ internal fun nextLoadMoreStep(
         // The run's last attempt shows whatever it holds, so held cards never outlive the run.
         LoadMoreOutcome.HELD -> LoadMoreStep.RETRY
 
-        LoadMoreOutcome.EXHAUSTED -> if (attempt >= attempts) LoadMoreStep.END_FEED else LoadMoreStep.RETRY
+        LoadMoreOutcome.EXHAUSTED -> if (attempt >= attempts) LoadMoreStep.STOP_FAILED else LoadMoreStep.RETRY
     }
 
 /** How an attempt that found [cards] cards ends, before showing them. */

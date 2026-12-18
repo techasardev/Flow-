@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.components.videoplayer.controls
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -156,7 +158,7 @@ internal fun PlayerBottomBar(
                 if (showCommentsButton) {
                     PlayerPillIconButton(
                         onClick = actions.onCommentsClick,
-                        icon = Icons.Outlined.ChatBubbleOutline,
+                        icon = ImageVector.vectorResource(R.drawable.ic_yt_comment_outline),
                         contentDescription = stringResource(R.string.comments),
                         buttonSize = metrics.pillHeight,
                         iconSize = metrics.expandIconSize,

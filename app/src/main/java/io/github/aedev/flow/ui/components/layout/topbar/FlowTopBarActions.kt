@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.components.layout.topbar
 
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
@@ -133,7 +134,7 @@ fun FlowTopBarOverflow(
     Box(modifier = modifier) {
         IconButton(onClick = { expanded = true }) {
             Icon(
-                imageVector = Icons.Default.MoreVert,
+                imageVector = ImageVector.vectorResource(R.drawable.ic_yt_more_horiz),
                 contentDescription = contentDescription,
             )
         }

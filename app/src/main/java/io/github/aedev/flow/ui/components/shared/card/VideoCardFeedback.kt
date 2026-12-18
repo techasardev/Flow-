@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.components.shared.card
 
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -76,7 +77,7 @@ internal fun VideoCardFeedback(
         ) {
             if (showRating) {
                 FeedbackButton(
-                    icon = Icons.Outlined.ThumbUp.takeIf { layout.showIcons },
+                    icon = ImageVector.vectorResource(R.drawable.ic_yt_like_outline).takeIf { layout.showIcons },
                     label = likeLabel,
                     weight = layout.weights[0],
                     shapes = connectedShapes(index = 0, count = count).asButtonShapes(),

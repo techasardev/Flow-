@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.components.library
 
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -312,7 +313,7 @@ private fun PlaylistSecondaryActions(
         if (state.canSave) {
             IconToggleButton(checked = state.isSaved, onCheckedChange = { actions.onSaveToggle() }) {
                 Icon(
-                    imageVector = if (state.isSaved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+                    imageVector = if (state.isSaved) ImageVector.vectorResource(R.drawable.ic_yt_bookmark_filled) else ImageVector.vectorResource(R.drawable.ic_yt_bookmark_outline),
                     contentDescription =
                         stringResource(if (state.isSaved) R.string.ui_remove_from_library else R.string.ui_save_to_library),
                 )
@@ -324,7 +325,7 @@ private fun PlaylistSecondaryActions(
             }
         }
         IconButton(onClick = actions.onShare) {
-            Icon(Icons.Outlined.Share, contentDescription = stringResource(R.string.share))
+            Icon(ImageVector.vectorResource(R.drawable.ic_yt_share_outline), contentDescription = stringResource(R.string.share))
         }
         if (state.canEdit || state.canExport || state.canCopyYouTubeLink || state.isInMusicLibrary != null) {
             PlaylistOverflowMenu(state, actions)
@@ -340,7 +341,7 @@ private fun PlaylistOverflowMenu(
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }) {
-            Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.more_options))
+            Icon(ImageVector.vectorResource(R.drawable.ic_yt_more_horiz), contentDescription = stringResource(R.string.more_options))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             if (state.canCopyYouTubeLink) {

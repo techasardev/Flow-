@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.components.library
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.SelectAll
@@ -70,7 +72,7 @@ internal fun PlaylistDetailTopBar(
                 return@FlowTopBar
             }
             IconButton(onClick = search.onOpen) {
-                Icon(imageVector = Icons.Outlined.Search, contentDescription = stringResource(R.string.search_in_playlist))
+                Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_yt_search_outline), contentDescription = stringResource(R.string.search_in_playlist))
             }
             if (canSelect) {
                 IconButton(onClick = onEnterSelection) {

@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.screens.playlists
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material.icons.Icons
@@ -79,7 +81,7 @@ internal fun PlaylistRowMenuButton(
     var expanded by remember { mutableStateOf(false) }
     Box {
         MediaRowAction(
-            icon = Icons.Rounded.MoreVert,
+            icon = ImageVector.vectorResource(R.drawable.ic_yt_more_horiz),
             contentDescription = stringResource(R.string.more_options),
             onClick = { expanded = true },
         )

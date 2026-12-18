@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.screens.channel
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import android.content.Intent
 import android.util.Log
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -214,7 +216,7 @@ fun ChannelScreen(
                         context.startActivity(Intent.createChooser(shareIntent, null))
                     }) {
                         Icon(
-                            imageVector = Icons.Default.Share,
+                            imageVector = ImageVector.vectorResource(R.drawable.ic_yt_share_outline),
                             contentDescription = stringResource(R.string.share),
                         )
                     }

@@ -145,6 +145,9 @@ internal fun ShortsReelPage(
                 setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER)
                 setShutterBackgroundColor(android.graphics.Color.TRANSPARENT)
                 setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                clipChildren = true
+                clipToPadding = true
+                clipToOutline = true
                 // Captions are drawn by Media3SubtitleOverlay, in the video player's caption style.
                 subtitleView?.visibility = View.GONE
             }
@@ -270,11 +273,9 @@ internal fun ShortsReelPage(
                                 }
                             },
                             onDoubleTap = {
-                                if (!isLiked) {
-                                    scope.launch { viewModel.toggleLike(short) }
-                                    pageState.showLikeAnimation = true
-                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                }
+                                if (!isLiked) scope.launch { viewModel.toggleLike(short) }
+                                pageState.showLikeAnimation = true
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                             },
                             onPress = {
                                 try {

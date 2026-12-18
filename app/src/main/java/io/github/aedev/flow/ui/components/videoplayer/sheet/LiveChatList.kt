@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.components.videoplayer.sheet
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -406,7 +408,7 @@ fun LiveChatPreview(
                 Spacer(Modifier.width(10.dp))
             }
             Icon(
-                Icons.Outlined.ChatBubbleOutline,
+                ImageVector.vectorResource(R.drawable.ic_yt_comment_outline),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )

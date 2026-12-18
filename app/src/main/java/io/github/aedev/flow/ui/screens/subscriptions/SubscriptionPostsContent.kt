@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.screens.subscriptions
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -102,7 +104,7 @@ internal fun SubscriptionPostsContent(
                             refreshState is LoadState.NotLoading && appendState.endOfPaginationReached -> {
                                 FlowEmptyState(
                                     title = stringResource(R.string.subscription_posts_empty),
-                                    icon = Icons.Outlined.ChatBubbleOutline,
+                                    icon = ImageVector.vectorResource(R.drawable.ic_yt_comment_outline),
                                     modifier = stateModifier,
                                 )
                             }

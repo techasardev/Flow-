@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.components.musicplayer.controls
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -51,7 +53,7 @@ internal fun PlayerPlainActions(
             shapes = IconButtonDefaults.shapes(),
             colors = IconButtonDefaults.iconButtonColors(contentColor = scheme.onSurface),
         ) {
-            Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.more_options))
+            Icon(ImageVector.vectorResource(R.drawable.ic_yt_more_horiz), contentDescription = stringResource(R.string.more_options))
         }
     }
 }

@@ -1,5 +1,10 @@
 package io.github.aedev.flow.ui.screens.shorts
 
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.ui.graphics.graphicsLayer
 import io.github.aedev.flow.ui.components.layout.FlowTopToastHost
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -163,6 +168,9 @@ fun ShortsScreen(
         onDispose { shortsLifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    var pendingDismissRequest by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
+    var pendingDismissedPair by remember { mutableStateOf<Pair<String, String>?>(null) }
+
     DisposableEffect(Unit) {
         val playerPool = ShortsPlayerPool.getInstance()
         val hostToken = playerPool.acquireHost()
@@ -224,10 +232,31 @@ fun ShortsScreen(
                     viewModel = viewModel,
                 )
 
+                LaunchedEffect(pendingDismissRequest) {
+                    val (dismissId, isBlock) = pendingDismissRequest ?: return@LaunchedEffect
+                    pendingDismissRequest = null
+                    val shortObj = uiState.shorts.firstOrNull { it.id == dismissId } ?: return@LaunchedEffect
+                    val idx = uiState.shorts.indexOfFirst { it.id == dismissId }.takeIf { it >= 0 } ?: pagerState.currentPage
+                    val keep = if (isBlock) uiState.shorts.drop(idx + 1).firstOrNull { it.channelId != shortObj.channelId } else uiState.shorts.getOrNull(idx + 1)
+                    if (keep != null) pendingDismissedPair = dismissId to keep.id
+                    val target = keep?.let { k -> uiState.shorts.indexOfFirst { it.id == k.id } } ?: -1
+                    if (target >= 0 && target != pagerState.currentPage && target < pagerState.pageCount) {
+                        pagerState.animateScrollToPage(target, animationSpec = tween(320, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)))
+                    }
+                    if (isBlock) viewModel.blockChannel(shortObj) else viewModel.notInterested(shortObj)
+                }
+                LaunchedEffect(uiState.shorts) {
+                    val (dismissedId, keepId) = pendingDismissedPair ?: return@LaunchedEffect
+                    if (uiState.shorts.none { it.id == dismissedId }) {
+                        val idx = uiState.shorts.indexOfFirst { it.id == keepId }
+                        if (idx >= 0 && pagerState.currentPage != idx) pagerState.scrollToPage(idx)
+                        pendingDismissedPair = null
+                    }
+                }
                 VerticalPager(
                     state = pagerState,
                     modifier =
-                        Modifier.fillMaxSize().padding(top = if (isInPip) 0.dp else 48.dp, bottom = if (isInPip) 0.dp else bottomNavOverlayPadding).clipToBounds().shortsKeyboardShortcuts(
+                        Modifier.fillMaxSize().then(if (isInPip) Modifier else Modifier.statusBarsPadding().padding(top = 48.dp, bottom = bottomNavOverlayPadding)).graphicsLayer { clip = true }.clipToBounds().shortsKeyboardShortcuts(
                             enabled = !screenSheetOpen && !isInPip,
                             pagerState = pagerState,
                             shortIdAt = { uiState.shorts.getOrNull(it)?.id },
@@ -238,8 +267,8 @@ fun ShortsScreen(
                     flingBehavior = PagerDefaults.flingBehavior(
                         state = pagerState,
                         pagerSnapDistance = PagerSnapDistance.atMost(1),
-                        snapPositionalThreshold = 0.22f,
-                        snapAnimationSpec = spring(dampingRatio = 1.0f, stiffness = 420f),
+                        snapPositionalThreshold = 0.20f,
+                        snapAnimationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 480f),
                     ),
                     key = { uiState.shorts[it].id },
                 ) { page ->
@@ -361,8 +390,8 @@ fun ShortsScreen(
                 viewModel = viewModel,
                 playerPreferences = playerPreferences,
                 onWantMore = { viewModel.wantMoreLikeThis(settingsShort) },
-                onNotInterested = { viewModel.notInterested(settingsShort) },
-                onBlockChannel = { viewModel.blockChannel(settingsShort) },
+                onNotInterested = { pendingDismissRequest = settingsShort.id to false },
+                onBlockChannel = { pendingDismissRequest = settingsShort.id to true },
                 onDownload = { scope.launch { settingsSheet.prepareDownload(settingsShort, viewModel) } },
                 onDescription = {
                     viewModel.loadShortDescription(settingsShort.id)
@@ -391,8 +420,14 @@ fun ShortsScreen(
             visible = uiState.shorts.isNotEmpty() && !isInPip,
             showBackButton = source != ShortsQueueSource.Feed,
             onBack = onBack,
-            modifier = Modifier.align(Alignment.TopCenter).zIndex(10f),
+            modifier = Modifier.align(Alignment.TopCenter).zIndex(20f),
             onSearch = onSearch,
+            onMoreClick = {
+                if (uiState.shorts.isNotEmpty()) {
+                    val safe = uiState.currentIndex.coerceIn(0, uiState.shorts.size - 1)
+                    settingsSheet.open(safe, uiState.shorts[safe].id)
+                }
+            },
         )
 
         if (isInPip) return@BoxWithConstraints

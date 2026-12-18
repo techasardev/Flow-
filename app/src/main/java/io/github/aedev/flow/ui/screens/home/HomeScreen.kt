@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.screens.home
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import io.github.aedev.flow.ui.components.layout.FlowTopToastHost
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxScope
@@ -191,7 +193,7 @@ fun HomeScreen(
                         if (showSearchAction) {
                             IconButton(onClick = onSearchClick) {
                                 Icon(
-                                    Icons.Outlined.Search,
+                                    ImageVector.vectorResource(R.drawable.ic_yt_search_outline),
                                     contentDescription = stringResource(R.string.search),
                                 )
                             }

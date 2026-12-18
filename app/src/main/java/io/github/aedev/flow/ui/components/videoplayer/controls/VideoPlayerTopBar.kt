@@ -320,7 +320,7 @@ internal fun VideoPlayerTopBar(
                         onClick = actions.onLiveChatClick,
                         buttonSize = actionButtonSize,
                         iconSize = actionIconSize,
-                        icon = Icons.Outlined.ChatBubbleOutline,
+                        icon = ImageVector.vectorResource(R.drawable.ic_yt_comment_outline),
                         contentDescription = stringResource(R.string.live_chat),
                     )
                 }

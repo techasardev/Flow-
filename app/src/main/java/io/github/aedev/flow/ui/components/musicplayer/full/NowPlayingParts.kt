@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.components.musicplayer.full
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -208,7 +210,7 @@ internal fun PlayerActionRow(
                 ),
         ) {
             Icon(
-                imageVector = Icons.Outlined.MoreVert,
+                imageVector = ImageVector.vectorResource(R.drawable.ic_yt_more_horiz),
                 contentDescription = stringResource(R.string.more_options),
                 modifier = Modifier.size(22.dp),
             )

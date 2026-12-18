@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.screens.music.collection
 
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -314,7 +315,7 @@ private fun CollectionSecondaryActions(
         if (state.canSave) {
             IconToggleButton(checked = state.isSaved, onCheckedChange = { actions.onSaveToggle() }) {
                 Icon(
-                    imageVector = if (state.isSaved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
+                    imageVector = if (state.isSaved) ImageVector.vectorResource(R.drawable.ic_yt_bookmark_filled) else ImageVector.vectorResource(R.drawable.ic_yt_bookmark_outline),
                     contentDescription =
                         stringResource(
                             if (state.isSaved) R.string.ui_remove_from_library else R.string.ui_save_to_library,
@@ -335,7 +336,7 @@ private fun CollectionSecondaryActions(
         }
         if (state.canShare) {
             IconButton(onClick = actions.onShare) {
-                Icon(Icons.Rounded.Share, contentDescription = stringResource(R.string.share))
+                Icon(ImageVector.vectorResource(R.drawable.ic_yt_share_outline), contentDescription = stringResource(R.string.share))
             }
         }
         if (actions.menu.isNotEmpty()) CollectionOverflowMenu(actions.menu)
@@ -347,7 +348,7 @@ private fun CollectionOverflowMenu(items: List<CollectionMenuItem>) {
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }) {
-            Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.more_options))
+            Icon(ImageVector.vectorResource(R.drawable.ic_yt_more_horiz), contentDescription = stringResource(R.string.more_options))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             items.forEach { item ->

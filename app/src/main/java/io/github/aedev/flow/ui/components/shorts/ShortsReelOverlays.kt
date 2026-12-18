@@ -1,5 +1,21 @@
 package io.github.aedev.flow.ui.components.shorts
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.runtime.remember
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
+import kotlinx.coroutines.launch
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -178,32 +194,53 @@ internal fun ShortsPauseIndicator(
     }
 }
 
-/** The heart that bursts out of a double tap and clears itself. */
 @Composable
 internal fun ShortsLikeBurst(
     visible: Boolean,
     onFinished: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    AnimatedVisibility(
-        visible = visible,
-        enter =
-            scaleIn(MaterialTheme.motionScheme.defaultSpatialSpec(), initialScale = LIKE_BURST_SCALE_IN) +
-                fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
-        exit =
-            scaleOut(MaterialTheme.motionScheme.defaultEffectsSpec(), targetScale = LIKE_BURST_SCALE_OUT) +
-                fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec()),
-        modifier = modifier,
-    ) {
-        Icon(
-            imageVector = Icons.Filled.ThumbUp,
-            contentDescription = stringResource(R.string.cd_liked),
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(ShortsOverlayDefaults.LikeBurstSize),
-        )
-        LaunchedEffect(Unit) {
-            delay(LIKE_BURST_MS)
-            onFinished()
+    if (!visible) return
+    val scale = remember { Animatable(0.3f) }
+    val alpha = remember { Animatable(0f) }
+    val tilt = remember { Animatable(-14f) }
+    val burst = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        alpha.snapTo(1f)
+        launch {
+            scale.animateTo(1.18f, tween(160, easing = FastOutSlowInEasing))
+            scale.animateTo(0.96f, spring(dampingRatio = 0.45f, stiffness = 480f))
+            delay(260L)
+            scale.animateTo(1.32f, tween(210, easing = FastOutSlowInEasing))
         }
+        launch { tilt.animateTo(0f, spring(dampingRatio = 0.45f, stiffness = 360f)) }
+        launch { burst.animateTo(1f, tween(520, easing = FastOutSlowInEasing)) }
+        delay(440L)
+        alpha.animateTo(0f, tween(220, easing = FastOutSlowInEasing))
+        onFinished()
+    }
+    val red = Color(0xFFFF2D55)
+    Box(contentAlignment = Alignment.Center, modifier = modifier.size(ShortsOverlayDefaults.LikeBurstSize * 1.9f)) {
+        Canvas(Modifier.size(ShortsOverlayDefaults.LikeBurstSize * 1.9f)) {
+            val p = burst.value
+            val c = Offset(size.width / 2f, size.height / 2f)
+            val base = size.minDimension * 0.28f
+            drawCircle(red.copy(alpha = ((1f - p) * 0.7f).coerceIn(0f, 1f)), base + size.minDimension * 0.20f * p, c, style = Stroke((6f * (1f - p * 0.7f)).coerceAtLeast(1.5f)))
+            val dotA = ((1f - p) * 0.95f).coerceIn(0f, 1f)
+            val dotR = (7f * (1f - p * 0.6f)).coerceAtLeast(1.5f)
+            for (i in 0 until 8) {
+                val a = (2.0 * PI * i) / 8.0
+                val d = base * 0.95f + size.minDimension * 0.22f * p
+                drawCircle(if (i % 2 == 0) red.copy(alpha = dotA) else Color.White.copy(alpha = dotA), dotR, Offset(c.x + (d * cos(a)).toFloat(), c.y + (d * sin(a)).toFloat()))
+            }
+        }
+        Icon(
+            imageVector = ImageVector.vectorResource(R.drawable.ic_yt_like_filled),
+            contentDescription = stringResource(R.string.cd_liked),
+            tint = red,
+            modifier = Modifier.size(ShortsOverlayDefaults.LikeBurstSize).graphicsLayer {
+                scaleX = scale.value; scaleY = scale.value; rotationZ = tilt.value; this.alpha = alpha.value
+            },
+        )
     }
 }

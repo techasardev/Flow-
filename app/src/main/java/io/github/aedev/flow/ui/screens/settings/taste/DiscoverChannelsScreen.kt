@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.screens.settings.taste
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
@@ -46,7 +48,7 @@ internal fun DiscoverChannelsScreen(
                 onQueryChange = viewModel::onQueryChange,
                 placeholder = stringResource(R.string.onboarding_channels_search_placeholder),
                 onClear = { viewModel.onQueryChange("") },
-                leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+                leadingIcon = { Icon(ImageVector.vectorResource(R.drawable.ic_yt_search_outline), contentDescription = null) },
                 releaseFocusWithKeyboard = true,
                 modifier = Modifier.fillMaxWidth(),
             )

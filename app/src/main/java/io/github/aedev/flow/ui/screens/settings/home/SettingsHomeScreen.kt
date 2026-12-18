@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.screens.settings.home
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -131,7 +133,7 @@ internal fun SettingsHomeScreen(
                 onQueryChange = viewModel::updateQuery,
                 placeholder = stringResource(R.string.ui_search_settings),
                 onClear = { viewModel.updateQuery("") },
-                leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+                leadingIcon = { Icon(ImageVector.vectorResource(R.drawable.ic_yt_search_outline), contentDescription = null) },
                 modifier =
                     Modifier
                         .fillMaxWidth()

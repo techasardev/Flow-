@@ -1,5 +1,8 @@
 package io.github.aedev.flow.ui.components.shared
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
+import io.github.aedev.flow.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.size
@@ -35,7 +38,7 @@ fun FlowQuickSearchChips(
                 label = { Text(search) },
                 icon = {
                     Icon(
-                        Icons.Outlined.Search,
+                        ImageVector.vectorResource(R.drawable.ic_yt_search_outline),
                         contentDescription = null,
                         modifier = Modifier.size(SuggestionChipDefaults.IconSize),
                     )

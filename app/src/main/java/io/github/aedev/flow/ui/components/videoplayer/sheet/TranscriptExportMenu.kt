@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.components.videoplayer.sheet
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -92,7 +94,7 @@ internal fun TranscriptExportMenu(
 
     Box {
         IconButton(onClick = { expanded = true }, modifier = Modifier.size(40.dp)) {
-            Icon(imageVector = Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.transcript_actions))
+            Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_yt_more_horiz), contentDescription = stringResource(R.string.transcript_actions))
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(

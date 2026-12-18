@@ -2,6 +2,8 @@
 
 package io.github.aedev.flow.ui.screens.crash
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.Context
@@ -263,7 +265,7 @@ private fun ReportCard(
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = onCopy) { Icon(Icons.Outlined.ContentCopy, contentDescription = stringResource(R.string.crash_copy)) }
-                IconButton(onClick = onShare) { Icon(Icons.Outlined.Share, contentDescription = stringResource(R.string.crash_share)) }
+                IconButton(onClick = onShare) { Icon(ImageVector.vectorResource(R.drawable.ic_yt_share_outline), contentDescription = stringResource(R.string.crash_share)) }
             }
             SelectionContainer(Modifier.horizontalScroll(rememberScrollState()).padding(end = CardPadding)) {
                 Text(

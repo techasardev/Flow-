@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.components.music.section
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -144,7 +146,7 @@ fun CommunityPlaylistCard(
                 }
                 IconButton(onClick = onPlaylistAction) {
                     Icon(
-                        imageVector = Icons.Rounded.MoreVert,
+                        imageVector = ImageVector.vectorResource(R.drawable.ic_yt_more_horiz),
                         contentDescription = stringResource(R.string.more_options),
                     )
                 }
@@ -190,7 +192,7 @@ fun CommunityPlaylistCard(
                     shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.BookmarkBorder,
+                        imageVector = ImageVector.vectorResource(R.drawable.ic_yt_bookmark_outline),
                         contentDescription = stringResource(R.string.add_to_library),
                     )
                 }

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Icon
@@ -23,10 +24,6 @@ import androidx.compose.ui.unit.dp
 import io.github.aedev.flow.R
 import io.github.aedev.flow.ui.theme.PlayerScrimContent
 
-private val TopBarHeight = 48.dp
-private val TopBarHorizontalPadding = 8.dp
-private val TopBarIconSize = 26.dp
-
 @Composable
 internal fun ShortsTopBar(
     visible: Boolean,
@@ -37,49 +34,33 @@ internal fun ShortsTopBar(
     onMoreClick: (() -> Unit)? = null,
 ) {
     if (!visible) return
-
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(TopBarHeight)
                 .background(Color.Black)
-                .padding(horizontal = TopBarHorizontalPadding),
+                .statusBarsPadding()
+                .height(48.dp)
+                .padding(horizontal = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (showBackButton) {
             IconButton(onClick = onBack) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = stringResource(R.string.btn_back),
-                    tint = PlayerScrimContent,
-                    modifier = Modifier.size(TopBarIconSize),
-                )
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.btn_back), tint = PlayerScrimContent, modifier = Modifier.size(26.dp))
             }
         } else {
-            Spacer(modifier = Modifier.size(1.dp))
+            Spacer(Modifier.size(1.dp))
         }
-
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (onSearch != null) {
                 IconButton(onClick = onSearch) {
-                    Icon(
-                        imageVector = ImageVector.vectorResource(R.drawable.ic_yt_search_outline),
-                        contentDescription = stringResource(R.string.search),
-                        tint = PlayerScrimContent,
-                        modifier = Modifier.size(TopBarIconSize),
-                    )
+                    Icon(ImageVector.vectorResource(R.drawable.ic_yt_search_outline), stringResource(R.string.search), tint = PlayerScrimContent, modifier = Modifier.size(26.dp))
                 }
             }
             if (onMoreClick != null) {
                 IconButton(onClick = onMoreClick) {
-                    Icon(
-                        imageVector = ImageVector.vectorResource(R.drawable.ic_yt_more_horiz),
-                        contentDescription = stringResource(R.string.cd_more_options),
-                        tint = PlayerScrimContent,
-                        modifier = Modifier.size(TopBarIconSize),
-                    )
+                    Icon(ImageVector.vectorResource(R.drawable.ic_yt_more_horiz), stringResource(R.string.cd_more_options), tint = PlayerScrimContent, modifier = Modifier.size(26.dp))
                 }
             }
         }

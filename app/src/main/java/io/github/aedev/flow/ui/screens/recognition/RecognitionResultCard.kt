@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.screens.recognition
 
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -191,7 +192,7 @@ internal fun RecognitionResultCard(
                         )
                     } else {
                         ResultButton(
-                            icon = Icons.Rounded.Search,
+                            icon = ImageVector.vectorResource(R.drawable.ic_yt_search_outline),
                             label = stringResource(R.string.search_in_flow),
                             onClick = { onSearch(searchQuery) },
                             colors = primaryColors,
@@ -256,7 +257,7 @@ private fun ResultOverflowMenu(
             onClick = { expanded = true },
             colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = containerColor, contentColor = contentColor),
         ) {
-            Icon(imageVector = Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.more_options))
+            Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_yt_more_horiz), contentDescription = stringResource(R.string.more_options))
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             if (track != null) {
@@ -264,7 +265,7 @@ private fun ResultOverflowMenu(
                     expanded = false
                     saving = true
                 }
-                MenuItem(Icons.Rounded.Search, stringResource(R.string.search_in_flow)) {
+                MenuItem(ImageVector.vectorResource(R.drawable.ic_yt_search_outline), stringResource(R.string.search_in_flow)) {
                     expanded = false
                     onSearch()
                 }
@@ -276,7 +277,7 @@ private fun ResultOverflowMenu(
                 }
             }
             shareUrl?.takeIf { it.isNotBlank() }?.let { url ->
-                MenuItem(Icons.Rounded.Share, stringResource(R.string.share)) {
+                MenuItem(ImageVector.vectorResource(R.drawable.ic_yt_share_outline), stringResource(R.string.share)) {
                     expanded = false
                     shareLink(context, url, result.title)
                 }

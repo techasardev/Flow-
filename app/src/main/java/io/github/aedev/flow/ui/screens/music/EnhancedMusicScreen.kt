@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.screens.music
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -205,7 +207,7 @@ fun EnhancedMusicScreen(
                     title = stringResource(R.string.screen_title_music),
                     actions = {
                         IconButton(onClick = onSearchClick) {
-                            Icon(Icons.Outlined.Search, stringResource(R.string.search))
+                            Icon(ImageVector.vectorResource(R.drawable.ic_yt_search_outline), stringResource(R.string.search))
                         }
                     },
                 )

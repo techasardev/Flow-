@@ -1,5 +1,8 @@
 package io.github.aedev.flow.ui.components.shared.card
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
+import io.github.aedev.flow.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -164,25 +167,25 @@ internal fun VideoCardStacked(
                         modifier = Modifier.padding(end = 6.dp),
                     ) {
                         Icon(
-                            imageVector = if (liked) Icons.Rounded.ThumbUp else Icons.Outlined.ThumbUp,
+                            imageVector = if (liked) ImageVector.vectorResource(R.drawable.ic_yt_like_filled) else ImageVector.vectorResource(R.drawable.ic_yt_like_outline),
                             contentDescription = "Like",
                             tint = if (liked) Color(0xFF3EA6FF) else Color.White.copy(alpha = 0.92f),
                             modifier = Modifier.size(22.dp).clickable { liked = !liked },
                         )
                         Icon(
-                            imageVector = Icons.Outlined.Comment,
+                            imageVector = ImageVector.vectorResource(R.drawable.ic_yt_comment_outline),
                             contentDescription = "Comments",
                             tint = Color.White.copy(alpha = 0.92f),
                             modifier = Modifier.size(22.dp).clickable { onClick() },
                         )
                         Icon(
-                            imageVector = if (saved) Icons.Rounded.Bookmark else Icons.Outlined.BookmarkBorder,
+                            imageVector = if (saved) ImageVector.vectorResource(R.drawable.ic_yt_bookmark_filled) else ImageVector.vectorResource(R.drawable.ic_yt_bookmark_outline),
                             contentDescription = "Save",
                             tint = if (saved) Color(0xFF3EA6FF) else Color.White.copy(alpha = 0.92f),
                             modifier = Modifier.size(22.dp).clickable { saved = !saved },
                         )
                         Icon(
-                            imageVector = Icons.Rounded.MoreHoriz,
+                            imageVector = ImageVector.vectorResource(R.drawable.ic_yt_more_horiz),
                             contentDescription = "More",
                             tint = Color.White.copy(alpha = 0.92f),
                             modifier = Modifier.size(22.dp).clickable { state.sheets.showQuickActions = true },

@@ -6,6 +6,8 @@
 
 package io.github.aedev.flow.ui.components.music.item
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
@@ -121,7 +123,7 @@ fun MusicCollectionRow(
         if (onMenuClick != null) {
             IconButton(onClick = onMenuClick) {
                 Icon(
-                    imageVector = Icons.Default.MoreVert,
+                    imageVector = ImageVector.vectorResource(R.drawable.ic_yt_more_horiz),
                     contentDescription = stringResource(R.string.more_options),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

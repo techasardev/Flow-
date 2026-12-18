@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.screens.subscriptions
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import io.github.aedev.flow.ui.components.layout.FlowTopToastHost
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -289,7 +291,7 @@ fun SubscriptionsScreen(
                                     if (!searchOpensGlobal || showGlobalSearchAction) {
                                         IconButton(onClick = { if (searchOpensGlobal) onOpenSearch() else openManage(false) }) {
                                             Icon(
-                                                imageVector = Icons.Outlined.Search,
+                                                imageVector = ImageVector.vectorResource(R.drawable.ic_yt_search_outline),
                                                 contentDescription =
                                                     stringResource(
                                                         if (searchOpensGlobal) R.string.search else R.string.search_subscriptions,

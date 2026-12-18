@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.components.shared
 
+import androidx.compose.ui.res.vectorResource
+import io.github.aedev.flow.R
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -143,9 +145,9 @@ private fun CollectionSheetContent(
                             Icon(
                                 imageVector =
                                     if (entry.isSaved) {
-                                        Icons.Filled.Bookmark
+                                        ImageVector.vectorResource(R.drawable.ic_yt_bookmark_filled)
                                     } else {
-                                        Icons.Outlined.BookmarkBorder
+                                        ImageVector.vectorResource(R.drawable.ic_yt_bookmark_outline)
                                     },
                                 contentDescription = null,
                                 tint =

@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.screens.onboarding
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -64,7 +66,7 @@ internal fun ChannelsStep(
                 placeholder = stringResource(R.string.onboarding_channels_search_placeholder),
                 modifier = Modifier.fillMaxWidth(),
                 onSearch = { focusManager.clearFocus() },
-                leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+                leadingIcon = { Icon(ImageVector.vectorResource(R.drawable.ic_yt_search_outline), contentDescription = null) },
                 trailingContent = { if (state.searching) SearchLoading() },
             )
         }

@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.components.shared
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -159,7 +161,7 @@ fun MediaPostCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                imageVector = Icons.Outlined.ThumbUp,
+                imageVector = ImageVector.vectorResource(R.drawable.ic_yt_like_outline),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp),
@@ -173,14 +175,14 @@ fun MediaPostCard(
             Spacer(Modifier.weight(1f))
             TextButton(onClick = onShareClick) {
                 Icon(
-                    imageVector = Icons.Outlined.Share,
+                    imageVector = ImageVector.vectorResource(R.drawable.ic_yt_share_outline),
                     contentDescription = stringResource(R.string.share),
                     modifier = Modifier.size(ActionIconSize),
                 )
             }
             TextButton(onClick = onCommentsClick) {
                 Icon(
-                    imageVector = Icons.Outlined.ChatBubbleOutline,
+                    imageVector = ImageVector.vectorResource(R.drawable.ic_yt_comment_outline),
                     contentDescription = null,
                     modifier = Modifier.size(ActionIconSize),
                 )

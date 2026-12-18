@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.screens.subscriptions
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -329,7 +331,7 @@ internal fun SubscriptionCreateEditGroupDialog(
                     modifier = Modifier.fillMaxWidth(),
                     leadingIcon = {
                         Icon(
-                            imageVector = Icons.Default.Search,
+                            imageVector = ImageVector.vectorResource(R.drawable.ic_yt_search_outline),
                             contentDescription = null,
                         )
                     },

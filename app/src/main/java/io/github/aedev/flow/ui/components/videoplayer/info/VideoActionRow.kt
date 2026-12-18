@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.components.videoplayer.info
 
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -108,7 +109,7 @@ internal fun VideoActionRow(
                 WatchAction.SAVE -> {
                     ActionToggle(
                         iconOnly = iconOnly,
-                        icon = if (isSaved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+                        icon = if (isSaved) ImageVector.vectorResource(R.drawable.ic_yt_bookmark_filled) else ImageVector.vectorResource(R.drawable.ic_yt_bookmark_outline),
                         label = if (isSaved) stringResource(R.string.saved) else stringResource(R.string.save),
                         checked = isSaved,
                         onCheckedChange = onSaveClick,
@@ -161,7 +162,7 @@ internal fun VideoActionRow(
                 WatchAction.SHARE -> {
                     ActionButton(
                         iconOnly = iconOnly,
-                        icon = Icons.Outlined.Share,
+                        icon = ImageVector.vectorResource(R.drawable.ic_yt_share_outline),
                         label = stringResource(R.string.share),
                         onClick = onShareClick,
                     )
@@ -235,7 +236,7 @@ internal fun SegmentedLikeDislikeButton(
             contentPadding = ActionContentPadding,
         ) {
             Icon(
-                imageVector = if (isLiked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
+                imageVector = if (isLiked) ImageVector.vectorResource(R.drawable.ic_yt_like_filled) else ImageVector.vectorResource(R.drawable.ic_yt_like_outline),
                 contentDescription = stringResource(R.string.like),
                 modifier = Modifier.size(ActionIconSize),
             )

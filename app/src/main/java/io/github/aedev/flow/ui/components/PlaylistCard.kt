@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.components
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -213,7 +215,7 @@ private fun PlaylistCardMenu(
     Box {
         IconButton(onClick = { showMenu = true }) {
             Icon(
-                imageVector = Icons.Default.MoreVert,
+                imageVector = ImageVector.vectorResource(R.drawable.ic_yt_more_horiz),
                 contentDescription = stringResource(R.string.more_options),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )

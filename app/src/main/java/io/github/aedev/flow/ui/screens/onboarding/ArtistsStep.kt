@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.screens.onboarding
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -58,7 +60,7 @@ internal fun ArtistsStep(
                 modifier = Modifier.fillMaxWidth(),
                 onSearch = { focusManager.clearFocus() },
                 onClear = { picker.onQueryChange("") },
-                leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+                leadingIcon = { Icon(ImageVector.vectorResource(R.drawable.ic_yt_search_outline), contentDescription = null) },
             )
         }
         artistSection("picked", R.string.favourite_artists_picked, state.picked, pickedIds, picker::setFavourite)

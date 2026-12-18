@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.screens.settings.appearance.player
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -105,7 +107,7 @@ private fun RowPreview(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = Icons.Outlined.MoreVert,
+                imageVector = ImageVector.vectorResource(R.drawable.ic_yt_more_horiz),
                 contentDescription = stringResource(R.string.more_options),
                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
                 modifier = Modifier.size(PreviewIconSize),

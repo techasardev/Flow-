@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.components.shared
 
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -126,7 +127,7 @@ fun <T> FlowChoiceDialog(
                         placeholder = stringResource(R.string.search_hint),
                         onClear = { query = "" },
                         modifier = Modifier.fillMaxWidth(),
-                        leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+                        leadingIcon = { Icon(ImageVector.vectorResource(R.drawable.ic_yt_search_outline), contentDescription = null) },
                     )
                     Spacer(Modifier.height(SearchSpacing))
                 }

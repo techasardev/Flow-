@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.screens.settings.taste
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
@@ -345,7 +347,7 @@ private fun ItemMenu(
 ) {
     Box {
         IconButton(onClick = { onOpenChange(true) }, modifier = Modifier.skipDpadFocus()) {
-            Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.taste_item_actions, label))
+            Icon(ImageVector.vectorResource(R.drawable.ic_yt_more_horiz), contentDescription = stringResource(R.string.taste_item_actions, label))
         }
         DropdownMenu(expanded = open, onDismissRequest = { onOpenChange(false) }) {
             options.forEach { (text, action) ->
