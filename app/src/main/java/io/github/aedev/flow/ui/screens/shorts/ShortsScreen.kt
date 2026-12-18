@@ -216,11 +216,11 @@ fun ShortsScreen(
                             playerPreferences = playerPreferences,
                             onHoldChange = { keyHoldActive = it },
                         ),
-                    beyondViewportPageCount = 2,
+                    beyondViewportPageCount = 1,
                     flingBehavior = PagerDefaults.flingBehavior(
                         state = pagerState,
                         pagerSnapDistance = PagerSnapDistance.atMost(1),
-                        snapAnimationSpec = spring(dampingRatio = 0.85f, stiffness = 420f),
+                        snapAnimationSpec = spring(dampingRatio = 1.0f, stiffness = 650f),
                     ),
                     key = { uiState.shorts[it].id },
                 ) { page ->

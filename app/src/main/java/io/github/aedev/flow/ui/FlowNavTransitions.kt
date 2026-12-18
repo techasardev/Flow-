@@ -61,6 +61,7 @@ internal class FlowNavTransitions(
     }
 
     private fun AnimatedContentTransitionScope<NavBackStackEntry>.kind(): NavTransitionKind {
+        if (initialState.destination.route?.startsWith("shorts") == true || targetState.destination.route?.startsWith("shorts") == true) return NavTransitionKind.NONE
         val tapTarget = tabTapTargetId
         if (tapTarget != targetState.id) tabTapTargetId = null
         val kind =
