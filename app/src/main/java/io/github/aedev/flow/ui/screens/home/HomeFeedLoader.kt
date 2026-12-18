@@ -136,7 +136,7 @@ internal class HomeFeedLoader(
         lateMerges.cancelStoreRefreshes()
         visibleMetadataJob?.cancel()
         session.feedGeneration++
-        uiState.update { it.copy(isLoading = it.videos.isEmpty() || forceRefresh, error = null) }
+        uiState.update { it.copy(isLoading = it.videos.isEmpty(), error = null) }
 
         feedJob =
             scope.launch(PerformanceDispatcher.networkIO) {

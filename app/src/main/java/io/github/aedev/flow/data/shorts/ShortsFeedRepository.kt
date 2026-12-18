@@ -60,6 +60,7 @@ class ShortsFeedRepository
     ) {
         private val lock = Mutex()
         private var pager: ShortsFeedPager? = null
+        @Volatile private var prewarmedFirstPage: List<ShortVideo>? = null
         private var openedAtMillis = 0L
         private val scope = CoroutineScope(SupervisorJob() + PerformanceDispatcher.diskIO)
 
@@ -71,6 +72,13 @@ class ShortsFeedRepository
             withContext(PerformanceDispatcher.networkIO) {
                 FlowNeuroEngine.initialize(context)
                 lock.withLock {
+                    if (seedVideoId == null) {
+                        val prewarmed = prewarmedFirstPage
+                        if (!prewarmed.isNullOrEmpty() && System.currentTimeMillis() - openedAtMillis < FEED_TTL_MS) {
+                            prewarmedFirstPage = null
+                            return@withLock prewarmed
+                        }
+                    }
                     val existing = pager
                     if (seedVideoId == null && existing != null && System.currentTimeMillis() - openedAtMillis < FEED_TTL_MS) {
                         val page = existing.nextPage()
@@ -87,6 +95,32 @@ class ShortsFeedRepository
                     pager = fresh
                     openedAtMillis = System.currentTimeMillis()
                     fresh.open(seedVideoId).also { saveReserve(fresh) }
+                }
+            }
+
+
+        suspend fun prewarmFeed(): List<ShortVideo> =
+            withContext(PerformanceDispatcher.networkIO) {
+                FlowNeuroEngine.initialize(context)
+                lock.withLock {
+                    val existing = prewarmedFirstPage
+                    if (!existing.isNullOrEmpty() && System.currentTimeMillis() - openedAtMillis < FEED_TTL_MS) {
+                        return@withLock existing
+                    }
+                    val fresh =
+                        ShortsFeedPager(
+                            sources = sources,
+                            engine = engine,
+                            context = feedContext,
+                            roundScope = CoroutineScope(scope.coroutineContext + PerformanceDispatcher.networkIO),
+                        )
+                    fresh.restoreReserve(loadReserve())
+                    pager = fresh
+                    openedAtMillis = System.currentTimeMillis()
+                    fresh.open(null).also { firstPage ->
+                        prewarmedFirstPage = firstPage
+                        saveReserve(fresh)
+                    }
                 }
             }
 

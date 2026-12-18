@@ -45,7 +45,7 @@ import io.github.aedev.flow.ui.theme.PlayerScrimContent
 import kotlinx.coroutines.launch
 
 private val LikeRed = Color(0xFFFF2D55)
-private val RailSpacing = 18.dp
+private val RailSpacing = 14.dp
 private val RailButtonSize = 44.dp
 private val RailIconSize = 28.dp
 private val RailLabelSpacing = 2.dp
@@ -141,6 +141,12 @@ Column(
             contentDescription = stringResource(R.string.action_share),
             onClick = onShareClick,
         )
+        ShortsRailAction(
+            icon = ImageVector.vectorResource(R.drawable.ic_yt_more_horiz),
+            label = "",
+            contentDescription = stringResource(R.string.cd_more_options),
+            onClick = onMoreClick,
+        )
         ShortsSoundDisc(
             avatarUrl = channelAvatarUrl,
             channelName = channelName,
@@ -192,13 +198,15 @@ private fun ShortsRailAction(
                 modifier = iconModifier.size(RailIconSize),
             )
         }
-        if (false && label.isNotBlank()) {
+        if (label.isNotBlank()) {
             Spacer(modifier = Modifier.height(RailLabelSpacing))
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall.copy(shadow = ShortsOverlayDefaults.TextShadow),
                 color = PlayerScrimContent,
                 fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                softWrap = false,
             )
         }
     }

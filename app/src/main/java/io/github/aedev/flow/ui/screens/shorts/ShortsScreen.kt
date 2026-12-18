@@ -1,5 +1,8 @@
 package io.github.aedev.flow.ui.screens.shorts
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.ui.graphics.Color
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.tween
@@ -171,12 +174,37 @@ fun ShortsScreen(
     var pendingDismissRequest by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
     var pendingDismissedPair by remember { mutableStateOf<Pair<String, String>?>(null) }
 
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val playerPool = ShortsPlayerPool.getInstance()
+        val observer =
+            LifecycleEventObserver { _, event ->
+                when (event) {
+                    Lifecycle.Event.ON_RESUME -> playerPool.setScreenVisible(true)
+                    Lifecycle.Event.ON_PAUSE -> {
+                        if (!GlobalPlayerState.isInPipMode.value) {
+                            playerPool.setScreenVisible(false)
+                            playerPool.pauseAll()
+                        }
+                    }
+                    else -> Unit
+                }
+            }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
     DisposableEffect(Unit) {
         val playerPool = ShortsPlayerPool.getInstance()
         val hostToken = playerPool.acquireHost()
+        playerPool.setScreenVisible(true)
         viewModel.onScreenVisible()
         onDispose {
             viewModel.onScreenHidden()
+            playerPool.setScreenVisible(false)
+            if (!GlobalPlayerState.isInPipMode.value) {
+                playerPool.pauseAll()
+            }
             if (source != ShortsQueueSource.Feed) playerPool.releaseIfHost(hostToken)
         }
     }
@@ -256,7 +284,7 @@ fun ShortsScreen(
                 VerticalPager(
                     state = pagerState,
                     modifier =
-                        Modifier.fillMaxSize().then(if (isInPip) Modifier else Modifier.statusBarsPadding().padding(top = 48.dp, bottom = bottomNavOverlayPadding)).graphicsLayer { clip = true }.clipToBounds().shortsKeyboardShortcuts(
+                        Modifier.fillMaxSize().then(if (isInPip) Modifier else Modifier.statusBarsPadding().padding(bottom = bottomNavOverlayPadding)).graphicsLayer { clip = true }.clipToBounds().shortsKeyboardShortcuts(
                             enabled = !screenSheetOpen && !isInPip,
                             pagerState = pagerState,
                             shortIdAt = { uiState.shorts.getOrNull(it)?.id },
@@ -399,7 +427,7 @@ fun ShortsScreen(
                 },
                 onDismiss = settingsSheet::close,
                 expandedHeight = sheetExpandedHeight,
-                onSheetProgressChange = { progress -> sheetInsets.follow(sheetExpandedHeightPx * progress) },
+                onSheetProgressChange = { },
                 bottomContentPadding = bottomNavOverlayPadding,
             )
         }
@@ -416,18 +444,22 @@ fun ShortsScreen(
             )
         }
 
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .windowInsetsTopHeight(WindowInsets.statusBars)
+                    .background(Color.Black)
+                    .align(Alignment.TopCenter)
+                    .zIndex(25f),
+        )
+
         ShortsTopBar(
             visible = uiState.shorts.isNotEmpty() && !isInPip,
             showBackButton = source != ShortsQueueSource.Feed,
             onBack = onBack,
-            modifier = Modifier.align(Alignment.TopCenter).zIndex(20f),
+            modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().zIndex(20f),
             onSearch = onSearch,
-            onMoreClick = {
-                if (uiState.shorts.isNotEmpty()) {
-                    val safe = uiState.currentIndex.coerceIn(0, uiState.shorts.size - 1)
-                    settingsSheet.open(safe, uiState.shorts[safe].id)
-                }
-            },
         )
 
         if (isInPip) return@BoxWithConstraints

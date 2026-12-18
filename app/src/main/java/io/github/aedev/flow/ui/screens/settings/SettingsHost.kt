@@ -158,8 +158,8 @@ fun SettingsHost(
 
     CompositionLocalProvider(LocalNewSettings provides rememberNewSettings()) {
         val ease = CubicBezierEasing(0.2f, 0f, 0f, 1f)
-        val paneEnter = fadeIn(tween(190, easing = FastOutSlowInEasing))
-        val paneExit = fadeOut(tween(160, easing = FastOutSlowInEasing))
+        val paneEnter = fadeIn(tween(130, delayMillis = 60, easing = FastOutSlowInEasing))
+        val paneExit = fadeOut(tween(60, easing = FastOutSlowInEasing))
         NavigableListDetailPaneScaffold(
             navigator = navigator,
             listPane = {

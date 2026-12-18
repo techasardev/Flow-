@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.components.shorts
 
+import androidx.media3.ui.AspectRatioFrameLayout
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -141,6 +142,7 @@ internal fun ShortsReelPage(
         remember {
             (android.view.LayoutInflater.from(context).inflate(io.github.aedev.flow.R.layout.shorts_player_view, null) as PlayerView).apply {
                 useController = false
+                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM
                 layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                 setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER)
                 setShutterBackgroundColor(android.graphics.Color.TRANSPARENT)
@@ -373,22 +375,15 @@ internal fun ShortsReelPage(
                 )
                 ShortsActionRail(
                     isLiked = isLiked,
-                    likeLabel = if (style.showRailLabels) likeCount ?: stringResource(R.string.action_like) else likeCount.orEmpty(),
+                    likeLabel = likeCount.orEmpty(),
                     onLikeClick = {
                         scope.launch { viewModel.toggleLike(short) }
                         haptic.performHapticFeedback(toggleHapticType(nowOn = !isLiked))
                     },
-                    commentLabel =
-                        if (style.showRailLabels) {
-                            commentCount ?: stringResource(
-                                R.string.action_comments,
-                            )
-                        } else {
-                            commentCount.orEmpty()
-                        },
+                    commentLabel = commentCount.orEmpty(),
                     onCommentsClick = actions.onCommentsClick,
                     isSaved = isSaved,
-                    saveLabel = if (style.showRailLabels) stringResource(R.string.action_save) else "",
+                    saveLabel = "",
                     onSaveClick = {
                         viewModel.toggleSaveShort(short)
                         if (style.toastOnSave) {
@@ -397,9 +392,9 @@ internal fun ShortsReelPage(
                         }
                         haptic.performHapticFeedback(toggleHapticType(nowOn = !isSaved))
                     },
-                    shareLabel = if (style.showRailLabels) stringResource(R.string.action_share) else "",
+                    shareLabel = "",
                     onShareClick = actions.onShareClick,
-                    moreLabel = if (style.showRailLabels) stringResource(R.string.cd_more_options) else "",
+                    moreLabel = "",
                     onMoreClick = actions.onMoreClick,
                     channelAvatarUrl = short.channelThumbnailUrl,
                     channelName = short.channelName,

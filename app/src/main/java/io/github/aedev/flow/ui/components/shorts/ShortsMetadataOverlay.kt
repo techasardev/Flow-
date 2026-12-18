@@ -158,7 +158,7 @@ internal fun ShortsMetadataOverlay(
         )
 
         val metadata = videoMetadataLine(video, isUpcoming = false)
-        if (metadata.isNotBlank()) {
+        if (false && metadata.isNotBlank()) {
             Spacer(modifier = Modifier.height(MetadataSpacing))
             Text(
                 text = metadata,
@@ -167,12 +167,12 @@ internal fun ShortsMetadataOverlay(
             )
         }
 
-        short.linkedVideo?.let { linkedVideo ->
+        if (false) short.linkedVideo?.let { linkedVideo ->
             Spacer(modifier = Modifier.height(LinkedVideoSpacing))
             ShortsLinkedVideoChip(linkedVideo)
         }
 
-        if (short.soundTitle.isNotBlank()) {
+        if (false && short.soundTitle.isNotBlank()) {
             Spacer(modifier = Modifier.height(SoundPillSpacing))
             ShortsSoundPill(title = short.soundTitle, animate = isPlaying)
         }

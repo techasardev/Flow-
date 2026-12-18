@@ -5,13 +5,12 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutLinearInEasing
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.navigation.NavBackStackEntry
 import io.github.aedev.flow.ui.components.layout.navigation.FlowTab
 
@@ -45,19 +44,14 @@ internal fun navTransitionKind(
 }
 
 /**
- * 120Hz/144Hz zero-shake tab crossfade (prevents Shorts SurfaceView jump/blink)
- * + silky depth scale-fade for pages (Settings, Channel, Search).
+ * Zero-overlap sequential fade-through for tabs (0% text-on-thumbnail ghosting)
+ * and clean subtle slide-fade for secondary pages (Settings, Channel, Search).
  */
 internal class FlowNavTransitions(
     private val searchIsTab: () -> Boolean,
     private val reducedMotion: () -> Boolean = { false },
 ) {
-    private val emphasizedDecelerate = CubicBezierEasing(0.2f, 0f, 0f, 1f)
-    private fun fadeEnter() = tween<Float>(190, easing = FastOutSlowInEasing)
-    private fun fadeExit() = tween<Float>(160, easing = FastOutSlowInEasing)
-    private fun scaleEnter() = tween<Float>(190, easing = FastOutSlowInEasing)
-    private fun scaleExit() = tween<Float>(160, easing = FastOutSlowInEasing)
-
+    private val decelerate = CubicBezierEasing(0.2f, 0f, 0f, 1f)
     private var tabTapTargetId: String? = null
 
     fun markTabTap(entryId: String?) {
@@ -65,7 +59,9 @@ internal class FlowNavTransitions(
     }
 
     private fun AnimatedContentTransitionScope<NavBackStackEntry>.kind(): NavTransitionKind {
-        if (initialState.destination.route?.startsWith("shorts") == true || targetState.destination.route?.startsWith("shorts") == true) return NavTransitionKind.TAB
+        if (initialState.destination.route?.startsWith("shorts") == true || targetState.destination.route?.startsWith("shorts") == true) {
+            return NavTransitionKind.TAB
+        }
         val tapTarget = tabTapTargetId
         if (tapTarget != targetState.id) tabTapTargetId = null
         val kind =
@@ -87,46 +83,56 @@ internal class FlowNavTransitions(
     val enter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
         when (kind()) {
             NavTransitionKind.NONE -> EnterTransition.None
-            NavTransitionKind.TAB, NavTransitionKind.PAGE -> fadeIn(fadeEnter()) + scaleIn(scaleEnter(), initialScale = 1f)
+            NavTransitionKind.TAB -> fadeIn(tween(130, delayMillis = 60, easing = decelerate))
+            NavTransitionKind.PAGE ->
+                slideInHorizontally(tween(220, easing = decelerate)) { (it * 0.10f).toInt() } +
+                    fadeIn(tween(150, delayMillis = 55, easing = decelerate))
         }
     }
 
     val exit: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
         when (kind()) {
             NavTransitionKind.NONE -> ExitTransition.None
-            NavTransitionKind.TAB, NavTransitionKind.PAGE -> fadeOut(fadeExit()) + scaleOut(scaleExit(), targetScale = 1f)
+            NavTransitionKind.TAB -> fadeOut(tween(60, easing = FastOutLinearInEasing))
+            NavTransitionKind.PAGE -> fadeOut(tween(75, easing = FastOutLinearInEasing))
         }
     }
 
     val popEnter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
         when (kind()) {
             NavTransitionKind.NONE -> EnterTransition.None
-            NavTransitionKind.TAB, NavTransitionKind.PAGE -> fadeIn(fadeEnter()) + scaleIn(scaleEnter(), initialScale = 1f)
+            NavTransitionKind.TAB -> fadeIn(tween(130, delayMillis = 60, easing = decelerate))
+            NavTransitionKind.PAGE ->
+                slideInHorizontally(tween(200, easing = decelerate)) { -(it * 0.08f).toInt() } +
+                    fadeIn(tween(140, delayMillis = 55, easing = decelerate))
         }
     }
 
     val popExit: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
         when (kind()) {
             NavTransitionKind.NONE -> ExitTransition.None
-            NavTransitionKind.TAB, NavTransitionKind.PAGE -> fadeOut(fadeExit()) + scaleOut(scaleExit(), targetScale = 1f)
+            NavTransitionKind.TAB -> fadeOut(tween(60, easing = FastOutLinearInEasing))
+            NavTransitionKind.PAGE ->
+                slideOutHorizontally(tween(160, easing = FastOutLinearInEasing)) { (it * 0.10f).toInt() } +
+                    fadeOut(tween(80, easing = FastOutLinearInEasing))
         }
     }
 
     val predictivePopEnter: AnimatedContentTransitionScope<NavBackStackEntry>.(Int) -> EnterTransition = {
         when (kind()) {
             NavTransitionKind.NONE -> EnterTransition.None
-            NavTransitionKind.TAB, NavTransitionKind.PAGE -> fadeIn(predictiveBackSpec()) + scaleIn(predictiveBackSpec(), initialScale = 1f)
+            NavTransitionKind.TAB, NavTransitionKind.PAGE -> fadeIn(predictiveBackSpec())
         }
     }
 
     val predictivePopExit: AnimatedContentTransitionScope<NavBackStackEntry>.(Int) -> ExitTransition = {
         when (kind()) {
             NavTransitionKind.NONE -> ExitTransition.None
-            NavTransitionKind.TAB, NavTransitionKind.PAGE -> fadeOut(predictiveBackSpec()) + scaleOut(predictiveBackSpec(), targetScale = 1f)
+            NavTransitionKind.TAB, NavTransitionKind.PAGE -> fadeOut(predictiveBackSpec())
         }
     }
 
     private fun <T> predictiveBackSpec() = tween<T>(PREDICTIVE_BACK_DURATION_MS, easing = LinearEasing)
 }
 
-private const val PREDICTIVE_BACK_DURATION_MS = 260
+private const val PREDICTIVE_BACK_DURATION_MS = 240

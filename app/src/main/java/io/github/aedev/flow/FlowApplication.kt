@@ -1,5 +1,8 @@
 package io.github.aedev.flow
 
+import io.github.aedev.flow.data.shorts.ShortsStreamResolver
+import io.github.aedev.flow.ui.screens.shorts.shortsTargetHeight
+import io.github.aedev.flow.ui.screens.shorts.isOnWifi
 import coil3.request.ImageRequest
 import io.github.aedev.flow.data.local.HomeFeedCacheFilters
 import io.github.aedev.flow.data.local.HomeFeedCacheRepository
@@ -91,6 +94,9 @@ class FlowApplication :
     @Inject
     lateinit var shortsFeedRepository: dagger.Lazy<ShortsFeedRepository>
 
+    @Inject
+    lateinit var shortsStreamResolver: dagger.Lazy<ShortsStreamResolver>
+
     override fun newImageLoader(context: PlatformContext): ImageLoader = imageLoader
 
     companion object {
@@ -155,14 +161,25 @@ class FlowApplication :
 
         val warmups =
             StartupWarmups(this) {
-                delay(500L)
+                delay(250L)
                 runCatching {
-                    val warmedShorts = shortsFeedRepository.get().openFeed(null)
-                    warmedShorts.take(2).forEach { short ->
+                    val warmedShorts = shortsFeedRepository.get().prewarmFeed()
+                    warmedShorts.take(3).forEach { short ->
                         val url: String? = short.thumbnailUrl
                         if (!url.isNullOrBlank()) {
                             imageLoader.enqueue(ImageRequest.Builder(this@FlowApplication).data(url).build())
                         }
+                    }
+                    val targetHeight =
+                        shortsTargetHeight(
+                            isWifi = isOnWifi(this@FlowApplication),
+                            wifiQuality = playerPreferences.shortsQualityWifi.first(),
+                            cellularQuality = playerPreferences.shortsQualityCellular.first(),
+                        )
+                    val preferredLang = playerPreferences.preferredAudioLanguage.first()
+                    val resolver = shortsStreamResolver.get()
+                    warmedShorts.take(2).forEach { short ->
+                        runCatching { resolver.resolve(short.id, targetHeight, preferredLang) }
                     }
                 }
             }

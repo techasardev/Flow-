@@ -232,12 +232,10 @@ class HomeViewModel
                         lastRefreshTime = HomeFeedCache.timestamp,
                     )
                 }
-                if (shouldRefresh) {
-                    loadFlowFeed(forceRefresh = false)
-                }
+                // Cached feed stays instantly ready without flashing a refresh spinner
             } else {
                 feedLoader.hydratePersistentHomeFeed()
-                loadFlowFeed(forceRefresh = true)
+                loadFlowFeed(forceRefresh = false)
             }
         }
 
