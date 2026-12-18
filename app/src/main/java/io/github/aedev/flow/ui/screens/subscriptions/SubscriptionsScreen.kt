@@ -280,7 +280,6 @@ fun SubscriptionsScreen(
                                 onChannelClick = onChannelClick,
                                 onVideoClick = onVideoClick,
                                 header = {
-                                    if (embeddedTopPadding > 0.dp) Spacer(Modifier.height(embeddedTopPadding))
                                     SubscriptionsFeedHeader(
                                         state = uiState,
                                         topChannels = topChannels,
@@ -295,7 +294,7 @@ fun SubscriptionsScreen(
                                         onTogglePin = { viewModel.togglePin(it.id) },
                                     )
                                 },
-                                topPadding = topPadding,
+                                topPadding = if (embeddedTopPadding > 0.dp) embeddedTopPadding else topPadding,
                             )
                         } else {
                             SubscriptionsFeedContent(
@@ -317,7 +316,7 @@ fun SubscriptionsScreen(
                                 onPostsClick = { showPosts = true }.takeIf { uiState.showPostsChip },
                                 pinnedCount = channels.pinnedCount,
                                 onTogglePin = { viewModel.togglePin(it.id) },
-                                topPadding = topPadding,
+                                topPadding = if (embeddedTopPadding > 0.dp) embeddedTopPadding else topPadding,
                                 onShowNewVideos = viewModel::showNewVideos,
                             )
                         }

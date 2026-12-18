@@ -18,6 +18,7 @@ import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Comment
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.ThumbUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -159,31 +160,32 @@ internal fun VideoCardStacked(
                     var saved by remember(video.id) { mutableStateOf(false) }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        modifier = Modifier.padding(end = 6.dp),
                     ) {
                         Icon(
                             imageVector = if (liked) Icons.Rounded.ThumbUp else Icons.Outlined.ThumbUp,
                             contentDescription = "Like",
-                            tint = if (liked) Color(0xFF3EA6FF) else Color.White.copy(alpha = 0.90f),
+                            tint = if (liked) Color(0xFF3EA6FF) else Color.White.copy(alpha = 0.92f),
                             modifier = Modifier.size(22.dp).clickable { liked = !liked },
                         )
                         Icon(
                             imageVector = Icons.Outlined.Comment,
                             contentDescription = "Comments",
-                            tint = Color.White.copy(alpha = 0.90f),
+                            tint = Color.White.copy(alpha = 0.92f),
                             modifier = Modifier.size(22.dp).clickable { onClick() },
                         )
                         Icon(
                             imageVector = if (saved) Icons.Rounded.Bookmark else Icons.Outlined.BookmarkBorder,
                             contentDescription = "Save",
-                            tint = if (saved) Color(0xFF3EA6FF) else Color.White.copy(alpha = 0.90f),
+                            tint = if (saved) Color(0xFF3EA6FF) else Color.White.copy(alpha = 0.92f),
                             modifier = Modifier.size(22.dp).clickable { saved = !saved },
                         )
-                        VideoCardSideActions(
-                            state = state,
-                            showWatched = false,
-                            onWatched = actions.onWatched,
-                            alignTo = 0.dp,
+                        Icon(
+                            imageVector = Icons.Rounded.MoreHoriz,
+                            contentDescription = "More",
+                            tint = Color.White.copy(alpha = 0.92f),
+                            modifier = Modifier.size(22.dp).clickable { state.sheets.showQuickActions = true },
                         )
                     }
                 }
