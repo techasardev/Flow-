@@ -80,7 +80,7 @@ internal fun FlowNavigationBarRow(
     val lastOpen = remember { intArrayOf(open.coerceAtLeast(0)) }
     if (open >= 0) lastOpen[0] = open
     val target = if (scrub.hover >= 0) scrub.hover else lastOpen[0]
-    val indicator = rememberTravellingSpan(target.toFloat(), bouncy)
+    val indicator = rememberTravellingSpan(target.toFloat(), true)
     val labelledTarget = labels.shows(target == open)
     val towardLabelled =
         animateFloatAsState(
@@ -96,7 +96,7 @@ internal fun FlowNavigationBarRow(
             itemAt = { x, width -> (x / (width.toFloat() / count)).toInt().coerceIn(0, count - 1) },
             onSelect = onSelect,
         )
-    val indicatorColor = Color.Transparent
+    val indicatorColor = Color.White.copy(alpha = 0.18f)
     var menuOpen by remember { mutableStateOf(false) }
 
     Layout(

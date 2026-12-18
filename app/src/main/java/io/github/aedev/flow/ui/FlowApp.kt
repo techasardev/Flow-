@@ -438,7 +438,7 @@ fun FlowApp(
                         ) {
                             PaddingValues(
                                 start = paddingValues.calculateStartPadding(layoutDirection),
-                                top = 0.dp,
+                                top = paddingValues.calculateTopPadding(),
                                 end = paddingValues.calculateEndPadding(layoutDirection),
                                 bottom = bottomInsets.systemBottom,
                             )
