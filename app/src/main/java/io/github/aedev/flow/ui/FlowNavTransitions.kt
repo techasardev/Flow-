@@ -121,7 +121,7 @@ internal class FlowNavTransitions(
 
     val predictivePopExit: AnimatedContentTransitionScope<NavBackStackEntry>.(Int) -> ExitTransition = {
         when (kind()) {
-            NavTransitionKind.NONE -> EnterTransition.None
+            NavTransitionKind.NONE -> ExitTransition.None
             NavTransitionKind.TAB -> fadeOut(predictiveBackSpec())
             NavTransitionKind.PAGE -> fadeOut(predictiveBackSpec()) + scaleOut(predictiveBackSpec(), targetScale = 0.97f)
         }
