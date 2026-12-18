@@ -36,6 +36,18 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.ui.Alignment
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -141,18 +153,29 @@ fun SubscriptionsScreen(
     )
 
     Scaffold(
-        modifier = Modifier.reachUnderStatusBar(),
+        modifier = Modifier.fillMaxSize(),
         topBar = {
             if (isManagingSubs) {
-                FlowSearchTopBar(
-                    modifier = Modifier.statusBarsPadding().windowInsetsPadding(WindowInsets.statusBars),
-                    query = searchQuery,
-                    onQueryChange = { searchQuery = it },
-                    onClose = closeManage,
-                    placeholder = stringResource(R.string.subscriptions_search_placeholder),
-                    // Manage mode opens a browsable channel list; popping the keyboard would cover it.
-                    autoFocus = false,
-                    actions = {
+                Row(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .height(56.dp)
+                            .background(MaterialTheme.colorScheme.background)
+                            .padding(horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    IconButton(onClick = closeManage) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.btn_back),
+                        )
+                    }
+                    Text(
+                        text = "All subscriptions",
+                        style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier.weight(1f).padding(start = 4.dp),
+                    )
                         Box {
                             IconButton(onClick = { showSortMenu = true }) {
                                 Icon(
@@ -192,8 +215,7 @@ fun SubscriptionsScreen(
                                 contentDescription = stringResource(R.string.import_newpipe_backup),
                             )
                         }
-                    },
-                )
+                }
             }
         },
         snackbarHost = {
@@ -208,7 +230,15 @@ fun SubscriptionsScreen(
                     .fillMaxSize()
                     .padding(padding),
         ) {
-            AnimatedContent(targetState = isManagingSubs, label = "subscriptionsMode") { manageMode ->
+            AnimatedContent(
+                targetState = isManagingSubs,
+                transitionSpec = {
+                    val ease = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+                    (fadeIn(tween(210, easing = ease)) + scaleIn(tween(240, easing = ease), initialScale = 0.985f)) togetherWith
+                        (fadeOut(tween(180, delayMillis = 50, easing = ease)) + scaleOut(tween(220, easing = ease), targetScale = 1.015f))
+                },
+                label = "subscriptionsMode",
+            ) { manageMode ->
                 if (manageMode) {
                     SubscriptionsManageContent(
                         channels = sortedChannels,

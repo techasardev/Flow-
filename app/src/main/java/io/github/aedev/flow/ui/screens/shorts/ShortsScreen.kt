@@ -220,7 +220,8 @@ fun ShortsScreen(
                     flingBehavior = PagerDefaults.flingBehavior(
                         state = pagerState,
                         pagerSnapDistance = PagerSnapDistance.atMost(1),
-                        snapAnimationSpec = spring(dampingRatio = 1.0f, stiffness = 650f),
+                        snapPositionalThreshold = 0.22f,
+                        snapAnimationSpec = spring(dampingRatio = 1.0f, stiffness = 420f),
                     ),
                     key = { uiState.shorts[it].id },
                 ) { page ->

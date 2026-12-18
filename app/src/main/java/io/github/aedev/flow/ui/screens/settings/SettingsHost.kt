@@ -3,6 +3,7 @@ package io.github.aedev.flow.ui.screens.settings
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
@@ -155,12 +156,13 @@ fun SettingsHost(
     }
 
     CompositionLocalProvider(LocalNewSettings provides rememberNewSettings()) {
+        val ease = CubicBezierEasing(0.2f, 0f, 0f, 1f)
         val paneEnter =
-            fadeIn(tween(220, easing = FastOutSlowInEasing)) +
-                scaleIn(tween(240, easing = FastOutSlowInEasing), initialScale = 0.95f)
+            fadeIn(tween(210, easing = ease)) +
+                scaleIn(tween(240, easing = ease), initialScale = 0.985f)
         val paneExit =
-            fadeOut(tween(170, easing = FastOutSlowInEasing)) +
-                scaleOut(tween(200, easing = FastOutSlowInEasing), targetScale = 1.03f)
+            fadeOut(tween(180, delayMillis = 50, easing = ease)) +
+                scaleOut(tween(220, easing = ease), targetScale = 1.015f)
         NavigableListDetailPaneScaffold(
             navigator = navigator,
             listPane = {
@@ -206,7 +208,7 @@ fun SettingsHost(
                     val spec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
                     AnimatedContent(
                         targetState = current,
-                        transitionSpec = { (fadeIn(tween(220, easing = FastOutSlowInEasing)) + scaleIn(tween(240, easing = FastOutSlowInEasing), initialScale = 0.95f)) togetherWith (fadeOut(tween(170, easing = FastOutSlowInEasing)) + scaleOut(tween(200, easing = FastOutSlowInEasing), targetScale = 1.03f)) },
+                        transitionSpec = { paneEnter togetherWith paneExit },
                         contentKey = { it.destination },
                         label = "settingsDetail",
                     ) { target ->
