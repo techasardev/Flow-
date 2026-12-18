@@ -1,5 +1,11 @@
 package io.github.aedev.flow
 
+import coil3.request.ImageRequest
+import io.github.aedev.flow.data.local.HomeFeedCacheFilters
+import io.github.aedev.flow.data.local.HomeFeedCacheRepository
+import io.github.aedev.flow.data.shorts.ShortsFeedRepository
+import io.github.aedev.flow.ui.screens.home.HomeFeedCache
+import kotlinx.coroutines.delay
 import android.app.Application
 import android.content.Context
 import android.util.Log
@@ -79,6 +85,12 @@ class FlowApplication :
     @Inject
     lateinit var youTubeRepository: dagger.Lazy<YouTubeRepository>
 
+    @Inject
+    lateinit var homeFeedCacheRepository: dagger.Lazy<HomeFeedCacheRepository>
+
+    @Inject
+    lateinit var shortsFeedRepository: dagger.Lazy<ShortsFeedRepository>
+
     override fun newImageLoader(context: PlatformContext): ImageLoader = imageLoader
 
     companion object {
@@ -98,6 +110,23 @@ class FlowApplication :
         super.onCreate()
         ComposeMaterial3Flags.isAnchoredDraggableComponentsStrictOffsetCheckEnabled = false
         appContext = applicationContext
+
+        CoroutineScope(SupervisorJob() + PerformanceDispatcher.diskIO).launch {
+            runCatching {
+                val cachedCards = homeFeedCacheRepository.get().loadLastFeedCards(HomeFeedCacheFilters())
+                if (cachedCards.isNotEmpty() && !HomeFeedCache.isFresh()) {
+                    val cachedVideos = cachedCards.map { it.video }
+                    HomeFeedCache.needsBackgroundRefresh = true
+                    HomeFeedCache.update(cachedVideos, HomeFeedCache.shorts)
+                    cachedVideos.take(6).forEach { video ->
+                        val url: String? = video.thumbnailUrl
+                        if (!url.isNullOrBlank()) {
+                            imageLoader.enqueue(ImageRequest.Builder(this@FlowApplication).data(url).build())
+                        }
+                    }
+                }
+            }
+        }
 
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             cacheDir.resolve("innertube_http_cache").deleteRecursively()
@@ -124,7 +153,19 @@ class FlowApplication :
         }
         SleepTimerManager.attachExitCallback { PlaybackShutdown.closeApp(this) }
 
-        val warmups = StartupWarmups(this) { }
+        val warmups =
+            StartupWarmups(this) {
+                delay(500L)
+                runCatching {
+                    val warmedShorts = shortsFeedRepository.get().openFeed(null)
+                    warmedShorts.take(2).forEach { short ->
+                        val url: String? = short.thumbnailUrl
+                        if (!url.isNullOrBlank()) {
+                            imageLoader.enqueue(ImageRequest.Builder(this@FlowApplication).data(url).build())
+                        }
+                    }
+                }
+            }
         warmups.startWithFirstActivity()
 
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {

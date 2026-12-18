@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.components.shorts
 
+import androidx.compose.foundation.layout.width
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.spring
@@ -104,7 +105,7 @@ internal fun ShortsActionRail(
 Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(RailSpacing),
-        modifier = modifier,
+        modifier = modifier.width(52.dp),
     ) {
         ShortsRailAction(
             icon = ImageVector.vectorResource(if (isLiked) R.drawable.ic_yt_like_filled else R.drawable.ic_yt_like_outline),
@@ -191,7 +192,7 @@ private fun ShortsRailAction(
                 modifier = iconModifier.size(RailIconSize),
             )
         }
-        if (label.isNotBlank()) {
+        if (false && label.isNotBlank()) {
             Spacer(modifier = Modifier.height(RailLabelSpacing))
             Text(
                 text = label,

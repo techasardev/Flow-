@@ -217,6 +217,11 @@ class HomeViewModel
                 }
             }
             if (HomeFeedCache.isFresh()) {
+                val shouldRefresh = HomeFeedCache.needsBackgroundRefresh
+                HomeFeedCache.needsBackgroundRefresh = false
+                if (shouldRefresh) {
+                    session.cachedOnScreenIds = HomeFeedCache.videos.map { it.id }.toSet()
+                }
                 _uiState.update {
                     it.copy(
                         videos = HomeFeedCache.videos,
@@ -226,6 +231,9 @@ class HomeViewModel
                         isFlowFeed = true,
                         lastRefreshTime = HomeFeedCache.timestamp,
                     )
+                }
+                if (shouldRefresh) {
+                    loadFlowFeed(forceRefresh = false)
                 }
             } else {
                 feedLoader.hydratePersistentHomeFeed()

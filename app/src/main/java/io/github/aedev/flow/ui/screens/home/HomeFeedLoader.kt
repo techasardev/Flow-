@@ -77,7 +77,7 @@ internal class HomeFeedLoader(
     val isLoadRunning: Boolean get() = feedJob?.isActive == true
 
     fun hydratePersistentHomeFeed() {
-        scope.launch(PerformanceDispatcher.networkIO) {
+        scope.launch(PerformanceDispatcher.diskIO) {
             val cachedCards =
                 runCatching {
                     persistentHomeFeedCache.loadLastFeedCards(session.cacheFilters())
@@ -86,11 +86,14 @@ internal class HomeFeedLoader(
             val cached = cachedCards.map { it.video }
             // Cards the viewer already had on screen are old news; only the rest come back (#1447), unless offline.
             val feedHistory = runCatching { FlowNeuroEngine.getBrainSnapshot().feedHistory }.getOrDefault(emptyMap())
-            val launchCards =
+            val unwatched = cached.filterWatched(session.watchedVideoIds.value)
+            val unseen =
                 cachedCardsAtLaunch(
-                    cached = cached.filterWatched(session.watchedVideoIds.value),
+                    cached = unwatched,
                     isOnline = NetworkState.isOnline(appContext),
                 ) { (feedHistory[it]?.showCount ?: 0) > 0 }
+            val launchCards =
+                if (unseen.size >= 6) unseen else (unseen + unwatched).distinctBy { it.id }.ifEmpty { cached }
             if (launchCards.isEmpty()) return@launch
 
             // Shown before any network call: the collaboration avatars fill in after (#1301).
@@ -104,6 +107,7 @@ internal class HomeFeedLoader(
                 state.copy(
                     videos = videos,
                     origins = state.origins + originsOfSaved(cachedCards),
+                    isLoading = false,
                     isFlowFeed = true,
                     error = null,
                     lastRefreshTime = System.currentTimeMillis(),
@@ -132,7 +136,7 @@ internal class HomeFeedLoader(
         lateMerges.cancelStoreRefreshes()
         visibleMetadataJob?.cancel()
         session.feedGeneration++
-        uiState.update { it.copy(isLoading = true, error = null) }
+        uiState.update { it.copy(isLoading = it.videos.isEmpty() || forceRefresh, error = null) }
 
         feedJob =
             scope.launch(PerformanceDispatcher.networkIO) {
