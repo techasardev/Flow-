@@ -90,7 +90,7 @@ internal fun JsonObject.parseReelLockup(): ReelLockup? {
     val viewsText =
         rawSecondary?.takeIf { it.isNotBlank() }
             ?: rawAccessibility?.let { acc ->
-                Regex("([\d.,]+\s*(?:[KMBkmb]|lakh|lakhs|crore|crores|thousand|million|billion)?\s*views?)", RegexOption.IGNORE_CASE)
+                Regex("([\\d.,]+\\s*(?:[KMBkmb]|lakh|lakhs|crore|crores|thousand|million|billion)?\\s*views?)", RegexOption.IGNORE_CASE)
                     .find(acc)
                     ?.groupValues
                     ?.getOrNull(1)
