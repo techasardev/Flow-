@@ -155,22 +155,42 @@ fun SettingsHost(
     }
 
     CompositionLocalProvider(LocalNewSettings provides rememberNewSettings()) {
+        val paneEnter =
+            fadeIn(tween(220, easing = FastOutSlowInEasing)) +
+                scaleIn(tween(240, easing = FastOutSlowInEasing), initialScale = 0.95f)
+        val paneExit =
+            fadeOut(tween(170, easing = FastOutSlowInEasing)) +
+                scaleOut(tween(200, easing = FastOutSlowInEasing), targetScale = 1.03f)
         NavigableListDetailPaneScaffold(
             navigator = navigator,
             listPane = {
-                AnimatedPane(modifier = Modifier.focusRequester(listFocus).dpadFocusGroup()) {
-                    SettingsHomeScreen(
-                        selected = if (twoPane) current.destination.root else null,
-                        onOpen = ::openFromList,
-                        onOpenDonations = onOpenDonations,
-                        onOpenUpdate = onOpenUpdate,
-                        onBack = onExit,
-                        selectedRowFocus = selectedRowFocus,
-                    )
+                AnimatedPane(
+                    modifier = Modifier.focusRequester(listFocus).dpadFocusGroup(),
+                    enterTransition = paneEnter,
+                    exitTransition = paneExit,
+                ) {
+                    val listBlur by transition.animateDp(
+                        transitionSpec = { tween(220, easing = FastOutSlowInEasing) },
+                        label = "settingsListBlur",
+                    ) { state ->
+                        if (state == EnterExitState.Visible) 0.dp else 14.dp
+                    }
+                    Box(modifier = if (listBlur > 0.dp) Modifier.blur(listBlur) else Modifier) {
+                        SettingsHomeScreen(
+                            selected = if (twoPane) current.destination.root else null,
+                            onOpen = ::openFromList,
+                            onOpenDonations = onOpenDonations,
+                            onOpenUpdate = onOpenUpdate,
+                            onBack = onExit,
+                            selectedRowFocus = selectedRowFocus,
+                        )
+                    }
                 }
             },
             detailPane = {
                 AnimatedPane(
+                    enterTransition = paneEnter,
+                    exitTransition = paneExit,
                     modifier =
                         if (dpad) {
                             Modifier
