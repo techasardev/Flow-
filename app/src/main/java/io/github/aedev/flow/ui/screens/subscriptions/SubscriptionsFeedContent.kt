@@ -103,7 +103,7 @@ internal fun SubscriptionsFeedContent(
                 columns = plan.cells,
                 state = gridState,
                 modifier = Modifier.fillMaxSize().dpadFocusGroup(),
-                contentPadding = plan.contentPadding(top = FeedTopPadding + topPadding, bottom = flowBottomContentPadding()),
+                contentPadding = plan.contentPadding(top = FeedTopPadding + topPadding + 8.dp, bottom = flowBottomContentPadding()),
                 verticalArrangement = Arrangement.spacedBy(plan.rowSpacing),
             ) {
                 item(key = "subscriptions_header", contentType = "subscriptions_header", span = { GridItemSpan(maxLineSpan) }) {

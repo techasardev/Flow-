@@ -51,7 +51,10 @@ fun formatMultiplierLabel(
     }
 }
 
-fun formatViewCount(count: Long): String = formatCompactCount(count)
+fun formatViewCount(count: Long): String {
+    if (count <= 0L) return ""
+    return formatCompactCount(count)
+}
 
 fun formatSubscriberCount(count: Long): String {
     if (count <= 0L) return ""

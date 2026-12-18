@@ -271,8 +271,10 @@ fun SubscriptionsScreen(
                             }
                         },
                     ) { topPadding ->
-                        if (uiState.subscribedChannels.isEmpty()) {
+                        if (uiState.subscribedChannels.isEmpty() && !uiState.isLoading) {
                             SubscriptionsEmptyState(modifier = Modifier.padding(top = topPadding).fillMaxSize())
+                        } else if (uiState.subscribedChannels.isEmpty()) {
+                            Box(modifier = Modifier.padding(top = topPadding).fillMaxSize())
                         } else if (showPosts && uiState.showPostsChip) {
                             SubscriptionPostsContent(
                                 channelIds = uiState.selectedGroupScope(),

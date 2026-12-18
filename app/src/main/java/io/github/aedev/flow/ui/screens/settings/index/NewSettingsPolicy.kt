@@ -43,6 +43,7 @@ internal object NewSettingsPolicy {
         zone: ZoneId,
         hours: Int,
     ): Set<String> {
+        return emptySet() // Disabled green dot badge
         if (firstSeen == null || hours <= 0) return emptySet()
         val window = Duration.ofHours(hours.toLong())
         return buildSet {
