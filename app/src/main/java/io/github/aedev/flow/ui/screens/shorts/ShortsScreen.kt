@@ -20,6 +20,10 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.draw.clipToBounds
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -145,6 +149,19 @@ fun ShortsScreen(
     // Release the pool on the way out — unless a later Shorts screen has claimed it in the meantime.
     // An external /shorts/ link arriving while the Shorts tab is open pushes a second destination,
     // and the outgoing screen's dispose runs after the incoming one has already prepared its players.
+    val shortsLifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(shortsLifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_PAUSE -> viewModel.onScreenHidden()
+                Lifecycle.Event.ON_RESUME -> viewModel.onScreenVisible()
+                else -> Unit
+            }
+        }
+        shortsLifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { shortsLifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
     DisposableEffect(Unit) {
         val playerPool = ShortsPlayerPool.getInstance()
         val hostToken = playerPool.acquireHost()
@@ -209,7 +226,7 @@ fun ShortsScreen(
                 VerticalPager(
                     state = pagerState,
                     modifier =
-                        Modifier.fillMaxSize().shortsKeyboardShortcuts(
+                        Modifier.fillMaxSize().padding(top = if (isInPip) 0.dp else 48.dp).clipToBounds().shortsKeyboardShortcuts(
                             enabled = !screenSheetOpen && !isInPip,
                             pagerState = pagerState,
                             shortIdAt = { uiState.shorts.getOrNull(it)?.id },
