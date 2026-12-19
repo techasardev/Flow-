@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.components.shorts
 
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.media3.ui.AspectRatioFrameLayout
 import android.view.View
 import android.view.ViewGroup
@@ -98,6 +99,7 @@ internal fun ShortsReelPage(
     modifier: Modifier = Modifier,
     bottomNavOverlayPadding: Dp = 0.dp,
     keyHoldActive: Boolean = false,
+    isPagerScrolling: Boolean = false,
 ) {
     val context = LocalContext.current
     val style = settings.style
@@ -109,6 +111,7 @@ internal fun ShortsReelPage(
         remember(short.id, isActive, settings.playbackMode, settings.autoScrollSeconds) { ShortsReelAutoAdvanceState() }
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
+    val latestPagerScrolling by rememberUpdatedState(isPagerScrolling)
     val playerPool = remember { ShortsPlayerPool.getInstance() }
     val renderedVideoIds = playerPool.renderedVideoIds.collectAsState()
     val firstFrameShown by remember(short.id) { derivedStateOf { short.id in renderedVideoIds.value } }
@@ -267,6 +270,7 @@ internal fun ShortsReelPage(
                     .pointerInput(style, isLiked, sessionState.showOnDemandControls) {
                         detectTapGestures(
                             onTap = { offset ->
+                                if (latestPagerScrolling) return@detectTapGestures
                                 if (style.controlsOnDemand && isCentreTap(offset, size) && !sessionState.showOnDemandControls) {
                                     sessionState.showOnDemandControls = true
                                     haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
@@ -275,6 +279,7 @@ internal fun ShortsReelPage(
                                 }
                             },
                             onDoubleTap = {
+                                if (latestPagerScrolling) return@detectTapGestures
                                 if (!isLiked) scope.launch { viewModel.toggleLike(short) }
                                 pageState.showLikeAnimation = true
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -290,6 +295,7 @@ internal fun ShortsReelPage(
                                 }
                             },
                             onLongPress = { offset ->
+                                if (latestPagerScrolling) return@detectTapGestures
                                 if (style.controlsOnDemand && isCentreTap(offset, size)) {
                                     actions.onCommentsClick()
                                 } else if (!playerPool.isSpeedBoosting) {

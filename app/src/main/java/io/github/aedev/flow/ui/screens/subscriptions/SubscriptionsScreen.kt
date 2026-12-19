@@ -216,13 +216,15 @@ fun SubscriptionsScreen(
                 transitionSpec = {
                     val decel = CubicBezierEasing(0.2f, 0f, 0f, 1f)
                     if (targetState) {
-                        (slideInHorizontally(tween(210, easing = decel)) { (it * 0.12f).toInt() } +
-                            fadeIn(tween(140, delayMillis = 45, easing = decel))) togetherWith
-                            fadeOut(tween(55, easing = FastOutLinearInEasing))
+                        (slideInHorizontally(tween(210, easing = decel)) { (it * 0.14f).toInt() } +
+                            fadeIn(tween(180, easing = decel))) togetherWith
+                            (slideOutHorizontally(tween(210, easing = decel)) { -(it * 0.08f).toInt() } +
+                                fadeOut(tween(130, easing = decel)))
                     } else {
-                        fadeIn(tween(140, delayMillis = 45, easing = decel)) togetherWith
-                            (slideOutHorizontally(tween(170, easing = FastOutLinearInEasing)) { (it * 0.12f).toInt() } +
-                                fadeOut(tween(65, easing = FastOutLinearInEasing)))
+                        (slideInHorizontally(tween(210, easing = decel)) { -(it * 0.08f).toInt() } +
+                            fadeIn(tween(180, easing = decel))) togetherWith
+                            (slideOutHorizontally(tween(210, easing = decel)) { (it * 0.14f).toInt() } +
+                                fadeOut(tween(130, easing = decel)))
                     }
                 },
                 label = "subscriptionsMode",

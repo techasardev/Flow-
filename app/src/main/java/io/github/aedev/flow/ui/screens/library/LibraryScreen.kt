@@ -115,7 +115,7 @@ fun LibraryScreen(
 
             val hidden = hiddenSections ?: return@LazyColumn
             val contentSections = visibleContentSections(hidden, separatePlaylistKinds, shortsEnabled)
-            val settingsSections = visibleSettingsSections(hidden, notesEnabled = notesCount != null)
+            val settingsSections = visibleSettingsSections(hidden, notesEnabled = notesCount != null).filterNot { it == LibrarySection.SETTINGS }
             if (shelfPreviewsEnabled && isLibraryEmpty) {
                 item(key = "library-empty", contentType = "empty") {
                     FlowEmptyState(

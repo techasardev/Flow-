@@ -102,17 +102,21 @@ internal fun ShortsPagerPlaybackEffects(
         val preferredLang = playerPreferences.preferredAudioLanguage.first()
 
         shorts.getOrNull(settled + 1)?.let { next ->
+            viewModel.loadShortDetails(next.id)
             launch { prepareReel(playerPool, viewModel, settled + 1, next, height, preferredLang, shouldPlay = false) }
         }
         // On a low-RAM device only the reel ahead is kept ready, so at most two decoders are live.
         shorts.getOrNull(settled - 1)?.takeUnless { isLowRamDevice }?.let { previous ->
+            viewModel.loadShortDetails(previous.id)
             launch { prepareReel(playerPool, viewModel, settled - 1, previous, height, preferredLang, shouldPlay = false) }
         }
-        // Two ahead: resolved only, not handed to a player. Last so it never competes with the visible short.
+        // Two & three ahead: prefetch both streams AND counts/metadata so counts are ready before scroll.
         shorts.getOrNull(settled + 2)?.let { preload ->
+            viewModel.loadShortDetails(preload.id)
             launch { runCatching { viewModel.getPlaybackStreams(preload.id, height, preferredLang) } }
         }
         shorts.getOrNull(settled + 3)?.let { preloadNext ->
+            viewModel.loadShortDetails(preloadNext.id)
             launch { runCatching { viewModel.getPlaybackStreams(preloadNext.id, height, preferredLang) } }
         }
     }

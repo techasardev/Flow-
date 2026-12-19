@@ -297,8 +297,8 @@ fun ShortsScreen(
                     flingBehavior = PagerDefaults.flingBehavior(
                         state = pagerState,
                         pagerSnapDistance = PagerSnapDistance.atMost(1),
-                        snapPositionalThreshold = 0.20f,
-                        snapAnimationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 480f),
+                        snapPositionalThreshold = 0.25f,
+                        snapAnimationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 420f),
                     ),
                     key = { uiState.shorts[it].id },
                 ) { page ->
@@ -306,6 +306,7 @@ fun ShortsScreen(
                     ShortsReelPage(
                         short = short,
                         isActive = page == playPage,
+                        isPagerScrolling = pagerState.isScrollInProgress || abs(pagerState.currentPageOffsetFraction) > 0.03f,
                         attachSurface = abs(page - playPage) <= 1,
                         pageIndex = page,
                         viewModel = viewModel,
@@ -388,7 +389,7 @@ fun ShortsScreen(
                     onChannelClick(authorChannelRef)
                 },
                 expandedHeight = sheetExpandedHeight,
-                onSheetProgressChange = { progress -> sheetInsets.follow(sheetExpandedHeightPx * progress) },
+                onSheetProgressChange = { progress -> sheetInsets.follow((sheetExpandedHeightPx * progress).coerceAtMost(constraints.maxHeight * 0.56f)) },
                 dismissOnOutsideTap = true,
                 onDismiss = { showCommentsSheet = false },
                 isDisabled = commentsDisabled,
@@ -403,7 +404,7 @@ fun ShortsScreen(
                 video = short.toVideo(),
                 descriptionPage = descriptionPages[short.id],
                 expandedHeight = sheetExpandedHeight,
-                onSheetProgressChange = { progress -> sheetInsets.follow(sheetExpandedHeightPx * progress) },
+                onSheetProgressChange = { progress -> sheetInsets.follow((sheetExpandedHeightPx * progress).coerceAtMost(constraints.maxHeight * 0.56f)) },
                 dismissOnOutsideTap = true,
                 onDismiss = { showDescriptionSheet = false },
             )
@@ -429,7 +430,7 @@ fun ShortsScreen(
                 },
                 onDismiss = settingsSheet::close,
                 expandedHeight = sheetExpandedHeight,
-                onSheetProgressChange = { },
+                onSheetProgressChange = { progress -> sheetInsets.follow((constraints.maxHeight * 0.38f) * progress) },
                 bottomContentPadding = bottomNavOverlayPadding,
             )
         }

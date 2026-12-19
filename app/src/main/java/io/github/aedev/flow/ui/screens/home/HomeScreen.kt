@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.screens.home
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -169,6 +170,11 @@ fun HomeScreen(
     }
     val logoClicks = Modifier.homeLogoClicks(homeLabel, deepFlowLabel, onClick = reselectHome, onLongClick = {})
     OnTabReselected(FlowTab.Home.route) { headerState.show(headerSpec) }
+    BackHandler(enabled = !chips.isAll && !isSubsManaging) {
+        coroutineScope.launch { headerState.show(headerSpec) }
+        viewModel.selectChip(HomeChip.All.key)
+    }
+
 
     Scaffold(
         modifier = modifier.fillMaxSize().reachUnderStatusBar(),
