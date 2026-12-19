@@ -67,7 +67,11 @@ internal class StartupWarmups(
     }
 
     private fun run() {
-        scope.launch { afterFirstActivity() }
+        scope.launch {
+            proxyApplied.await()
+            identityRestored.await()
+            afterFirstActivity()
+        }
         scope.launch {
             proxyApplied.await()
             // Resolving the remote n-decoder player id is a round trip the first video would

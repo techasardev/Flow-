@@ -1,5 +1,7 @@
 package io.github.aedev.flow.data.local
 
+import java.util.concurrent.atomic.AtomicLong
+import androidx.room.withTransaction
 import android.content.Context
 import io.github.aedev.flow.data.local.entity.HomeFeedCacheEntity
 import io.github.aedev.flow.data.model.Video
@@ -38,7 +40,16 @@ internal fun selectReservePageFromCache(
 class HomeFeedCacheRepository(
     context: Context,
 ) {
-    private val dao = AppDatabase.profile(context).homeFeedCacheDao()
+    private val db = AppDatabase.profile(context)
+    private val dao = db.homeFeedCacheDao()
+    private val lastPrunedAt = AtomicLong(0L)
+
+    private suspend fun pruneExpiredIfNeeded(now: Long) {
+        val prev = lastPrunedAt.get()
+        if (now - prev >= PRUNE_INTERVAL_MS && lastPrunedAt.compareAndSet(prev, now)) {
+            dao.deleteExpired(now)
+        }
+    }
 
     suspend fun loadLastFeed(
         filters: HomeFeedCacheFilters,
@@ -50,7 +61,7 @@ class HomeFeedCacheRepository(
         filters: HomeFeedCacheFilters,
         now: Long = System.currentTimeMillis(),
     ): List<CachedHomeVideo> {
-        dao.deleteExpired(now)
+        pruneExpiredIfNeeded(now)
         return filterCachedHomeVideos(
             dao.getFreshBucket(BUCKET_LAST_FEED, now).map { it.toCachedHomeVideo() },
             filters,
@@ -64,19 +75,21 @@ class HomeFeedCacheRepository(
         foundByOf: (String) -> String? = { null },
         now: Long = System.currentTimeMillis(),
     ) {
-        dao.clearBucket(BUCKET_LAST_FEED)
-        dao.insertAll(
-            videos.take(LAST_FEED_CAP).mapIndexed { index, video ->
-                video.toEntity(
-                    bucket = BUCKET_LAST_FEED,
-                    source = laneOf(video.id) ?: SOURCE_LAST_FEED,
-                    relatedSeedId = foundByOf(video.id),
-                    orderIndex = index,
-                    cachedAt = now,
-                    expiresAt = now + LAST_FEED_TTL_MS,
-                )
-            },
-        )
+        db.withTransaction {
+            dao.clearBucket(BUCKET_LAST_FEED)
+            dao.insertAll(
+                videos.take(LAST_FEED_CAP).mapIndexed { index, video ->
+                    video.toEntity(
+                        bucket = BUCKET_LAST_FEED,
+                        source = laneOf(video.id) ?: SOURCE_LAST_FEED,
+                        relatedSeedId = foundByOf(video.id),
+                        orderIndex = index,
+                        cachedAt = now,
+                        expiresAt = now + LAST_FEED_TTL_MS,
+                    )
+                },
+            )
+        }
     }
 
     suspend fun loadReservePage(
@@ -85,7 +98,7 @@ class HomeFeedCacheRepository(
         maxRelated: Int = 4,
         maxDiscovery: Int = 4,
     ): List<CachedHomeVideo> {
-        dao.deleteExpired(now)
+        pruneExpiredIfNeeded(now)
         val freshReserve =
             dao
                 .getFreshReserve(now, RESERVE_CAP)
@@ -125,7 +138,7 @@ class HomeFeedCacheRepository(
         filters: HomeFeedCacheFilters,
         now: Long = System.currentTimeMillis(),
     ): List<Video> {
-        dao.deleteExpired(now)
+        pruneExpiredIfNeeded(now)
         return filterCachedHomeVideos(
             dao.getFreshRelated(seedId, now).map { it.toCachedHomeVideo() },
             filters,
@@ -209,30 +222,33 @@ class HomeFeedCacheRepository(
         items: List<CachedHomeVideo>,
         now: Long = System.currentTimeMillis(),
     ) {
-        dao.clearBucket(BUCKET_SHORTS_RESERVE)
-        if (items.isEmpty()) return
-        dao.insertAll(
-            items
-                .distinctBy { it.video.id }
-                .take(SHORTS_RESERVE_CAP)
-                .mapIndexed { index, item ->
-                    item.video.toEntity(
-                        bucket = BUCKET_SHORTS_RESERVE,
-                        source = item.source,
-                        relatedSeedId = item.relatedSeedId,
-                        orderIndex = index,
-                        cachedAt = now,
-                        expiresAt = now + SHORTS_RESERVE_TTL_MS,
-                    )
-                },
-        )
+        db.withTransaction {
+            dao.clearBucket(BUCKET_SHORTS_RESERVE)
+            if (items.isNotEmpty()) {
+                dao.insertAll(
+                    items
+                        .distinctBy { it.video.id }
+                        .take(SHORTS_RESERVE_CAP)
+                        .mapIndexed { index, item ->
+                            item.video.toEntity(
+                                bucket = BUCKET_SHORTS_RESERVE,
+                                source = item.source,
+                                relatedSeedId = item.relatedSeedId,
+                                orderIndex = index,
+                                cachedAt = now,
+                                expiresAt = now + SHORTS_RESERVE_TTL_MS,
+                            )
+                        },
+                )
+            }
+        }
     }
 
     suspend fun loadShortsReserve(
         filters: HomeFeedCacheFilters,
         now: Long = System.currentTimeMillis(),
     ): List<CachedHomeVideo> {
-        dao.deleteExpired(now)
+        pruneExpiredIfNeeded(now)
         return filterCachedHomeVideos(dao.getFreshBucket(BUCKET_SHORTS_RESERVE, now).map { it.toCachedHomeVideo() }, filters)
     }
 
@@ -340,5 +356,6 @@ class HomeFeedCacheRepository(
         private const val RESERVE_TTL_MS = 12L * 60L * 60L * 1000L
         private const val RELATED_TTL_MS = 90L * 60L * 1000L
         private const val SHORTS_RESERVE_TTL_MS = 12L * 60L * 60L * 1000L
+        private const val PRUNE_INTERVAL_MS = 5L * 60L * 1000L
     }
 }

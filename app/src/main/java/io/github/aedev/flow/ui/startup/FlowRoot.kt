@@ -76,20 +76,12 @@ internal fun FlowRoot(
     // shows for a frame before it.
     val theme = storedTheme.collectAsState().value ?: return
     val locked = false
-    val isInPip by GlobalPlayerState.isInPipMode.collectAsState()
 
     val context = LocalContext.current
     val applicationContext = context.applicationContext
-    val configuration = LocalConfiguration.current
-    val uiPreferences = remember { AppUiModePreferences(applicationContext) }
-    val appUiMode by uiPreferences.mode.collectAsState(initial = AppUiMode.AUTOMATIC)
     val hapticPreferences = remember { PlayerPreferences(applicationContext) }
     val hapticsEnabled by hapticPreferences.hapticsEnabled.collectAsState(initial = true)
     val hapticsIgnoreSystem by hapticPreferences.hapticsIgnoreSystem.collectAsState(initial = false)
-    val deviceFormFactor =
-        remember(configuration.uiMode, context) {
-            DeviceFormFactorDetector.detect(context)
-        }
     val appUiRoot = AppUiRoot.MOBILE
     SideEffect { onUiRoot(appUiRoot) }
 
@@ -118,11 +110,6 @@ internal fun FlowRoot(
         return
     }
 
-    // Initialize Flow Neuro Engine
-    LaunchedEffect(Unit) {
-        FlowNeuroEngine.initialize(applicationContext)
-    }
-
     FlowTheme(theme) {
         val splashTone = splashTone(MaterialTheme.colorScheme.background)
         val selectedIcon by appIconController.selected.collectAsState(initial = null)
@@ -144,7 +131,7 @@ internal fun FlowRoot(
                                     .semantics { testTagsAsResourceId = true },
                         ) {
                             // PiP shows only what is already playing, so the lock waits for the full app.
-                            val showLock = locked && !isInPip
+                            val showLock = locked
                             Box(Modifier.fillMaxSize().hiddenBehindLock(showLock)) {
                                 if (appUiRoot == AppUiRoot.MOBILE) PreAndroid9FocusHolder()
                                 // 1. MAIN APP (Home/NavHost)

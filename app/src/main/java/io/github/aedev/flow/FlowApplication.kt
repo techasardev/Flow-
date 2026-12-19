@@ -105,6 +105,8 @@ class FlowApplication :
     @Inject
     lateinit var shortsStreamResolver: dagger.Lazy<ShortsStreamResolver>
 
+    private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
     override fun newImageLoader(context: PlatformContext): ImageLoader = imageLoader
 
     companion object {
@@ -125,7 +127,7 @@ class FlowApplication :
         ComposeMaterial3Flags.isAnchoredDraggableComponentsStrictOffsetCheckEnabled = false
         appContext = applicationContext
 
-        CoroutineScope(SupervisorJob() + PerformanceDispatcher.diskIO).launch {
+        applicationScope.launch(PerformanceDispatcher.diskIO) {
             runCatching {
                 val cachedCards = homeFeedCacheRepository.get().loadLastFeedCards(HomeFeedCacheFilters())
                 if (cachedCards.isNotEmpty() && !HomeFeedCache.isFresh()) {
@@ -142,7 +144,7 @@ class FlowApplication :
             }
         }
 
-        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+        applicationScope.launch {
             cacheDir.resolve("innertube_http_cache").deleteRecursively()
         }
 
@@ -162,14 +164,14 @@ class FlowApplication :
         PipePipeNsigDecoder.initialize(this)
         NotificationHelper.createNotificationChannels(this)
 
-        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+        applicationScope.launch {
             postSwitchWork.runIfSwitched()
         }
         SleepTimerManager.attachExitCallback { PlaybackShutdown.closeApp(this) }
 
         val warmups =
             StartupWarmups(this) {
-                delay(100L)
+                delay(300L)
                 runCatching {
                     val warmedShorts = shortsFeedRepository.get().prewarmFeed()
                     warmedShorts.take(4).forEach { short ->
@@ -203,7 +205,7 @@ class FlowApplication :
             }
         warmups.startWithFirstActivity()
 
-        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+        applicationScope.launch {
             playerPreferences.proxyConfig
                 .distinctUntilChanged()
                 .flatMapLatest { config ->
@@ -218,16 +220,16 @@ class FlowApplication :
                 }
         }
 
-        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+        applicationScope.launch {
             playerPreferences.meteredWifiAsMobile.distinctUntilChanged().collect(NetworkState::setMeteredWifiIsMobile)
         }
-        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+        applicationScope.launch {
             playerPreferences.streamClient.distinctUntilChanged().collect(StreamClientChoice::set)
         }
 
         YouTube.onVisitorDataChanged = visitorIdentityStore::save
         WebPoTokenSession.bindIdentityStore(visitorIdentityStore)
-        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+        applicationScope.launch {
             try {
                 visitorIdentityStore.restore()?.let { restored ->
                     YouTube.visitorData = restored
@@ -238,13 +240,13 @@ class FlowApplication :
             warmups.onIdentityRestored()
         }
 
-        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+        applicationScope.launch {
             AppLanguageManager.appliedLanguage.filterNotNull().collect { tag ->
                 if (playerPreferences.appLanguage.first() != tag) playerPreferences.setAppLanguage(tag)
             }
         }
 
-        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+        applicationScope.launch {
             combine(
                 AppLanguageManager.appliedLanguage.filterNotNull(),
                 playerPreferences.contentLanguage,
@@ -321,6 +323,7 @@ class FlowApplication :
     }
 
     private fun releaseVolatileMemory() {
+        if (::imageLoader.isInitialized) imageLoader.memoryCache?.clear()
         if (::playlistRepository.isInitialized) playlistRepository.trimMemory()
         if (::youTubeRepository.isInitialized) {
             val repository = youTubeRepository.get()

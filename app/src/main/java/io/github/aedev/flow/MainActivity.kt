@@ -196,13 +196,6 @@ class MainActivity : ComponentActivity() {
 
         val dataManager = LocalDataManager(applicationContext)
 
-        lifecycleScope.launch {
-}
-        lifecycleScope.launch(Dispatchers.Default) {
-            // disabled: widgetContentSync.get().startIfPlaced()
-            // disabled: nowPlayingWidgetPublisher.get().repairStalePlayback()
-        }
-
         incomingIntents.handleWhenUnlocked(intent, isRestoringState = incomingIntents.isRestoring(savedInstanceState))
 
         // Read now, alongside the rest of startup, so the theme is usually known by the first composition.
@@ -260,6 +253,9 @@ class MainActivity : ComponentActivity() {
             handOffVideoPlaybackToBackground()
         } else if (!shouldKeepPausedVideo && !isChangingConfigurations) {
             GlobalPlayerState.release()
+        }
+        if (!isChangingConfigurations && !lifecyclePlaybackPreferences.settings.shortsBackgroundPlay) {
+            pauseShortsPlayers()
         }
         super.onDestroy()
     }
