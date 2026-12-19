@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.components.shorts
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -148,8 +149,8 @@ internal fun ShortsSettingsSheet(
         state = sheetState,
         expandedHeight = expandedHeight ?: defaultSheetExpandedHeight(),
         dismissOnOutsideTap = true,
-        shape = RectangleShape,
-        containerColor = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         onBack = backPage?.let { page -> { state.page = page } },
         onProgressChange = onSheetProgressChange,
         header = { dragModifier ->

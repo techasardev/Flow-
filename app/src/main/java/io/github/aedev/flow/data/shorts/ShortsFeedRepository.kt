@@ -61,6 +61,7 @@ class ShortsFeedRepository
         private val lock = Mutex()
         private var pager: ShortsFeedPager? = null
         @Volatile private var prewarmedFirstPage: List<ShortVideo>? = null
+        @Volatile private var sessionIndex: Int = 0
         private var openedAtMillis = 0L
         private val scope = CoroutineScope(SupervisorJob() + PerformanceDispatcher.diskIO)
 
@@ -75,7 +76,6 @@ class ShortsFeedRepository
                     if (seedVideoId == null) {
                         val prewarmed = prewarmedFirstPage
                         if (!prewarmed.isNullOrEmpty() && System.currentTimeMillis() - openedAtMillis < FEED_TTL_MS) {
-                            prewarmedFirstPage = null
                             return@withLock prewarmed
                         }
                     }
@@ -102,6 +102,23 @@ class ShortsFeedRepository
         fun peekPrewarmedFeed(): List<ShortVideo>? =
             prewarmedFirstPage?.takeIf { it.isNotEmpty() && System.currentTimeMillis() - openedAtMillis < FEED_TTL_MS }
 
+        fun peekSession(): Pair<List<ShortVideo>, Int>? {
+            val items = peekPrewarmedFeed() ?: return null
+            return items to sessionIndex.coerceIn(0, items.lastIndex)
+        }
+
+        fun updateSession(items: List<ShortVideo>, index: Int) {
+            if (items.isEmpty()) return
+            prewarmedFirstPage = items
+            sessionIndex = index.coerceIn(0, items.lastIndex)
+            if (openedAtMillis == 0L) openedAtMillis = System.currentTimeMillis()
+        }
+
+        fun updateSessionIndex(index: Int) {
+            val size = prewarmedFirstPage?.size ?: return
+            if (size > 0) sessionIndex = index.coerceIn(0, size - 1)
+        }
+
         suspend fun prewarmFeed(): List<ShortVideo> =
             withContext(PerformanceDispatcher.networkIO) {
                 FlowNeuroEngine.initialize(context)
@@ -122,6 +139,7 @@ class ShortsFeedRepository
                     openedAtMillis = System.currentTimeMillis()
                     fresh.open(null).also { firstPage ->
                         prewarmedFirstPage = firstPage
+                        sessionIndex = 0
                         saveReserve(fresh)
                     }
                 }
@@ -153,6 +171,8 @@ class ShortsFeedRepository
 
         fun clearCaches() {
             pager = null
+            prewarmedFirstPage = null
+            sessionIndex = 0
             openedAtMillis = 0L
         }
 

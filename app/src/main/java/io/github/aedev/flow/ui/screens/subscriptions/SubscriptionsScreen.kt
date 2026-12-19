@@ -215,15 +215,17 @@ fun SubscriptionsScreen(
             AnimatedContent(
                 targetState = isManagingSubs,
                 transitionSpec = {
-                    val ease = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+                    val decel = CubicBezierEasing(0.2f, 0f, 0f, 1f)
                     if (targetState) {
-                        slideInHorizontally(NavigationMotion.PageSlide) { it } togetherWith
-                            (slideOutHorizontally(NavigationMotion.PageSlide) { -(it * 0.25f).toInt() } +
-                                fadeOut(tween(240, easing = ease), targetAlpha = 0.72f))
+                        (slideInHorizontally(tween(210, easing = decel)) { (it * 0.08f).toInt() } +
+                            fadeIn(tween(150, delayMillis = 45, easing = decel))) togetherWith
+                            (slideOutHorizontally(tween(180, easing = FastOutLinearInEasing)) { -(it * 0.06f).toInt() } +
+                                fadeOut(tween(75, easing = FastOutLinearInEasing)))
                     } else {
-                        (slideInHorizontally(NavigationMotion.PageSlide) { -(it * 0.25f).toInt() } +
-                            fadeIn(tween(240, easing = ease), initialAlpha = 0.72f)) togetherWith
-                            slideOutHorizontally(NavigationMotion.PageSlide) { it }
+                        (slideInHorizontally(tween(210, easing = decel)) { -(it * 0.06f).toInt() } +
+                            fadeIn(tween(150, delayMillis = 45, easing = decel))) togetherWith
+                            (slideOutHorizontally(tween(180, easing = FastOutLinearInEasing)) { (it * 0.08f).toInt() } +
+                                fadeOut(tween(75, easing = FastOutLinearInEasing)))
                     }
                 },
                 label = "subscriptionsMode",

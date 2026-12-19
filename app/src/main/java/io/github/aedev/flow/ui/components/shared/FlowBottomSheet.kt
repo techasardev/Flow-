@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.components.shared
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.NonCancellable
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -48,7 +50,7 @@ import kotlinx.coroutines.launch
 private fun sheetSpring() =
     spring<Float>(
         dampingRatio = Spring.DampingRatioNoBouncy,
-        stiffness = 420f,
+        stiffness = 280f,
     )
 
 private const val DISMISS_PROGRESS_THRESHOLD = 0.55f
@@ -155,9 +157,14 @@ fun FlowBottomSheet(
         }
         isAnimatingOut = true
         scope.launch {
-            progress.animateTo(targetValue = 0f, animationSpec = sheetSpring())
-            latestOnDismiss()
-            after()
+            try {
+                progress.animateTo(targetValue = 0f, animationSpec = sheetSpring())
+            } finally {
+                withContext(NonCancellable) {
+                    latestOnDismiss()
+                    after()
+                }
+            }
         }
     }
 
@@ -243,6 +250,7 @@ fun FlowBottomSheet(
         Surface(
             modifier =
                 Modifier
+                    .pointerInput(Unit) { detectTapGestures { } }
                     .widthIn(max = BottomSheetDefaults.SheetMaxWidth)
                     .fillMaxWidth()
                     .then(if (expandedHeight != null) Modifier.height(expandedHeight) else Modifier)

@@ -141,10 +141,15 @@ class ShortsViewModel
         /** Mirrors the controller's state into [uiState], the single thing the screen observes. */
         private fun publishQueue() {
             val controller = queue ?: return
+            val items = controller.items.value
+            val idx = controller.currentIndex.value
+            if (loadedSource == ShortsQueueSource.Feed && items.isNotEmpty()) {
+                feed.updateSession(items, idx)
+            }
             _uiState.value =
                 _uiState.value.copy(
-                    shorts = controller.items.value,
-                    currentIndex = controller.currentIndex.value,
+                    shorts = items,
+                    currentIndex = idx,
                     isLoadingMore = controller.isLoadingMore.value,
                 )
         }
@@ -171,10 +176,10 @@ class ShortsViewModel
             val resolved = queueFactory.resolve(source)
             val controller = queueFactory.create(resolved)
             queue = controller
-            val prewarmed = if (source == ShortsQueueSource.Feed) feed.peekPrewarmedFeed() else null
+            val session = if (source == ShortsQueueSource.Feed) feed.peekSession() else null
             _uiState.value =
-                if (!prewarmed.isNullOrEmpty()) {
-                    ShortsUiState(shorts = prewarmed, isLoading = false, currentIndex = 0)
+                if (session != null) {
+                    ShortsUiState(shorts = session.first, isLoading = false, currentIndex = session.second)
                 } else {
                     ShortsUiState(isLoading = true)
                 }
@@ -189,6 +194,9 @@ class ShortsViewModel
                 viewModelScope.launch(PerformanceDispatcher.networkIO) {
                     try {
                         controller.loadInitial(resolved.openAtVideoId)
+                        if (source == ShortsQueueSource.Feed && session != null && session.second > 0 && controller.items.value.isNotEmpty()) {
+                            controller.setCurrentIndex(session.second.coerceIn(0, controller.items.value.lastIndex))
+                        }
                         _uiState.value = _uiState.value.copy(isLoading = false)
                         publishQueue()
 
@@ -266,6 +274,7 @@ class ShortsViewModel
         fun updateCurrentIndex(index: Int) {
             val controller = queue ?: return
             controller.setCurrentIndex(index)
+            if (loadedSource == ShortsQueueSource.Feed) feed.updateSessionIndex(controller.currentIndex.value)
             _uiState.value = _uiState.value.copy(currentIndex = controller.currentIndex.value)
 
             prefetch

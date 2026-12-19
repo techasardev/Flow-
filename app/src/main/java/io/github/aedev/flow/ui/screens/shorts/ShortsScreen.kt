@@ -223,7 +223,8 @@ fun ShortsScreen(
         val canShrinkReel = maxHeight > maxWidth
         val sheetExpandedHeight = (maxHeight * SHORTS_SHEET_HEIGHT_FRACTION).takeIf { canShrinkReel }
         val sheetExpandedHeightPx = with(density) { (sheetExpandedHeight ?: 0.dp).toPx() }
-        val settingsSheetHeight = (maxHeight * 0.44f).takeIf { canShrinkReel }
+        val bottomNavPx = with(density) { bottomNavOverlayPadding.toPx() }
+        val settingsSheetHeight = (maxHeight * 0.56f).takeIf { canShrinkReel }
         val settingsSheetHeightPx = with(density) { (settingsSheetHeight ?: 0.dp).toPx() }
         SideEffect {
             sheetInsets.containerHeightPx = constraints.maxHeight.toFloat()
@@ -391,7 +392,7 @@ fun ShortsScreen(
                     onChannelClick(authorChannelRef)
                 },
                 expandedHeight = sheetExpandedHeight,
-                onSheetProgressChange = { progress -> sheetInsets.follow((sheetExpandedHeightPx * progress).coerceAtMost(constraints.maxHeight * 0.56f)) },
+                onSheetProgressChange = { progress -> sheetInsets.follow(((sheetExpandedHeightPx - bottomNavPx).coerceAtLeast(0f) * progress).coerceAtMost(constraints.maxHeight * 0.50f)) },
                 dismissOnOutsideTap = true,
                 onDismiss = { showCommentsSheet = false },
                 isDisabled = commentsDisabled,
@@ -406,7 +407,7 @@ fun ShortsScreen(
                 video = short.toVideo(),
                 descriptionPage = descriptionPages[short.id],
                 expandedHeight = sheetExpandedHeight,
-                onSheetProgressChange = { progress -> sheetInsets.follow((sheetExpandedHeightPx * progress).coerceAtMost(constraints.maxHeight * 0.56f)) },
+                onSheetProgressChange = { progress -> sheetInsets.follow(((sheetExpandedHeightPx - bottomNavPx).coerceAtLeast(0f) * progress).coerceAtMost(constraints.maxHeight * 0.50f)) },
                 dismissOnOutsideTap = true,
                 onDismiss = { showDescriptionSheet = false },
             )
@@ -432,7 +433,7 @@ fun ShortsScreen(
                 },
                 onDismiss = settingsSheet::close,
                 expandedHeight = settingsSheetHeight,
-                onSheetProgressChange = { progress -> sheetInsets.follow(settingsSheetHeightPx * progress) },
+                onSheetProgressChange = { progress -> sheetInsets.follow(((settingsSheetHeightPx - bottomNavPx).coerceAtLeast(0f)) * progress) },
                 bottomContentPadding = bottomNavOverlayPadding,
             )
         }
