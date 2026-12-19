@@ -73,7 +73,7 @@ class FlowApplication :
     Application(),
     SingletonImageLoader.Factory {
     @Inject
-    lateinit var imageLoader: ImageLoader
+    lateinit var imageLoader: dagger.Lazy<ImageLoader>
 
     @Inject
     lateinit var playlistRepository: YouTubePlaylistRepository
@@ -107,7 +107,14 @@ class FlowApplication :
 
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    override fun newImageLoader(context: PlatformContext): ImageLoader = imageLoader
+    @Volatile private var imageLoaderCreated = false
+
+    private fun obtainImageLoader(): ImageLoader {
+        imageLoaderCreated = true
+        return imageLoader.get()
+    }
+
+    override fun newImageLoader(context: PlatformContext): ImageLoader = obtainImageLoader()
 
     companion object {
         private const val TAG = "FlowApplication"
@@ -137,7 +144,7 @@ class FlowApplication :
                     cachedVideos.take(12).forEach { video ->
                         val url: String? = video.thumbnailUrl
                         if (!url.isNullOrBlank()) {
-                            imageLoader.enqueue(ImageRequest.Builder(this@FlowApplication).data(url).build())
+                            obtainImageLoader().enqueue(ImageRequest.Builder(this@FlowApplication).data(url).build())
                         }
                     }
                 }
@@ -177,7 +184,7 @@ class FlowApplication :
                     warmedShorts.take(4).forEach { short ->
                         val url: String? = short.thumbnailUrl
                         if (!url.isNullOrBlank()) {
-                            imageLoader.enqueue(ImageRequest.Builder(this@FlowApplication).data(url).build())
+                            obtainImageLoader().enqueue(ImageRequest.Builder(this@FlowApplication).data(url).build())
                         }
                     }
                     val targetHeight =
@@ -322,8 +329,10 @@ class FlowApplication :
         }
     }
 
+    @androidx.annotation.OptIn(UnstableApi::class)
     private fun releaseVolatileMemory() {
-        if (::imageLoader.isInitialized) imageLoader.memoryCache?.clear()
+        if (imageLoaderCreated) imageLoader.get().memoryCache?.clear()
+        ShortsPlayerPool.getInstance().trimWhenHidden()
         if (::playlistRepository.isInitialized) playlistRepository.trimMemory()
         if (::youTubeRepository.isInitialized) {
             val repository = youTubeRepository.get()

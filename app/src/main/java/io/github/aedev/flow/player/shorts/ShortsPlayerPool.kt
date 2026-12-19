@@ -438,6 +438,17 @@ class ShortsPlayerPool private constructor() {
         }
     }
 
+    fun trimWhenHidden() {
+        if (!isInitialized || isPlaying()) return
+        if (hostToken != 0L && isScreenVisible) return
+        val occupied = (0 until POOL_SIZE).filter { slots.ownerIndices[it] != null }
+        occupied.forEach(::releaseSlot)
+        if (occupied.isNotEmpty()) {
+            bumpOwnership()
+            _trimGeneration.value += 1
+        }
+    }
+
     private fun releaseSlot(slot: Int) {
         Log.d(TAG, "Releasing player slot $slot (owned by index ${slots.ownerIndices[slot]})")
         players[slot]?.stop()

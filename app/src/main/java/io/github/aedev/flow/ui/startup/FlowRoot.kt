@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.startup
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 import android.os.Build
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
@@ -88,12 +90,15 @@ internal fun FlowRoot(
     // Check for a crash that happened last session.
     // If found, show the CrashReportScreen instead of the normal UI. It is cleared as soon
     // as it is read, so leaving the screen any way shows it once, not on every launch.
-    var pendingCrashLog by remember {
-        mutableStateOf(
-            FlowCrashHandler.getLastCrash(applicationContext)?.also {
-                FlowCrashHandler.clearLastCrash(applicationContext)
-            },
-        )
+    var pendingCrashLog by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(applicationContext) {
+        val crash =
+            withContext(Dispatchers.IO) {
+                FlowCrashHandler.getLastCrash(applicationContext)?.also {
+                    FlowCrashHandler.clearLastCrash(applicationContext)
+                }
+            }
+        if (crash != null) pendingCrashLog = crash
     }
 
     if (pendingCrashLog != null) {

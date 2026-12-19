@@ -19,6 +19,13 @@ interface HomeFeedCacheDao {
         now: Long,
     ): List<HomeFeedCacheEntity>
 
+    @Query("SELECT * FROM home_feed_cache WHERE bucket = :bucket AND videoId IN (:videoIds) AND expiresAt > :now")
+    suspend fun getFreshBucketByIds(
+        bucket: String,
+        videoIds: List<String>,
+        now: Long,
+    ): List<HomeFeedCacheEntity>
+
     @Query(
         """
         SELECT * FROM home_feed_cache

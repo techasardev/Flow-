@@ -177,11 +177,14 @@ class HomeFeedCacheRepository(
         now: Long = System.currentTimeMillis(),
     ): Map<String, Video> {
         if (ids.isEmpty()) return emptyMap()
-        val wanted = ids.toHashSet()
-        return dao
-            .getFreshBucket(BUCKET_VIDEO_META, now)
-            .filter { it.videoId in wanted }
-            .associate { it.videoId to it.toCachedHomeVideo().video }
+        val distinctIds = ids.distinct()
+        val result = HashMap<String, Video>(distinctIds.size)
+        distinctIds.chunked(500).forEach { chunk ->
+            dao.getFreshBucketByIds(BUCKET_VIDEO_META, chunk, now).forEach { entity ->
+                result[entity.videoId] = entity.toCachedHomeVideo().video
+            }
+        }
+        return result
     }
 
     suspend fun saveVideoMetadata(
