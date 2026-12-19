@@ -112,7 +112,7 @@ class ShortsQueueController(
         val anchor = startVideoId?.takeIf { it.isNotBlank() }
         anchorId = anchor
         _currentIndex.value = anchor?.let(::indexOf) ?: 0
-        if (anchor != null && indexOf(anchor) == null && !pageToAnchor(anchor)) openOnPlaceholder(anchor)
+        if (anchor != null && indexOf(anchor) == null && !pageToAnchor(anchor)) openOnPlaceholder(anchor, early)
     }
 
     /**
@@ -142,9 +142,13 @@ class ShortsQueueController(
      * The tapped short opens the queue even when the source never returned it (#1123): an id is
      * all playback needs, and `/player` names the reel as it resolves.
      */
-    private fun openOnPlaceholder(anchor: String) {
+    private fun openOnPlaceholder(
+        anchor: String,
+        early: ShortVideo? = null,
+    ) {
         seenIds += anchor
-        _items.value = listOf(ShortVideo(id = anchor, thumbnailUrl = reelPosterUrl(anchor))) + _items.value
+        val head = early?.takeIf { it.id == anchor } ?: ShortVideo(id = anchor, thumbnailUrl = reelPosterUrl(anchor))
+        _items.value = listOf(head) + _items.value
         _currentIndex.value = 0
     }
 
@@ -158,8 +162,7 @@ class ShortsQueueController(
      * one place.
      */
     suspend fun loadMore() {
-        if (!hasMore || _isLoadingMore.value) return
-        _isLoadingMore.value = true
+        if (!hasMore || !_isLoadingMore.compareAndSet(false, true)) return
         try {
             repeat(MAX_DEDUPE_ATTEMPTS) {
                 val page = fetchNext() ?: return

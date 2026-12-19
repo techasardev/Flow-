@@ -59,10 +59,10 @@ class ShortsFeedRepository
         private val aiList: AiListRepository,
     ) {
         private val lock = Mutex()
-        private var pager: ShortsFeedPager? = null
+        @Volatile private var pager: ShortsFeedPager? = null
         @Volatile private var prewarmedFirstPage: List<ShortVideo>? = null
         @Volatile private var sessionIndex: Int = 0
-        private var openedAtMillis = 0L
+        @Volatile private var openedAtMillis = 0L
         private val scope = CoroutineScope(SupervisorJob() + PerformanceDispatcher.diskIO)
 
         val isExhausted: Boolean
@@ -144,7 +144,7 @@ class ShortsFeedRepository
                     pager = fresh
                     openedAtMillis = System.currentTimeMillis()
                     fresh.open(null).also { firstPage ->
-                        if (prewarmedFirstPage.isNullOrEmpty() || sessionIndex == 0) {
+                        if (firstPage.isNotEmpty() && (prewarmedFirstPage.isNullOrEmpty() || sessionIndex == 0)) {
                             prewarmedFirstPage = firstPage
                         }
                         saveReserve(fresh)
@@ -177,6 +177,7 @@ class ShortsFeedRepository
         }
 
         fun clearCaches() {
+            pager?.cancelOpeningRound()
             pager = null
             prewarmedFirstPage = null
             sessionIndex = 0
@@ -187,6 +188,13 @@ class ShortsFeedRepository
         fun evictChannel(channelId: String) {
             if (channelId.isBlank()) return
             pager?.evictChannel(channelId)
+            prewarmedFirstPage?.let { current ->
+                val filtered = current.filterNot { it.channelId == channelId }
+                if (filtered.size != current.size) {
+                    prewarmedFirstPage = filtered.ifEmpty { null }
+                    sessionIndex = if (filtered.isEmpty()) 0 else sessionIndex.coerceIn(0, filtered.lastIndex)
+                }
+            }
             scope.launch { runCatching { homeFeedCache.deleteChannel(channelId) } }
         }
 

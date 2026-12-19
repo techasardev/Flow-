@@ -29,6 +29,7 @@ class ShortsMetadataRepository internal constructor(
     private class Entry(
         val item: ReelItem,
         val fetchedAtMillis: Long,
+        val locale: Any?,
     )
 
     private val cache =
@@ -55,14 +56,20 @@ class ShortsMetadataRepository internal constructor(
         nowMillis: Long = System.currentTimeMillis(),
     ): VideoDescriptionPage? = itemFor(videoId, nowMillis)?.description
 
+    fun clear() {
+        synchronized(cache) { cache.clear() }
+    }
+
     private suspend fun itemFor(
         videoId: String,
         nowMillis: Long,
     ): ReelItem? {
-        synchronized(cache) { cache[videoId]?.takeIf { nowMillis - it.fetchedAtMillis < TTL_MS } }
-            ?.let { return it.item }
+        val currentLocale = YouTube.locale
+        synchronized(cache) {
+            cache[videoId]?.takeIf { nowMillis - it.fetchedAtMillis < TTL_MS && it.locale == currentLocale }
+        }?.let { return it.item }
         val item = coalescer.run(videoId) { fetch(videoId) } ?: return null
-        synchronized(cache) { cache[videoId] = Entry(item, nowMillis) }
+        synchronized(cache) { cache[videoId] = Entry(item, nowMillis, currentLocale) }
         return item
     }
 

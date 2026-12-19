@@ -79,7 +79,10 @@ class YouTubePlaylistRepository
                         .coerceAtLeast(1)
             }
         private val pages = LruCache<String, Pair<List<Video>, String?>>(PAGE_CACHE_SIZE)
-        private val pagesInFlight = InFlightRequestCoalescer<String, Pair<List<Video>, String?>?>(CoroutineScope(SupervisorJob()))
+        private val pagesInFlight =
+            InFlightRequestCoalescer<String, Pair<List<Video>, String?>?>(
+                CoroutineScope(SupervisorJob() + PerformanceDispatcher.networkIO),
+            )
 
         /** The whole playlist if it was loaded recently, so the page can show it without a request. */
         fun cachedComplete(playlistId: String): RemotePlaylistPage? {

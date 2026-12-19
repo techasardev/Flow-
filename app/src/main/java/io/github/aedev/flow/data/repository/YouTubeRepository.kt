@@ -104,7 +104,7 @@ class YouTubeRepository
         private val videoChannelMetadataCache = LruCache<String, VideoChannelMetadata>(300)
 
         fun trimMetadataCaches() {
-            listOf(channelAvatarCache, videoAvatarStackCache, videoCollaboratorCache, videoChannelMetadataCache)
+            listOf(channelAvatarCache, videoAvatarStackCache, videoCollaboratorCache, videoChannelMetadataCache, paidPromotionCache)
                 .forEach { it.trimToSize(it.size() / 2) }
         }
 
@@ -473,8 +473,12 @@ class YouTubeRepository
             watchResponses.cached(videoId)?.window()?.let { return it }
             if (watchResponses.cached(videoId) == null) {
                 watchPlaylistFor[videoId] = playlistId
-                val response = watchResponses.forPlayer(videoId)
-                watchPlaylistFor.remove(videoId)
+                val response =
+                    try {
+                        watchResponses.forPlayer(videoId)
+                    } finally {
+                        watchPlaylistFor.remove(videoId, playlistId)
+                    }
                 response?.window()?.let { return it }
             }
             return YouTube.watchNextJson(videoId, playlistId).getOrNull()?.window()

@@ -30,6 +30,7 @@ internal object HomeFeedCache {
 
     fun isFresh(): Boolean = videos.isNotEmpty() && (System.currentTimeMillis() - timestamp) < CACHE_TTL_MS
 
+    @Synchronized
     fun update(
         newVideos: List<Video>,
         newShorts: List<Video>,
@@ -39,6 +40,7 @@ internal object HomeFeedCache {
         timestamp = System.currentTimeMillis()
     }
 
+    @Synchronized
     fun clear() {
         videos = emptyList()
         shorts = emptyList()
@@ -51,6 +53,7 @@ internal object HomeFeedCache {
      * Remove videos by blocked channel/topic from the cached feed without
      * requiring a network refetch, keeping the cache TTL alive.
      */
+    @Synchronized
     fun filterOut(
         channelId: String? = null,
         videoId: String? = null,

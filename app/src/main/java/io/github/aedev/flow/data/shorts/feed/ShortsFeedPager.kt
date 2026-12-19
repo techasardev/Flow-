@@ -84,7 +84,7 @@ internal class ShortsFeedPager(
     private val poolLock = Any()
     private val pools = ShortsFeedLane.entries.associateWith { ArrayDeque<ShortsLaneItem>() }
     private val usedIds = LinkedHashSet<String>()
-    private var openingRound: Deferred<Unit>? = null
+    @Volatile private var openingRound: Deferred<Unit>? = null
     private var recentChannels: List<String> = emptyList()
     private var profile = ShortsFeedProfile(emptySet(), isColdStart = true)
 
@@ -114,7 +114,7 @@ internal class ShortsFeedPager(
     suspend fun open(startVideoId: String?): List<ShortVideo> =
         lock.withLock {
             profile = context.profile()
-            val seedInputs = context.seedInputs() + sessionSeeds.values
+            val seedInputs = context.seedInputs() + synchronized(sessionSeeds) { sessionSeeds.values.toList() }
             requestCounter.set(0)
             val scope = roundScope ?: CoroutineScope(currentCoroutineContext().minusKey(Job) + SupervisorJob())
             val round =
@@ -158,7 +158,10 @@ internal class ShortsFeedPager(
     suspend fun chainFrom(short: ShortVideo): List<ShortVideo> =
         lock.withLock {
             openingRound?.join()
-            sessionSeeds[short.id] = ShortsSeedInput(short.id, short.channelId, ShortsSeedSource.WANT_MORE, nowMillis())
+            synchronized(sessionSeeds) {
+                sessionSeeds[short.id] = ShortsSeedInput(short.id, short.channelId, ShortsSeedSource.WANT_MORE, nowMillis())
+                while (sessionSeeds.size > SESSION_SEEDS_MAX) sessionSeeds.remove(sessionSeeds.keys.first())
+            }
             val chain = SeedChain(short.id)
             chains.addFirst(chain)
             val batch = advance(chain) ?: return@withLock emptyList()
@@ -173,9 +176,16 @@ internal class ShortsFeedPager(
 
     /** A reel the user dwelt on: a weak seed for later chains this session. */
     fun noteDwell(short: ShortVideo) {
-        if (short.id.isBlank() || sessionSeeds.containsKey(short.id)) return
-        sessionSeeds[short.id] = ShortsSeedInput(short.id, short.channelId, ShortsSeedSource.FEED, nowMillis())
-        while (sessionSeeds.size > SESSION_SEEDS_MAX) sessionSeeds.remove(sessionSeeds.keys.first())
+        if (short.id.isBlank()) return
+        synchronized(sessionSeeds) {
+            if (sessionSeeds.containsKey(short.id)) return
+            sessionSeeds[short.id] = ShortsSeedInput(short.id, short.channelId, ShortsSeedSource.FEED, nowMillis())
+            while (sessionSeeds.size > SESSION_SEEDS_MAX) sessionSeeds.remove(sessionSeeds.keys.first())
+        }
+    }
+
+    fun cancelOpeningRound() {
+        openingRound?.cancel()
     }
 
     /** The unserved lane heads, for a persistent reserve that opens the next session instantly. */
@@ -278,7 +288,7 @@ internal class ShortsFeedPager(
     private suspend fun refillRelated() {
         chains.removeAll { !it.hasMore }
         if (chains.isEmpty()) {
-            val seedInputs = context.seedInputs() + sessionSeeds.values
+            val seedInputs = context.seedInputs() + synchronized(sessionSeeds) { sessionSeeds.values.toList() }
             engine.selectSeeds(seedInputs, 1).forEach { chains.addLast(SeedChain(it)) }
         }
         val chain = chains.firstOrNull() ?: return
