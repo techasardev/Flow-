@@ -351,7 +351,13 @@ fun FlowApp(
             val video = currentVideo
             val route = currentRoute.value
             if (route != SHORTS_ROUTE_KEY && !route.startsWith("player") && video != null) {
-                navController.navigate("player/${video.id}")
+                if (!playerVisibleState.value) {
+                    playerViewModel.showVideoPlayer()
+                    playerVisibleState.value = true
+                }
+                if (playerSheetState.currentValue != PlayerSheetValue.Expanded) {
+                    playerSheetState.expand()
+                }
             }
         }
 

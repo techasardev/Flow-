@@ -134,12 +134,19 @@ class ShortsFeedRepository
                             context = feedContext,
                             roundScope = CoroutineScope(scope.coroutineContext + PerformanceDispatcher.networkIO),
                         )
-                    fresh.restoreReserve(loadReserve())
+                    val reserve = loadReserve()
+                    if (reserve.isNotEmpty() && prewarmedFirstPage.isNullOrEmpty()) {
+                        prewarmedFirstPage = reserve.map { it.short }
+                        sessionIndex = 0
+                        openedAtMillis = System.currentTimeMillis()
+                    }
+                    fresh.restoreReserve(reserve)
                     pager = fresh
                     openedAtMillis = System.currentTimeMillis()
                     fresh.open(null).also { firstPage ->
-                        prewarmedFirstPage = firstPage
-                        sessionIndex = 0
+                        if (prewarmedFirstPage.isNullOrEmpty() || sessionIndex == 0) {
+                            prewarmedFirstPage = firstPage
+                        }
                         saveReserve(fresh)
                     }
                 }
