@@ -48,7 +48,7 @@ import kotlinx.coroutines.launch
 private fun sheetSpring() =
     spring<Float>(
         dampingRatio = Spring.DampingRatioNoBouncy,
-        stiffness = Spring.StiffnessLow,
+        stiffness = 420f,
     )
 
 private const val DISMISS_PROGRESS_THRESHOLD = 0.55f

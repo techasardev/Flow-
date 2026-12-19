@@ -262,7 +262,7 @@ fun DownloadsScreen(
                 val musicColumns = flowGridColumns(compact = 1, medium = 1, expanded = 2)
                 AnimatedContent(
                     targetState = selectedKind,
-                    transitionSpec = { fadeIn(tween(130, delayMillis = 55, easing = FastOutSlowInEasing)) togetherWith fadeOut(tween(55, easing = FastOutLinearInEasing)) },
+                    transitionSpec = { fadeIn(tween(160, delayMillis = 75, easing = FastOutSlowInEasing)) togetherWith fadeOut(tween(75, easing = FastOutLinearInEasing)) },
                     label = "downloads_kind",
                     modifier = Modifier.weight(1f).dismissKeyboardOnPress { focusManager.clearFocus() },
                 ) { kind ->

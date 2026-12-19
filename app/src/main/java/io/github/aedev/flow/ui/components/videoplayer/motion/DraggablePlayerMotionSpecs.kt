@@ -12,7 +12,7 @@ internal val playerOpenSpringSpec: FiniteAnimationSpec<Float> = MotionScheme.sta
 internal val playerResizeSpringSpec: FiniteAnimationSpec<Float> = MotionScheme.standard().defaultSpatialSpec()
 
 /** Collapse: critically damped and slower than the open, a glide of about 580 ms into the corner. */
-internal val playerCollapseSpringSpec = spring<Float>(dampingRatio = 1f, stiffness = 130f)
+internal val playerCollapseSpringSpec = spring<Float>(dampingRatio = 1f, stiffness = 340f)
 
 // Hand-tuned on device; a MaterialTheme.motionScheme mapping changes the feel and is a design
 // decision, not a refactor.

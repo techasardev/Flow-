@@ -1,5 +1,8 @@
 package io.github.aedev.flow.ui.components.layout.navigation
 
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -207,8 +210,8 @@ private fun BoxScope.NavigationBarSlot(
     AnimatedVisibility(
         visible = visible,
         modifier = Modifier.align(Alignment.BottomCenter),
-        enter = androidx.compose.animation.EnterTransition.None,
-        exit = androidx.compose.animation.ExitTransition.None,
+        enter = slideInVertically(tween(220, easing = FastOutSlowInEasing)) { it } + fadeIn(tween(180)),
+        exit = slideOutVertically(tween(180, easing = FastOutLinearInEasing)) { it } + fadeOut(tween(150)),
     ) {
         // While a video player is up the bar stays under it and rides its expand fraction down
         // off screen, measured from where the bar rests so the scroll-away offset is not counted.

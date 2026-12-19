@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.screens.subscriptions
 
+import io.github.aedev.flow.ui.theme.NavigationMotion
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -214,17 +215,15 @@ fun SubscriptionsScreen(
             AnimatedContent(
                 targetState = isManagingSubs,
                 transitionSpec = {
-                    val decel = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+                    val ease = CubicBezierEasing(0.2f, 0f, 0f, 1f)
                     if (targetState) {
-                        (slideInHorizontally(tween(210, easing = decel)) { (it * 0.14f).toInt() } +
-                            fadeIn(tween(180, easing = decel))) togetherWith
-                            (slideOutHorizontally(tween(210, easing = decel)) { -(it * 0.08f).toInt() } +
-                                fadeOut(tween(130, easing = decel)))
+                        slideInHorizontally(NavigationMotion.PageSlide) { it } togetherWith
+                            (slideOutHorizontally(NavigationMotion.PageSlide) { -(it * 0.25f).toInt() } +
+                                fadeOut(tween(240, easing = ease), targetAlpha = 0.72f))
                     } else {
-                        (slideInHorizontally(tween(210, easing = decel)) { -(it * 0.08f).toInt() } +
-                            fadeIn(tween(180, easing = decel))) togetherWith
-                            (slideOutHorizontally(tween(210, easing = decel)) { (it * 0.14f).toInt() } +
-                                fadeOut(tween(130, easing = decel)))
+                        (slideInHorizontally(NavigationMotion.PageSlide) { -(it * 0.25f).toInt() } +
+                            fadeIn(tween(240, easing = ease), initialAlpha = 0.72f)) togetherWith
+                            slideOutHorizontally(NavigationMotion.PageSlide) { it }
                     }
                 },
                 label = "subscriptionsMode",

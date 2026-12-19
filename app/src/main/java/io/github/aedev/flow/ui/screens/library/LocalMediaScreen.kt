@@ -271,7 +271,7 @@ fun LocalMediaScreen(
                 }
                 AnimatedContent(
                     targetState = state.selection.kind,
-                    transitionSpec = { fadeIn(tween(130, delayMillis = 55, easing = FastOutSlowInEasing)) togetherWith fadeOut(tween(55, easing = FastOutLinearInEasing)) },
+                    transitionSpec = { fadeIn(tween(160, delayMillis = 75, easing = FastOutSlowInEasing)) togetherWith fadeOut(tween(75, easing = FastOutLinearInEasing)) },
                     label = "local_kind",
                     modifier = Modifier.weight(1f).dismissKeyboardOnPress { focusManager.clearFocus() },
                 ) {
