@@ -247,11 +247,12 @@ internal fun ShortsReelPage(
             thumbnailUrl = short.thumbnailUrl,
         )
 
-        val caption by remember(short.id, isActive, isInPip) {
+        val activeCaption by remember(short.id, isActive, isInPip) {
             derivedStateOf {
                 captionState.value.selected.takeIf { isActive && !isInPip && captionState.value.videoId == short.id }
             }
         }
+        val caption = activeCaption
         val captionArea =
             with(LocalDensity.current) {
                 DpSize(ChromeStartPadding + metadataSize.width.toDp(), controlsBottomPadding + metadataSize.height.toDp())
