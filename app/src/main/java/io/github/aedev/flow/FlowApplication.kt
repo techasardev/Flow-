@@ -1,5 +1,13 @@
 package io.github.aedev.flow
 
+import androidx.media3.common.util.UnstableApi
+import io.github.aedev.flow.data.model.ShortVideo
+import io.github.aedev.flow.data.shorts.ShortPlaybackStreams
+import io.github.aedev.flow.player.shorts.ShortsPlayerPool
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withContext
 import io.github.aedev.flow.data.shorts.ShortsStreamResolver
 import io.github.aedev.flow.ui.screens.shorts.shortsTargetHeight
 import io.github.aedev.flow.ui.screens.shorts.isOnWifi
@@ -124,7 +132,7 @@ class FlowApplication :
                     val cachedVideos = cachedCards.map { it.video }
                     HomeFeedCache.needsBackgroundRefresh = true
                     HomeFeedCache.update(cachedVideos, HomeFeedCache.shorts)
-                    cachedVideos.take(6).forEach { video ->
+                    cachedVideos.take(12).forEach { video ->
                         val url: String? = video.thumbnailUrl
                         if (!url.isNullOrBlank()) {
                             imageLoader.enqueue(ImageRequest.Builder(this@FlowApplication).data(url).build())
@@ -161,10 +169,10 @@ class FlowApplication :
 
         val warmups =
             StartupWarmups(this) {
-                delay(250L)
+                delay(100L)
                 runCatching {
                     val warmedShorts = shortsFeedRepository.get().prewarmFeed()
-                    warmedShorts.take(3).forEach { short ->
+                    warmedShorts.take(4).forEach { short ->
                         val url: String? = short.thumbnailUrl
                         if (!url.isNullOrBlank()) {
                             imageLoader.enqueue(ImageRequest.Builder(this@FlowApplication).data(url).build())
@@ -178,8 +186,18 @@ class FlowApplication :
                         )
                     val preferredLang = playerPreferences.preferredAudioLanguage.first()
                     val resolver = shortsStreamResolver.get()
-                    warmedShorts.take(2).forEach { short ->
-                        runCatching { resolver.resolve(short.id, targetHeight, preferredLang) }
+                    val resolved =
+                        coroutineScope {
+                            warmedShorts.take(2).map { short ->
+                                async {
+                                    runCatching { resolver.resolve(short.id, targetHeight, preferredLang) }
+                                        .getOrNull()
+                                        ?.let { short to it }
+                                }
+                            }.awaitAll().filterNotNull()
+                        }
+                    if (resolved.isNotEmpty()) {
+                        prebufferWarmedShorts(resolved)
                     }
                 }
             }
@@ -236,6 +254,30 @@ class FlowApplication :
             }.distinctUntilChanged().collectLatest { newLocale ->
                 YouTube.locale = newLocale
                 homeFeedLanguageReset.onContentLanguage(newLocale.hl)
+            }
+        }
+    }
+
+
+    @androidx.annotation.OptIn(UnstableApi::class)
+    private suspend fun prebufferWarmedShorts(items: List<Pair<ShortVideo, ShortPlaybackStreams>>) {
+        withContext(Dispatchers.Main) {
+            val pool = ShortsPlayerPool.getInstance()
+            if (!pool.isReady()) pool.initialize(this@FlowApplication)
+            if (pool.isPlaying() || pool.getCurrentVideoId() != null) return@withContext
+            items.forEachIndexed { idx, (short, stream) ->
+                pool.prepare(
+                    index = idx,
+                    videoId = short.id,
+                    videoUrl = stream.videoUrl,
+                    audioUrl = stream.audioUrl,
+                    shouldPlay = false,
+                    videoDashManifest = stream.videoDashManifest,
+                    audioDashManifest = stream.audioDashManifest,
+                    loudnessGainDb = stream.loudnessGainDb,
+                    videoAdaptiveManifest = stream.videoAdaptiveManifest,
+                    captions = stream.captions,
+                )
             }
         }
     }

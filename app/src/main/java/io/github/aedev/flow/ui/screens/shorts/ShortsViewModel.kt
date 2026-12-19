@@ -171,7 +171,13 @@ class ShortsViewModel
             val resolved = queueFactory.resolve(source)
             val controller = queueFactory.create(resolved)
             queue = controller
-            _uiState.value = ShortsUiState(isLoading = true)
+            val prewarmed = if (source == ShortsQueueSource.Feed) feed.peekPrewarmedFeed() else null
+            _uiState.value =
+                if (!prewarmed.isNullOrEmpty()) {
+                    ShortsUiState(shorts = prewarmed, isLoading = false, currentIndex = 0)
+                } else {
+                    ShortsUiState(isLoading = true)
+                }
 
             // Resolving the tapped short's streams starts now rather than after the queue loads, so
             // playback is not gated on whichever network call the source happens to need.

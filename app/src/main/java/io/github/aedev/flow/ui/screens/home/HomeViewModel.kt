@@ -228,11 +228,14 @@ class HomeViewModel
                         shorts = HomeFeedCache.shorts,
                         origins = HomeFeedCache.origins,
                         isLoading = false,
+                        isRefreshing = false,
                         isFlowFeed = true,
                         lastRefreshTime = HomeFeedCache.timestamp,
                     )
                 }
-                // Cached feed stays instantly ready without flashing a refresh spinner
+                if (shouldRefresh) {
+                    loadFlowFeed(forceRefresh = false)
+                }
             } else {
                 feedLoader.hydratePersistentHomeFeed()
                 loadFlowFeed(forceRefresh = false)
@@ -354,7 +357,7 @@ class HomeViewModel
             }
 
             viewModelScope.launch {
-                playerPreferences.effectiveHomeShortsShelfEnabled.distinctUntilChanged().collect { enabled ->
+                playerPreferences.effectiveHomeShortsShelfEnabled.distinctUntilChanged().drop(1).collect { enabled ->
                     if (!enabled) {
                         _uiState.update { it.copy(shorts = emptyList()) }
                     } else if (_uiState.value.shorts.isEmpty() && !_uiState.value.isLoading) {

@@ -99,6 +99,9 @@ class ShortsFeedRepository
             }
 
 
+        fun peekPrewarmedFeed(): List<ShortVideo>? =
+            prewarmedFirstPage?.takeIf { it.isNotEmpty() && System.currentTimeMillis() - openedAtMillis < FEED_TTL_MS }
+
         suspend fun prewarmFeed(): List<ShortVideo> =
             withContext(PerformanceDispatcher.networkIO) {
                 FlowNeuroEngine.initialize(context)
