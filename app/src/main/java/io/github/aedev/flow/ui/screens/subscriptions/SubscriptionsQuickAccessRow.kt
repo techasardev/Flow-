@@ -1,6 +1,9 @@
 package io.github.aedev.flow.ui.screens.subscriptions
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -17,18 +20,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.github.aedev.flow.R
+import androidx.compose.ui.unit.sp
 import io.github.aedev.flow.data.model.Channel
 import io.github.aedev.flow.ui.components.shared.dpadFocusGroup
 
 private val RowHorizontalPadding = 12.dp
 private val AvatarSpacing = 12.dp
-private val AvatarRowTopPadding = 10.dp
 private val PinDividerHeight = 40.dp
 private val PinDividerTopPadding = 8.dp
+private val AvatarHeight = 56.dp
 
 @Composable
 internal fun SubscriptionsQuickAccessRow(
@@ -43,19 +46,18 @@ internal fun SubscriptionsQuickAccessRow(
 ) {
     val listState = rememberLazyListState()
     val pinnedIds = channels.take(pinnedCount).map(Channel::id)
-    // A lazy row keeps its first visible item in place, so a new pin would land off-screen to the left.
     LaunchedEffect(pinnedIds) { listState.animateScrollToItem(0) }
+
     Column(modifier = modifier) {
-        Row(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = RowHorizontalPadding),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            
-            if (channels.any { it.isMusic }) {
+        if (channels.any { it.isMusic }) {
+            Row(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = RowHorizontalPadding, vertical = 4.dp),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 SubscriptionMusicPill(
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                     iconSize = 14.dp,
@@ -65,41 +67,59 @@ internal fun SubscriptionsQuickAccessRow(
             }
         }
 
-        LazyRow(
-            state = listState,
-            modifier = Modifier.dpadFocusGroup(),
-            contentPadding =
-                PaddingValues(
-                    start = RowHorizontalPadding,
-                    end = 8.dp,
-                    top = AvatarRowTopPadding,
-                ),
-            horizontalArrangement = Arrangement.spacedBy(AvatarSpacing),
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Top,
         ) {
-            items(channels.take(pinnedCount), key = { it.id }) { channel ->
-                ChannelAvatarItem(
-                    channel = channel,
-                    onClick = { onChannelClick(channel) },
-                    isPinned = true,
-                    hasNewUploads = channel.id in newUploadChannelIds,
-                    onTogglePin = onTogglePin?.let { toggle -> { toggle(channel) } },
-                )
-            }
-            if (pinnedCount > 0 && channels.size > pinnedCount) {
-                item(key = "pinned_divider") {
-                    VerticalDivider(modifier = Modifier.padding(top = PinDividerTopPadding).height(PinDividerHeight))
+            LazyRow(
+                state = listState,
+                modifier = Modifier.weight(1f).dpadFocusGroup(),
+                contentPadding =
+                    PaddingValues(
+                        start = RowHorizontalPadding,
+                        end = 8.dp,
+                    ),
+                horizontalArrangement = Arrangement.spacedBy(AvatarSpacing),
+            ) {
+                items(channels.take(pinnedCount), key = { it.id }) { channel ->
+                    ChannelAvatarItem(
+                        channel = channel,
+                        onClick = { onChannelClick(channel) },
+                        isPinned = true,
+                        hasNewUploads = channel.id in newUploadChannelIds,
+                        onTogglePin = onTogglePin?.let { toggle -> { toggle(channel) } },
+                    )
+                }
+                if (pinnedCount > 0 && channels.size > pinnedCount) {
+                    item(key = "pinned_divider") {
+                        VerticalDivider(modifier = Modifier.padding(top = PinDividerTopPadding).height(PinDividerHeight))
+                    }
+                }
+                items(channels.drop(pinnedCount), key = { it.id }) { channel ->
+                    ChannelAvatarItem(
+                        channel = channel,
+                        onClick = { onChannelClick(channel) },
+                        hasNewUploads = channel.id in newUploadChannelIds,
+                        onTogglePin = onTogglePin?.let { toggle -> { toggle(channel) } },
+                    )
                 }
             }
-            items(channels.drop(pinnedCount), key = { it.id }) { channel ->
-                ChannelAvatarItem(
-                    channel = channel,
-                    onClick = { onChannelClick(channel) },
-                    hasNewUploads = channel.id in newUploadChannelIds,
-                    onTogglePin = onTogglePin?.let { toggle -> { toggle(channel) } },
+
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier =
+                    Modifier
+                        .background(MaterialTheme.colorScheme.background)
+                        .height(AvatarHeight)
+                        .clickable(onClick = onViewAllClick)
+                        .padding(horizontal = 14.dp),
+            ) {
+                Text(
+                    text = "All",
+                    color = Color(0xFF3EA6FF),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
                 )
-            }
-            item(key = "view_all") {
-                AllSubscriptionsAvatarItem(onClick = onViewAllClick)
             }
         }
     }

@@ -1,5 +1,12 @@
 package io.github.aedev.flow.ui.screens.library
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import io.github.aedev.flow.ui.components.layout.FlowTopToastHost
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -253,9 +260,9 @@ fun DownloadsScreen(
                     )
                 }
                 val musicColumns = flowGridColumns(compact = 1, medium = 1, expanded = 2)
-                Crossfade(
+                AnimatedContent(
                     targetState = selectedKind,
-                    animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+                    transitionSpec = { fadeIn(tween(130, delayMillis = 55, easing = FastOutSlowInEasing)) togetherWith fadeOut(tween(55, easing = FastOutLinearInEasing)) },
                     label = "downloads_kind",
                     modifier = Modifier.weight(1f).dismissKeyboardOnPress { focusManager.clearFocus() },
                 ) { kind ->

@@ -1,5 +1,12 @@
 package io.github.aedev.flow.ui.screens.library
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import android.app.Activity
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -262,9 +269,9 @@ fun LocalMediaScreen(
                         modifier = Modifier.padding(bottom = 4.dp),
                     )
                 }
-                Crossfade(
+                AnimatedContent(
                     targetState = state.selection.kind,
-                    animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+                    transitionSpec = { fadeIn(tween(130, delayMillis = 55, easing = FastOutSlowInEasing)) togetherWith fadeOut(tween(55, easing = FastOutLinearInEasing)) },
                     label = "local_kind",
                     modifier = Modifier.weight(1f).dismissKeyboardOnPress { focusManager.clearFocus() },
                 ) {

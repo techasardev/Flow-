@@ -42,9 +42,9 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
 import io.github.aedev.flow.ui.LocalStatusBarHero
 import io.github.aedev.flow.ui.components.layout.navigation.flowUsesNavigationRail
-import io.github.aedev.flow.ui.theme.statusBarScrim
 import io.github.aedev.flow.ui.theme.topBarBlurTint
 import io.github.aedev.flow.ui.utils.LocalBarBlur
 import io.github.aedev.flow.ui.utils.backdropBlur
@@ -53,17 +53,14 @@ import io.github.aedev.flow.ui.utils.rememberBackdrop
 import io.github.aedev.flow.ui.utils.rememberTouchExplorationEnabled
 import kotlin.math.roundToInt
 
-/** How far a [FlowScrollAwayLayout]'s header has scrolled away. Saved with the screen, so Back restores it. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Stable
 class FlowScrollAwayState internal constructor(
     internal val barState: BottomAppBarState,
 ) {
-    /** How far up the header has moved, in px, 0 when fully shown. Read in layout or draw only. */
     val headerOffsetPx: Float
         get() = barState.heightOffset
 
-    /** Brings the header back, as a tab reselect or a chip change does. */
     suspend fun show(animationSpec: AnimationSpec<Float>) {
         if (barState.heightOffset == 0f) return
         animate(barState.heightOffset, 0f, animationSpec = animationSpec) { value, _ -> barState.heightOffset = value }
@@ -77,20 +74,6 @@ fun rememberFlowScrollAwayState(): FlowScrollAwayState {
     return remember(barState) { FlowScrollAwayState(barState) }
 }
 
-/**
- * A feed whose header (the top bar and anything under it, such as chips) slides away as the feed
- * scrolls down and comes back on the way up, snapping shown or hidden on release.
- *
- * It must start at the window's top edge: give the screen's outermost container (its Scaffold, which
- * clips its content) [reachUnderStatusBar]. The header's background runs up under the status bar,
- * so the status bar is solid while the header is shown; as the header slides away under the status
- * bar's translucent scrim, the feed shows through it. The header is laid over the feed and moved in
- * the layout phase; the feed keeps its full size and is never measured again while the header
- * moves. [content] receives the header's height, status bar included, as its top padding.
- *
- * The header stays put when [hideOnScroll] is off, with a screen reader exploring by touch, and on
- * windows with the rail.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FlowScrollAwayLayout(
@@ -98,12 +81,13 @@ fun FlowScrollAwayLayout(
     modifier: Modifier = Modifier,
     state: FlowScrollAwayState = rememberFlowScrollAwayState(),
     hideOnScroll: Boolean = true,
+    showHeader: Boolean = true,
     content: @Composable (topPadding: Dp) -> Unit,
 ) {
     val density = LocalDensity.current
     val statusBarTopPx = WindowInsets.statusBars.getTop(density)
     val statusBarTop = with(density) { statusBarTopPx.toDp() }
-    val pinned = !hideOnScroll || rememberTouchExplorationEnabled() || flowUsesNavigationRail()
+    val pinned = !showHeader || !hideOnScroll || rememberTouchExplorationEnabled() || flowUsesNavigationRail()
     val canScroll = rememberUpdatedState(!pinned)
     val motion = MaterialTheme.motionScheme
     val behavior =
@@ -124,8 +108,13 @@ fun FlowScrollAwayLayout(
 
     var headerHeightPx by rememberSaveable { mutableIntStateOf(0) }
     val headerHeight =
-        if (headerHeightPx > 0) with(density) { headerHeightPx.toDp() } else statusBarTop + TopAppBarDefaults.TopAppBarExpandedHeight
-    val scrim = MaterialTheme.colorScheme.statusBarScrim
+        if (!showHeader) {
+            0.dp
+        } else if (headerHeightPx > 0) {
+            with(density) { headerHeightPx.toDp() }
+        } else {
+            statusBarTop + TopAppBarDefaults.TopAppBarExpandedHeight
+        }
     val ground = MaterialTheme.colorScheme.background
     val blur = LocalBarBlur.current
     val backdrop = rememberBackdrop()
@@ -138,37 +127,42 @@ fun FlowScrollAwayLayout(
                 .nestedScroll(behavior.nestedScrollConnection)
                 .drawWithContent {
                     drawContent()
-                    // Only where the header has left the status bar: over the header it would darken a blurred one.
-                    val headerBottom = (headerHeightPx + state.barState.heightOffset).coerceIn(0f, statusBarTopPx.toFloat())
-                    // Transparent status bar: scrim removed
+                    if (statusBarTopPx > 0) {
+                        drawRect(
+                            color = ground,
+                            topLeft = Offset.Zero,
+                            size = Size(size.width, statusBarTopPx.toFloat()),
+                        )
+                    }
                 },
     ) {
         Box(if (blur) Modifier.fillMaxSize().backdropSource(backdrop) else Modifier.fillMaxSize()) {
             content(headerHeight)
         }
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .onSizeChanged { size ->
-                        headerHeightPx = size.height
-                        state.barState.heightOffsetLimit = -size.height.toFloat()
-                    }.offset { IntOffset(0, state.barState.heightOffset.roundToInt()) }
-                    .then(
-                        if (blur) {
-                            Modifier.backdropBlur(backdrop, tint = blurTint, fallback = ground, shape = RectangleShape)
-                        } else {
-                            Modifier.background(ground)
-                        },
-                    ),
-        ) {
-            Spacer(Modifier.height(statusBarTop))
-            CompositionLocalProvider(LocalTopBarOverBackdrop provides blur) {
-                header()
+        if (showHeader) {
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .onSizeChanged { size ->
+                            headerHeightPx = size.height
+                            state.barState.heightOffsetLimit = -size.height.toFloat()
+                        }.offset { IntOffset(0, state.barState.heightOffset.roundToInt()) }
+                        .then(
+                            if (blur) {
+                                Modifier.backdropBlur(backdrop, tint = blurTint, fallback = ground, shape = RectangleShape)
+                            } else {
+                                Modifier.background(ground)
+                            },
+                        ),
+            ) {
+                Spacer(Modifier.height(statusBarTop))
+                CompositionLocalProvider(LocalTopBarOverBackdrop provides blur) {
+                    header()
+                }
             }
         }
     }
 }
 
-/** Set while a top bar sits over a blurred page, so it leaves its container clear for the blur to show. */
 internal val LocalTopBarOverBackdrop = staticCompositionLocalOf { false }

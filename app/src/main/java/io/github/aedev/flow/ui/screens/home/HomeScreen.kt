@@ -1,5 +1,16 @@
 package io.github.aedev.flow.ui.screens.home
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import io.github.aedev.flow.data.model.Channel
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import io.github.aedev.flow.ui.components.layout.FlowTopToastHost
@@ -81,6 +92,7 @@ fun HomeScreen(
     onVideoClick: (Video) -> Unit,
     onOpenPreview: (Video, positionMs: Long) -> Unit,
     onShortClick: (ShortsQueueSource) -> Unit,
+    onChannelClick: (Channel) -> Unit = {},
     onSearchClick: () -> Unit,
     showSearchAction: Boolean = true,
     onNavigateToHistory: () -> Unit = {},
@@ -104,6 +116,10 @@ fun HomeScreen(
     val gridStates = rememberHomeGridStates()
     val coroutineScope = rememberCoroutineScope()
     val chips by viewModel.chips.collectAsStateWithLifecycle()
+    var isSubsManaging by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(chips.selected) {
+        if (chips.selected != HomeChip.RecentlyUploaded.key) isSubsManaging = false
+    }
     val headerState = rememberFlowScrollAwayState()
     val headerSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -164,7 +180,8 @@ fun HomeScreen(
         FlowScrollAwayLayout(
             modifier = Modifier.padding(padding),
             state = headerState,
-            hideOnScroll = topBarHideOnScroll,
+            hideOnScroll = topBarHideOnScroll && !isSubsManaging,
+            showHeader = !isSubsManaging,
             header = {
                 FlowTopBar(
                     title = {
@@ -211,46 +228,56 @@ fun HomeScreen(
                 }
             },
         ) { topPadding ->
-            ResettableHomePullToRefreshBox(
-                resetKey = uiState.isLoading && uiState.videos.isEmpty(),
-                isRefreshing = if (chips.isAll) uiState.isRefreshing else chips.isRefreshing,
-                onRefresh = { if (chips.isAll) viewModel.refreshFeed() else viewModel.refreshSelectedChip() },
-                indicatorTopPadding = topPadding,
+            val isSubsTab = chips.selected == HomeChip.RecentlyUploaded.key
+            AnimatedContent(
+                targetState = isSubsTab,
+                transitionSpec = {
+                    fadeIn(tween(120, delayMillis = 45, easing = FastOutSlowInEasing)) togetherWith
+                        fadeOut(tween(45, easing = FastOutLinearInEasing))
+                },
+                label = "home_subs_switch",
                 modifier = Modifier.fillMaxSize(),
-            ) {
-                CompositionLocalProvider(LocalVideoCardThumbnailOverlay provides previewOverlay) {
-                    BoxWithConstraints(
-                        modifier =
-                            Modifier
-                                .fillMaxSize()
-                                ,
+            ) { showingSubs ->
+                if (showingSubs) {
+                    SubscriptionsScreen(
+                        onVideoClick = openVideo,
+                        onShortClick = onShortClick,
+                        onChannelClick = onChannelClick,
+                        onOpenSearch = onSearchClick,
+                        showGlobalSearchAction = false,
+                        embeddedTopPadding = if (isSubsManaging) 0.dp else topPadding,
+                        onManageModeChange = { isSubsManaging = it },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                } else {
+                    ResettableHomePullToRefreshBox(
+                        resetKey = uiState.isLoading && uiState.videos.isEmpty(),
+                        isRefreshing = if (chips.isAll) uiState.isRefreshing else chips.isRefreshing,
+                        onRefresh = { if (chips.isAll) viewModel.refreshFeed() else viewModel.refreshSelectedChip() },
+                        indicatorTopPadding = topPadding,
+                        modifier = Modifier.fillMaxSize(),
                     ) {
-                        if (chips.selected == HomeChip.RecentlyUploaded.key) {
-                            SubscriptionsScreen(
-                                onVideoClick = onVideoClick,
-                                onShortClick = onShortClick,
-                                onOpenSearch = onSearchClick,
-                                showGlobalSearchAction = false,
-                                embeddedTopPadding = topPadding,
-                                modifier = Modifier.fillMaxSize(),
-                            )
-                        } else HomeFeedBody(
-                            viewModel = viewModel,
-                            uiState = uiState,
-                            chips = chips,
-                            gridStates = gridStates,
-                            feedLayout = rememberFeedGridLayout(maxWidth, homeFeedColumns),
-                            isListView = homeViewMode == HomeViewMode.LIST,
-                            homeFeedEnabled = homeFeedEnabled,
-                            onVideoClick = openVideo,
-                            onPlayMix = onPlayMix,
-                            onShortClick = onShortClick,
-                            onNavigateToHistory = onNavigateToHistory,
-                            onOpenShortsFeed = onOpenShortsFeed,
-                            onOpenDownloads = onOpenDownloads,
-                            topPadding = topPadding,
-                            headerOffsetPx = { headerState.headerOffsetPx },
-                        )
+                        CompositionLocalProvider(LocalVideoCardThumbnailOverlay provides previewOverlay) {
+                            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                                HomeFeedBody(
+                                    viewModel = viewModel,
+                                    uiState = uiState,
+                                    chips = chips,
+                                    gridStates = gridStates,
+                                    feedLayout = rememberFeedGridLayout(maxWidth, homeFeedColumns),
+                                    isListView = homeViewMode == HomeViewMode.LIST,
+                                    homeFeedEnabled = homeFeedEnabled,
+                                    onVideoClick = openVideo,
+                                    onPlayMix = onPlayMix,
+                                    onShortClick = onShortClick,
+                                    onNavigateToHistory = onNavigateToHistory,
+                                    onOpenShortsFeed = onOpenShortsFeed,
+                                    onOpenDownloads = onOpenDownloads,
+                                    topPadding = topPadding,
+                                    headerOffsetPx = { headerState.headerOffsetPx },
+                                )
+                            }
+                        }
                     }
                 }
             }

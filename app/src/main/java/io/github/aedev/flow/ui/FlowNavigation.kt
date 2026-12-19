@@ -104,6 +104,13 @@ fun NavGraphBuilder.flowAppGraph(
             onShortClick = { source ->
                 navController.openShortsOrPlayer(source, disableShortsPlayer)
             },
+            onChannelClick = { channel ->
+                if (channel.isMusic && channel.id.isNotBlank()) {
+                    mediaNavigator.openArtist(channel.id)
+                } else {
+                    mediaNavigator.openChannel(channel.url.ifBlank { channel.id })
+                }
+            },
             onSearchClick = openSearch,
             showSearchAction = showTopBarSearch(),
             onNavigateToHistory = {
