@@ -168,13 +168,7 @@ fun SettingsHost(
                     enterTransition = paneEnter,
                     exitTransition = paneExit,
                 ) {
-                    val listBlur by transition.animateDp(
-                        transitionSpec = { tween(220, easing = FastOutSlowInEasing) },
-                        label = "settingsListBlur",
-                    ) { state ->
-                        if (state == EnterExitState.Visible) 0.dp else 14.dp
-                    }
-                    Box(modifier = if (listBlur > 0.dp) Modifier.blur(listBlur) else Modifier) {
+                    Box {
                         SettingsHomeScreen(
                             selected = if (twoPane) current.destination.root else null,
                             onOpen = ::openFromList,
@@ -209,18 +203,7 @@ fun SettingsHost(
                         contentKey = { it.destination },
                         label = "settingsDetail",
                     ) { target ->
-                        val blurRadius by transition.animateDp(
-                            transitionSpec = { tween(220, easing = FastOutSlowInEasing) },
-                            label = "settingsBlur",
-                        ) { state ->
-                            if (state == EnterExitState.Visible) 0.dp else 16.dp
-                        }
-                        Box(
-                            modifier =
-                                dpadFocusOnEnter().then(
-                                    if (blurRadius > 0.dp) Modifier.blur(blurRadius) else Modifier,
-                                ),
-                        ) {
+                        Box(modifier = dpadFocusOnEnter()) {
                             pageStates.SaveableStateProvider(target.destination.id) {
                                 SettingsDetail(
                                     target = target,

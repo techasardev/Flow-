@@ -37,7 +37,7 @@ internal fun ImmersiveFullscreenBackdrop(thumbnailUrl: String?) {
         AsyncImage(
             model = thumbnailUrl,
             contentDescription = null,
-            modifier = Modifier.fillMaxSize().blur(60.dp),
+            modifier = Modifier.fillMaxSize().blur(28.dp),
             contentScale = ContentScale.Crop,
             alpha = 0.65f,
         )

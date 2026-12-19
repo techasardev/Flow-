@@ -99,7 +99,7 @@ internal fun ShortsReelPage(
     modifier: Modifier = Modifier,
     bottomNavOverlayPadding: Dp = 0.dp,
     keyHoldActive: Boolean = false,
-    isPagerScrolling: Boolean = false,
+    isPagerScrolling: () -> Boolean = { false },
 ) {
     val context = LocalContext.current
     val style = settings.style
@@ -122,7 +122,7 @@ internal fun ShortsReelPage(
     val bell = sharedSubscriptionBellViewModel()
     val notifyingChannelIds by bell.notifyingChannelIds.collectAsState()
     val isSaved by remember(short.id) { viewModel.isShortSavedState(short.id) }.collectAsState()
-    val captionState by playerPool.captionState.collectAsState()
+    val captionState = playerPool.captionState.collectAsState()
 
     // In Picture-in-Picture the window is a thumbnail: every overlay drawn at its authored size
     // would bury the reel it is meant to annotate, so the page renders the video and nothing else.
@@ -247,7 +247,11 @@ internal fun ShortsReelPage(
             thumbnailUrl = short.thumbnailUrl,
         )
 
-        val caption = captionState.selected.takeIf { isActive && !isInPip && captionState.videoId == short.id }
+        val caption by remember(short.id, isActive, isInPip) {
+            derivedStateOf {
+                captionState.value.selected.takeIf { isActive && !isInPip && captionState.value.videoId == short.id }
+            }
+        }
         val captionArea =
             with(LocalDensity.current) {
                 DpSize(ChromeStartPadding + metadataSize.width.toDp(), controlsBottomPadding + metadataSize.height.toDp())
@@ -270,7 +274,7 @@ internal fun ShortsReelPage(
                     .pointerInput(style, isLiked, sessionState.showOnDemandControls) {
                         detectTapGestures(
                             onTap = { offset ->
-                                if (latestPagerScrolling) return@detectTapGestures
+                                if (latestPagerScrolling()) return@detectTapGestures
                                 if (style.controlsOnDemand && isCentreTap(offset, size) && !sessionState.showOnDemandControls) {
                                     sessionState.showOnDemandControls = true
                                     haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
@@ -279,7 +283,7 @@ internal fun ShortsReelPage(
                                 }
                             },
                             onDoubleTap = {
-                                if (latestPagerScrolling) return@detectTapGestures
+                                if (latestPagerScrolling()) return@detectTapGestures
                                 if (!isLiked) scope.launch { viewModel.toggleLike(short) }
                                 pageState.showLikeAnimation = true
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -295,7 +299,7 @@ internal fun ShortsReelPage(
                                 }
                             },
                             onLongPress = { offset ->
-                                if (latestPagerScrolling) return@detectTapGestures
+                                if (latestPagerScrolling()) return@detectTapGestures
                                 if (style.controlsOnDemand && isCentreTap(offset, size)) {
                                     actions.onCommentsClick()
                                 } else if (!playerPool.isSpeedBoosting) {

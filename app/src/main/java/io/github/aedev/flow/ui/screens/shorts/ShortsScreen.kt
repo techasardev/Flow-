@@ -309,7 +309,7 @@ fun ShortsScreen(
                     ShortsReelPage(
                         short = short,
                         isActive = page == playPage,
-                        isPagerScrolling = pagerState.isScrollInProgress || abs(pagerState.currentPageOffsetFraction) > 0.03f,
+                        isPagerScrolling = { pagerState.isScrollInProgress || abs(pagerState.currentPageOffsetFraction) > 0.03f },
                         attachSurface = abs(page - playPage) <= 1,
                         pageIndex = page,
                         viewModel = viewModel,

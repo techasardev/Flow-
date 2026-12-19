@@ -275,7 +275,7 @@ internal fun BlurredArtworkLayer(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .blur(150.dp),
+                    .blur(48.dp),
             alpha = alpha,
             contentScale = ContentScale.Crop,
         )
