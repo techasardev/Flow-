@@ -15,13 +15,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -35,11 +34,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
@@ -60,42 +59,46 @@ internal fun HomeChipRow(
     state: HomeChipsState,
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
+    pagerPosition: (() -> Float)? = null,
 ) {
-    val density = LocalDensity.current
     val bounds = remember { mutableStateMapOf<String, Pair<Float, Float>>() }
     var isDragging by remember { mutableStateOf(false) }
     var dragCenterX by remember { mutableFloatStateOf(0f) }
-    var hasAnimatedOnce by remember { mutableStateOf(false) }
 
     val currentSelected by rememberUpdatedState(state.selected)
     val currentOnSelect by rememberUpdatedState(onSelect)
 
-    val activeBounds = bounds[state.selected]
+    val activeKey by remember(pagerPosition, state.selected) {
+        derivedStateOf {
+            val pos = pagerPosition?.invoke()
+            if (!isDragging && pos != null) {
+                FUSION_TOP_TABS[pos.roundToInt().coerceIn(0, FUSION_TOP_TABS.lastIndex)].first
+            } else {
+                state.selected
+            }
+        }
+    }
+
+    val activeBounds = bounds[activeKey]
     val minX = bounds.values.minOfOrNull { it.first } ?: 0f
     val maxRight = bounds.values.maxOfOrNull { it.first + it.second } ?: 0f
     val activeW = activeBounds?.second ?: 0f
-
     val targetX =
         if (isDragging && activeW > 0f) {
             (dragCenterX - activeW / 2f).coerceIn(minX, (maxRight - activeW).coerceAtLeast(minX))
         } else {
             activeBounds?.first ?: 0f
         }
-
     val animatedX by animateFloatAsState(
         targetValue = targetX,
-        animationSpec = spring(dampingRatio = 0.85f, stiffness = if (isDragging) 1200f else 520f),
+        animationSpec = spring(dampingRatio = 0.85f, stiffness = if (isDragging) 1200f else 420f),
         label = "glassPillX",
     )
     val animatedW by animateFloatAsState(
         targetValue = activeW,
-        animationSpec = spring(dampingRatio = 0.85f, stiffness = 520f),
+        animationSpec = spring(dampingRatio = 0.85f, stiffness = 420f),
         label = "glassPillW",
     )
-
-    // First frame snaps directly to the selected tab so pill never expands from 0 on tab return
-    val pillX = if (hasAnimatedOnce) animatedX else targetX
-    val pillW = if (hasAnimatedOnce) animatedW else activeW
 
     val pillFillBrush = remember {
         Brush.verticalGradient(
@@ -126,7 +129,6 @@ internal fun HomeChipRow(
                     .pointerInput(Unit) {
                         detectHorizontalDragGestures(
                             onDragStart = { offset ->
-                                hasAnimatedOnce = true
                                 isDragging = true
                                 dragCenterX = offset.x
                             },
@@ -137,9 +139,7 @@ internal fun HomeChipRow(
                                     bounds.entries.firstOrNull { (_, pair) ->
                                         dragCenterX >= pair.first && dragCenterX <= pair.first + pair.second
                                     }?.key
-                                if (hit != null && hit != currentSelected) {
-                                    currentOnSelect(hit)
-                                }
+                                if (hit != null && hit != currentSelected) currentOnSelect(hit)
                             },
                             onDragEnd = { isDragging = false },
                             onDragCancel = { isDragging = false },
@@ -147,25 +147,47 @@ internal fun HomeChipRow(
                     },
             contentAlignment = Alignment.CenterStart,
         ) {
-            if (pillW > 0f) {
-                Box(
-                    modifier =
-                        Modifier
-                            .offset { IntOffset(pillX.roundToInt(), 0) }
-                            .width(with(density) { pillW.toDp() })
-                            .height(PillHeight)
-                            .clip(CircleShape)
-                            .background(pillFillBrush, CircleShape)
-                            .border(0.9.dp, pillBorderBrush, CircleShape),
-                )
-            }
+            Box(
+                modifier =
+                    Modifier
+                        .layout { measurable, _ ->
+                            val rawPos = pagerPosition?.invoke()
+                            val (px, pw) =
+                                if (!isDragging && rawPos != null) {
+                                    val clamped = rawPos.coerceIn(0f, FUSION_TOP_TABS.lastIndex.toFloat())
+                                    val leftIdx = clamped.toInt().coerceIn(0, FUSION_TOP_TABS.lastIndex)
+                                    val rightIdx = (leftIdx + 1).coerceAtMost(FUSION_TOP_TABS.lastIndex)
+                                    val frac = (clamped - leftIdx).coerceIn(0f, 1f)
+                                    val lb = bounds[FUSION_TOP_TABS[leftIdx].first]
+                                    val rb = bounds[FUSION_TOP_TABS[rightIdx].first] ?: lb
+                                    if (lb != null && rb != null) {
+                                        (lb.first + (rb.first - lb.first) * frac) to (lb.second + (rb.second - lb.second) * frac)
+                                    } else {
+                                        animatedX to animatedW
+                                    }
+                                } else {
+                                    animatedX to animatedW
+                                }
+                            val wPx = pw.roundToInt().coerceAtLeast(0)
+                            val hPx = PillHeight.roundToPx()
+                            if (wPx <= 0) {
+                                layout(0, hPx) {}
+                            } else {
+                                val placeable = measurable.measure(Constraints.fixed(wPx, hPx))
+                                layout(wPx, hPx) { placeable.placeRelative(px.roundToInt(), 0) }
+                            }
+                        }
+                        .clip(CircleShape)
+                        .background(pillFillBrush, CircleShape)
+                        .border(0.9.dp, pillBorderBrush, CircleShape),
+            )
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 FUSION_TOP_TABS.forEach { (key, label) ->
-                    val selected = state.selected == key
+                    val selected = activeKey == key
                     val interactionSource = remember { MutableInteractionSource() }
                     val textColor by animateColorAsState(
                         targetValue = if (selected) Color.White else Color.White.copy(alpha = 0.68f),
@@ -183,10 +205,7 @@ internal fun HomeChipRow(
                                 .clickable(
                                     interactionSource = interactionSource,
                                     indication = null,
-                                    onClick = {
-                                        hasAnimatedOnce = true
-                                        onSelect(key)
-                                    },
+                                    onClick = { onSelect(key) },
                                 )
                                 .padding(horizontal = 12.dp),
                     ) {

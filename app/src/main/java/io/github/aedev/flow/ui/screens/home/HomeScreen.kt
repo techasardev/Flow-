@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.screens.home
 
+import androidx.compose.animation.core.CubicBezierEasing
+import kotlinx.coroutines.Job
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.pager.HorizontalPager
@@ -135,6 +137,8 @@ fun HomeScreen(
     val headerState = rememberFlowScrollAwayState()
     val headerSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
     val tabKeys = remember { FUSION_TOP_TABS.map { it.first } }
+    val tabSlideSpec = remember { tween<Float>(durationMillis = 300, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)) }
+    var tabScrollJob by remember { mutableStateOf<Job?>(null) }
     val tabPagerState = rememberPagerState(initialPage = tabKeys.indexOf(chips.selected).coerceAtLeast(0), pageCount = { tabKeys.size })
     val cachedChipFeeds = remember { mutableStateMapOf<String, ChipFeed>() }
     val latestSelectedChip by rememberUpdatedState(chips.selected)
@@ -154,7 +158,7 @@ fun HomeScreen(
     LaunchedEffect(chips.selected) {
         val idx = tabKeys.indexOf(chips.selected)
         if (idx >= 0 && !tabPagerState.isScrollInProgress && tabPagerState.currentPage != idx) {
-            tabPagerState.animateScrollToPage(idx, animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 460f))
+            tabPagerState.animateScrollToPage(idx, animationSpec = tabSlideSpec)
         }
     }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -204,14 +208,17 @@ fun HomeScreen(
     }
     val logoClicks = Modifier.homeLogoClicks(homeLabel, deepFlowLabel, onClick = reselectHome, onLongClick = {})
     OnTabReselected(FlowTab.Home.route) { headerState.show(headerSpec) }
-    BackHandler(enabled = (!chips.isAll || tabPagerState.currentPage != 0) && !isSubsManaging) {
-        coroutineScope.launch {
-            headerState.show(headerSpec)
-            if (tabPagerState.currentPage != 0) {
-                tabPagerState.animateScrollToPage(0, animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 460f))
+    BackHandler(enabled = (tabPagerState.currentPage != 0 || tabPagerState.targetPage != 0 || !chips.isAll) && !isSubsManaging) {
+        tabScrollJob?.cancel()
+        tabScrollJob =
+            coroutineScope.launch {
+                headerState.show(headerSpec)
+                if (tabPagerState.currentPage != 0) {
+                    tabPagerState.animateScrollToPage(0, animationSpec = tabSlideSpec)
+                } else {
+                    viewModel.selectChip(HomeChip.All.key)
+                }
             }
-        }
-        viewModel.selectChip(HomeChip.All.key)
     }
 
 
@@ -264,16 +271,21 @@ fun HomeScreen(
                 )
                 if (homeFeedEnabled) {
                     HomeChipRow(
-                        state = chips.copy(selected = tabKeys.getOrElse(tabPagerState.targetPage) { chips.selected }),
+                        state = chips,
+                        pagerPosition = { tabPagerState.currentPage + tabPagerState.currentPageOffsetFraction },
                         onSelect = { key ->
-                            coroutineScope.launch {
-                                headerState.show(headerSpec)
-                                val idx = tabKeys.indexOf(key)
-                                if (idx >= 0 && tabPagerState.currentPage != idx) {
-                                    tabPagerState.animateScrollToPage(idx, animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 460f))
-                                }
+                            val idx = tabKeys.indexOf(key)
+                            if (idx >= 0 && tabPagerState.currentPage != idx) {
+                                tabScrollJob?.cancel()
+                                tabScrollJob =
+                                    coroutineScope.launch {
+                                        headerState.show(headerSpec)
+                                        tabPagerState.animateScrollToPage(idx, animationSpec = tabSlideSpec)
+                                    }
+                            } else {
+                                coroutineScope.launch { headerState.show(headerSpec) }
+                                viewModel.selectChip(key)
                             }
-                            viewModel.selectChip(key)
                         },
                     )
                 }
@@ -287,8 +299,8 @@ fun HomeScreen(
                     PagerDefaults.flingBehavior(
                         state = tabPagerState,
                         pagerSnapDistance = PagerSnapDistance.atMost(1),
-                        snapPositionalThreshold = 0.35f,
-                        snapAnimationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 460f),
+                        snapPositionalThreshold = 0.30f,
+                        snapAnimationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 300f),
                     ),
                 key = { tabKeys[it] },
                 modifier = Modifier.fillMaxSize(),
