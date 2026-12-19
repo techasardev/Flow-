@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui
 
+import android.net.Uri
 import androidx.navigation.NavHostController
 import io.github.aedev.flow.player.stream.PlaybackPrefetcher
 
@@ -13,5 +14,5 @@ import io.github.aedev.flow.player.stream.PlaybackPrefetcher
  */
 internal fun NavHostController.navigateToPlayer(videoId: String) {
     PlaybackPrefetcher.prefetch(videoId)
-    navigate("player/$videoId")
+    navigate("player/${Uri.encode(videoId)}") { launchSingleTop = true }
 }

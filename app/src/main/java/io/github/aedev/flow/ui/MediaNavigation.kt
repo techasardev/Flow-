@@ -88,7 +88,7 @@ internal class FlowMediaNavigator(
 
     override fun openSettings(target: SettingsTarget) {
         beforeNavigate()
-        navController.navigate("settings?target=${target.encode()}")
+        navController.navigate("settings?target=${target.encode()}") { launchSingleTop = true }
     }
 
     override fun openSearch(query: String) {

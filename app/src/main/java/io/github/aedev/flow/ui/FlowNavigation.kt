@@ -114,7 +114,7 @@ fun NavGraphBuilder.flowAppGraph(
             onSearchClick = openSearch,
             showSearchAction = showTopBarSearch(),
             onNavigateToHistory = {
-                navController.navigate("history")
+                navController.openPage("history")
             },
             onOpenShortsFeed = {
                 navController.openShorts(ShortsQueueSource.Feed)
@@ -205,7 +205,7 @@ fun NavGraphBuilder.flowAppGraph(
         LibraryScreen(
             onOpenRecap = { period -> navController.navigate(period?.let { RecapRoutes.story(it) } ?: RecapRoutes.stats()) },
             onNavigateToHistory = {
-                navController.navigate("history")
+                navController.openPage("history")
             },
             onNavigateToPlaylists = { kind ->
                 navController.navigate(if (kind == null) "playlists" else "playlists?kind=${kind.name}")
@@ -220,7 +220,7 @@ fun NavGraphBuilder.flowAppGraph(
                 navController.navigate("playlist/${PlaylistRepository.WATCH_LATER_ID}")
             },
             onNavigateToSavedShorts = {
-                navController.navigate("savedShorts")
+                navController.openPage("savedShorts")
             },
             onNavigateToDownloads = openDownloads,
             onNavigateToLocalMedia = openLocalMedia,
@@ -228,7 +228,7 @@ fun NavGraphBuilder.flowAppGraph(
                 navController.navigate("notes")
             },
             onManageData = {
-                navController.navigate("settings")
+                navController.navigate("settings") { launchSingleTop = true }
             },
             onVideoClick = { video ->
                 navController.openVideoOrShorts(video, disableShortsPlayer) { playerViewModel.playVideo(it) }
@@ -344,7 +344,7 @@ fun NavGraphBuilder.flowAppGraph(
         SettingsHost(
             start = SettingsTarget.decode(backStackEntry.arguments?.getString("target")),
             onExit = { navController.popBackStack() },
-            onOpenDonations = { navController.navigate("donations") },
+            onOpenDonations = { navController.openPage("donations") },
             onOpenRecap = { navController.navigate(RecapRoutes.stats()) },
             onOpenUpdate = {},
         )
@@ -404,7 +404,7 @@ fun NavGraphBuilder.flowAppGraph(
     ) { backStackEntry ->
         val channelUrl =
             backStackEntry.arguments?.getString("channelUrl")?.let {
-                java.net.URLDecoder.decode(it, "UTF-8")
+                runCatching { java.net.URLDecoder.decode(it, "UTF-8") }.getOrDefault(it)
             } ?: ""
 
         ChannelScreen(
@@ -488,9 +488,7 @@ fun NavGraphBuilder.flowAppGraph(
             onMusicPlaylistClick = { playlist ->
                 mediaNavigator.openMusicPlaylist(playlist.id)
             },
-            onPlayPlaylist = { playlist ->
-                navController.navigate(widgetPlaylistRoute(playlist.id, shuffle = false))
-            },
+            onPlayPlaylist = null,
         )
     }
 

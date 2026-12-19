@@ -30,7 +30,17 @@ internal fun NavGraphBuilder.widgetPlaybackRoutes(
     onMusicStarted: () -> Unit,
 ) {}
 
-internal fun NavHostController.popTransientRouteOrNavigateStart(defaultStartRoute: String) {}
+internal fun NavHostController.popTransientRouteOrNavigateStart(defaultStartRoute: String) {
+    if (previousBackStackEntry != null) {
+        popBackStack()
+    } else {
+        val currentId = currentBackStackEntry?.destination?.id
+        navigate(defaultStartRoute) {
+            if (currentId != null) popUpTo(currentId) { inclusive = true }
+            launchSingleTop = true
+        }
+    }
+}
 
 internal const val ON_REPEAT_SHUFFLE_ROUTE = "widget_on_repeat_shuffle_disabled"
 internal const val WIDGET_PLAYLIST_ROUTE = "widget_playlist_disabled"

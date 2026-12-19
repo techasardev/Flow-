@@ -1,5 +1,8 @@
 package io.github.aedev.flow.ui
 
+import io.github.aedev.flow.player.stream.PlaybackPrefetcher
+import io.github.aedev.flow.ui.components.layout.navigation.LOCAL_MEDIA_ROUTE
+import io.github.aedev.flow.ui.components.layout.navigation.LOCAL_MEDIA_TAB_ROUTE
 import android.content.Context
 import android.net.Uri
 import android.util.Log
@@ -103,8 +106,9 @@ fun HandleDeepLinks(
             // is on top and keep its old queue instead of opening the linked short.
             navController.openShorts(ShortsQueueSource.SeededFeed(videoId))
         } else {
+            PlaybackPrefetcher.prefetch(videoId)
             navController.leaveShortsForPlayer(shortsExitRoute())
-            navController.navigate("player/$videoId") {
+            navController.navigate("player/${Uri.encode(videoId)}") {
                 launchSingleTop = true
             }
         }
@@ -139,6 +143,8 @@ fun OfflineMonitor(
         val isSafeRoute =
             route == DOWNLOADS_ROUTE ||
                 route == DOWNLOADS_TAB_ROUTE ||
+                route == LOCAL_MEDIA_ROUTE ||
+                route == LOCAL_MEDIA_TAB_ROUTE ||
                 route.startsWith("player") ||
                 route.startsWith("musicPlayer") ||
                 route == "settings" ||

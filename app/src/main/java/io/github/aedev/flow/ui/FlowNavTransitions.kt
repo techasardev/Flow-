@@ -46,6 +46,9 @@ internal class FlowNavTransitions(
     fun markTabTap(entryId: String?) { tabTapTargetId = entryId }
 
     private fun AnimatedContentTransitionScope<NavBackStackEntry>.kind(isPop: Boolean): NavTransitionKind {
+        if (initialState.destination.route in INSTANT_ROUTES || targetState.destination.route in INSTANT_ROUTES) {
+            return NavTransitionKind.NONE
+        }
         if ((!isPop && targetState.isModalShorts() && !initialState.isModalShorts()) ||
             (isPop && initialState.isModalShorts() && !targetState.isModalShorts())
         ) return NavTransitionKind.SHORTS_MODAL

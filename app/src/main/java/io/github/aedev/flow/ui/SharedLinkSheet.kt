@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui
 
+import android.net.Uri
+import io.github.aedev.flow.player.stream.PlaybackPrefetcher
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -67,8 +69,9 @@ internal fun HandleIncomingVideo(
             onPlayNow = {
                 scope.launch {
                     navController.awaitGraph()
+                    PlaybackPrefetcher.prefetch(id)
                     navController.leaveShortsForPlayer(shortsExitRoute())
-                    navController.navigate("player/$id") { launchSingleTop = true }
+                    navController.navigate("player/${Uri.encode(id)}") { launchSingleTop = true }
                 }
             },
             onDismiss = { sharedVideoId = null },

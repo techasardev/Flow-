@@ -84,7 +84,9 @@ internal fun FlowStartTabEffects(
     needsOnboarding: Boolean?,
 ) {
     LaunchedEffect(defaultTab) {
-        currentRoute.value = defaultTab.route
+        if (navController.currentBackStackEntry == null) {
+            currentRoute.value = defaultTab.route
+        }
     }
 
     LaunchedEffect(isHomeNavigationEnabled, currentRoute.value, defaultTab, needsOnboarding) {

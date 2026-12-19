@@ -226,8 +226,10 @@ internal fun NavGraphBuilder.musicRoutes(
             onAlbumClick = mediaNavigator::openAlbum,
             onArtistClick = mediaNavigator::openArtist,
             onSeeAllClick = { browseId, params ->
-                val encodedParams = if (params != null) android.net.Uri.encode(params) else null
-                navController.navigate("artistItems/$channelId/$browseId?params=$encodedParams")
+                val query = params?.let { "?params=${android.net.Uri.encode(it)}" }.orEmpty()
+                navController.navigate(
+                    "artistItems/${android.net.Uri.encode(channelId)}/${android.net.Uri.encode(browseId)}$query",
+                )
             },
             onPlayWatchPlaylist = { playlistId, params ->
                 musicPlayerViewModel.playWatchPlaylist(playlistId, params).also { played ->
