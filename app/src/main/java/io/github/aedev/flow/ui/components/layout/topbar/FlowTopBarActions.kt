@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.components.layout.topbar
 
+import kotlinx.coroutines.flow.StateFlow
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -43,12 +44,11 @@ import io.github.aedev.flow.R
 @Composable
 internal fun FlowGlobalActionsRow(crowded: Boolean) {
     val actions = LocalFlowGlobalActions.current ?: return
-    val unreadCount by actions.unreadNotifications.collectAsStateWithLifecycle()
     val settings = actions.account.collectAsStateWithLifecycle().value ?: return
 
     if (settings.showNotifications) {
         FlowNotificationsAction(
-            unreadCount = unreadCount,
+            unreadNotifications = actions.unreadNotifications,
             onClick = actions.onOpenNotifications,
         )
     }
@@ -68,9 +68,10 @@ internal fun FlowGlobalActionsRow(crowded: Boolean) {
 
 @Composable
 private fun FlowNotificationsAction(
-    unreadCount: Int,
+    unreadNotifications: StateFlow<Int>,
     onClick: () -> Unit,
 ) {
+    val unreadCount by unreadNotifications.collectAsStateWithLifecycle()
     IconButton(onClick = onClick) {
         Box(contentAlignment = Alignment.TopEnd) {
             Icon(

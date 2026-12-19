@@ -221,7 +221,7 @@ private fun BoxScope.NavigationBarSlot(
                 .onPlaced { coords ->
                     travelToBottom.floatValue = coords.findRootCoordinates().size.height - coords.positionInRoot().y
                 }.onSizeChanged {
-                    onHeightChanged(with(density) { (it.height - bottomInsetPx).toDp() })
+                    onHeightChanged(with(density) { (it.height - bottomInsetPx).coerceAtLeast(0).toDp() })
                     scrollState?.setBarHeight(it.height.toFloat())
                 }
                 .graphicsLayer { translationY = coveredFraction().coerceIn(0f, 1f) * travelToBottom.floatValue }

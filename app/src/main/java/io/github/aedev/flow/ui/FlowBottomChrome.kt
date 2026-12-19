@@ -72,9 +72,10 @@ internal fun rememberFlowBottomChrome(
         )
     }
     // Beside the shrunk bar, the mini player drops into the bar's row on the bar's own spring.
+    val currentNavScrollState by rememberUpdatedState(navScrollState)
     val dock = remember { Animatable(0f) }
     LaunchedEffect(miniPlayerBesideShrunkBar, barPresent) {
-        snapshotFlow { miniPlayerBesideShrunkBar && barPresent && navScrollState.isCollapsed }
+        snapshotFlow { miniPlayerBesideShrunkBar && barPresent && currentNavScrollState.isCollapsed }
             .collectLatest { docked -> dock.animateTo(if (docked) 1f else 0f, motionScheme.defaultSpatialSpec()) }
     }
     val miniPlayerShownState = rememberUpdatedState(miniPlayerShown)
@@ -121,7 +122,7 @@ internal fun rememberFlowBottomChrome(
                 barShown = barShownState,
                 miniPlayerHeight = miniPlayerHeightState,
                 miniPlayerShown = miniPlayerShownState,
-                barFraction = { barFraction.value * (1f - navScrollState.hiddenFraction) },
+                barFraction = { barFraction.value * (1f - currentNavScrollState.hiddenFraction) },
                 miniPlayerFraction = { miniPlayerFraction.value },
                 miniPlayerSpanPx = miniPlayerSpanState,
                 miniPlayerDock = { dock.value },

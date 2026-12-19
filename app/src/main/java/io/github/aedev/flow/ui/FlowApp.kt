@@ -343,6 +343,10 @@ fun FlowApp(
                     !musicPlayerSheetState.isExpanded &&
                     playerSheetState.currentValue != PlayerSheetValue.Expanded,
             pageUnderStatusBar = statusBarHero.pageUnderStatusBar,
+            hasDarkBottomBar =
+                !usesNavigationRail &&
+                    !isInPipMode &&
+                    navigationBarShown(currentTab, currentEntry?.destination?.route, searchShowsNavBar, innerPagesShowNavBar),
         )
 
         LaunchedEffect(isInPipMode) {
@@ -466,12 +470,12 @@ fun FlowApp(
                             ProvideFlowGlobalActions(
                                 unreadNotifications = notificationViewModel.unreadCount,
                                 account = profileSwitchViewModel.topBarAccount,
-                                onOpenNotifications = { navController.navigate("notifications") },
-                                onOpenSettings = { navController.navigate("settings") },
+                                onOpenNotifications = { navController.openPage("notifications") },
+                                onOpenSettings = { navController.navigate("settings") { launchSingleTop = true } },
                                 profileAction = { withSettings ->
                                     ProfileTopBarAction(
                                         withSettings = withSettings,
-                                        onOpenSettings = { navController.navigate("settings") },
+                                        onOpenSettings = { navController.navigate("settings") { launchSingleTop = true } },
                                         onOpenSettingsPage = mediaNavigator::openSettings,
                                         viewModel = profileSwitchViewModel,
                                     )
@@ -568,24 +572,12 @@ fun FlowApp(
             snackbarHostState = snackbarHostState,
         )
 
-        val keyboard = WindowInsets.ime
-        FlowTopToastHost(
-            hostState = snackbarHostState,
-            modifier =
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(horizontal = 16.dp)
-                    .offset {
-                        // Above the keyboard too, so an action such as Undo can be reached while typing.
-                        val lift = maxOf(bottomInsets.floatingBottomPx(this), keyboard.getBottom(this).toFloat()) + 12.dp.toPx()
-                        IntOffset(0, -lift.roundToInt())
-                    },
-        )
+        FlowTopToastHost(hostState = snackbarHostState)
 
 
         DonationPromptHost(
             enabled = needsOnboarding == false && !isInPipMode && !playerVisible,
-            onNavigateToDonations = { navController.navigate("donations") },
+            onNavigateToDonations = { navController.openPage("donations") },
         )
     }
 }

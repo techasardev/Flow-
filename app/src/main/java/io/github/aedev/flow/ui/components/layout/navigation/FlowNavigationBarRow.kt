@@ -93,7 +93,7 @@ internal fun FlowNavigationBarRow(
         rememberNavScrubModifier(
             state = scrub,
             enabled = scrubEnabled,
-            itemAt = { x, width -> (x / (width.toFloat() / count)).toInt().coerceIn(0, count - 1) },
+            itemAt = { x, width -> if (count <= 0 || width <= 0) 0 else (x / (width.toFloat() / count)).toInt().coerceIn(0, count - 1) },
             onSelect = onSelect,
         )
     val indicatorColor = Color.White.copy(alpha = 0.18f)
@@ -123,7 +123,7 @@ internal fun FlowNavigationBarRow(
         modifier =
             modifier
                 .drawBehind {
-                    if (open < 0) return@drawBehind
+                    if (open < 0 || count <= 0) return@drawBehind
                     val slotWidth = size.width / count
                     val half = IndicatorWidth.toPx() / 2f * indicator.widthScale
                     val span =

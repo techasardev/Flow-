@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.components.layout
 
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.spring
@@ -56,8 +57,17 @@ fun FlowTopToastHost(
             visible = false
             delay(16)
             visible = true
-            delay(2000)
-            current.dismiss()
+            val hasAction = current.visuals.actionLabel != null
+            val timeoutMs =
+                when (current.visuals.duration) {
+                    SnackbarDuration.Short -> if (hasAction) 3500L else 2200L
+                    SnackbarDuration.Long -> 4500L
+                    SnackbarDuration.Indefinite -> if (hasAction) null else 4500L
+                }
+            if (timeoutMs != null) {
+                delay(timeoutMs)
+                current.dismiss()
+            }
         } else {
             visible = false
             delay(260)

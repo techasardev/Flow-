@@ -40,6 +40,8 @@ internal fun ApplyStatusBarStyle(
     heroUnderStatusBar: Boolean = false,
     // A page scrolls its content under a scrim of its own, keeping the theme's icons.
     pageUnderStatusBar: Boolean = false,
+    // The locked black bottom navigation bar sits over the system navigation inset even in light theme.
+    hasDarkBottomBar: Boolean = false,
 ) {
     val activity = LocalContext.current as? Activity ?: return
     val view = LocalView.current
@@ -78,6 +80,10 @@ internal fun ApplyStatusBarStyle(
             isMusicPlayerImmersive && musicPlayerOnThemeSurface && !isDarkTheme && !isFullscreen && !isShortsPlayer
         insetsController.isAppearanceLightStatusBars =
             (!isDarkTheme && !coveredByDarkSurface) || musicImmersiveOnLightSurface
+        val darkNavBarSurface =
+            isDarkTheme || isFullscreen || isMusicPlayerImmersive || isShortsPlayer || videoPlayerExpanded || hasDarkBottomBar
+        insetsController.isAppearanceLightNavigationBars =
+            !darkNavBarSurface || musicImmersiveOnLightSurface
     }
 }
 

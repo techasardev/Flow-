@@ -146,7 +146,9 @@ fun FlowScrollAwayLayout(
                         .fillMaxWidth()
                         .onSizeChanged { size ->
                             headerHeightPx = size.height
-                            state.barState.heightOffsetLimit = -size.height.toFloat()
+                            val limit = -size.height.toFloat()
+                            state.barState.heightOffsetLimit = limit
+                            state.barState.heightOffset = state.barState.heightOffset.coerceIn(limit, 0f)
                         }.offset { IntOffset(0, state.barState.heightOffset.roundToInt()) }
                         .then(
                             if (blur) {

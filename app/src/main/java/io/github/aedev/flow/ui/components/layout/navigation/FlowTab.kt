@@ -102,7 +102,7 @@ fun visibleFlowTabs(
             add(FlowTab.Library)
             if (visibility.search) add(FlowTab.Search)
             if (visibility.categories) add(FlowTab.Explore)
-            if (visibility.downloads) add(FlowTab.Downloads)
+            add(FlowTab.Downloads)
         }
     return (order + DEFAULT_NAV_TAB_ORDER)
         .distinct()
