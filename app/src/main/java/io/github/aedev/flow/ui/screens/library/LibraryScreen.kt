@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.screens.library
 
+import io.github.aedev.flow.ui.components.layout.topbar.FlowGlobalActionsMode
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -100,7 +101,7 @@ fun LibraryScreen(
 
     Scaffold(
         contentWindowInsets = WindowInsets(0.dp),
-        topBar = { FlowTopBar(title = stringResource(R.string.library)) },
+        topBar = { FlowTopBar(title = stringResource(R.string.library), globalActions = FlowGlobalActionsMode.None) },
     ) { padding ->
         LazyColumn(
             state = listState,

@@ -110,6 +110,7 @@ Column(
         ShortsRailAction(
             icon = ImageVector.vectorResource(if (isLiked) R.drawable.ic_yt_like_filled else R.drawable.ic_yt_like_outline),
             label = likeLabel,
+            reserveLabelHeight = true,
             contentDescription = stringResource(R.string.action_like),
             contentColor = if (isLiked) LikeRed else PlayerScrimContent,
             onClick = onLikeClick,
@@ -124,6 +125,7 @@ Column(
         ShortsRailAction(
             icon = ImageVector.vectorResource(R.drawable.ic_yt_comment_outline),
             label = commentLabel,
+            reserveLabelHeight = true,
             contentDescription = stringResource(R.string.action_comments),
             onClick = onCommentsClick,
         )
@@ -164,6 +166,7 @@ private fun ShortsRailAction(
     haptic: HapticFeedbackType? = HapticFeedbackType.ContextClick,
     ringProgress: Float? = null,
     iconModifier: Modifier = Modifier,
+    reserveLabelHeight: Boolean = false,
 ) {
     val haptics = LocalHapticFeedback.current
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -198,16 +201,20 @@ private fun ShortsRailAction(
                 modifier = iconModifier.size(RailIconSize),
             )
         }
-        if (label.isNotBlank()) {
+        if (label.isNotBlank() || reserveLabelHeight) {
             Spacer(modifier = Modifier.height(RailLabelSpacing))
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall.copy(shadow = ShortsOverlayDefaults.TextShadow),
-                color = PlayerScrimContent,
-                fontWeight = FontWeight.Medium,
-                maxLines = 1,
-                softWrap = false,
-            )
+            Box(modifier = Modifier.height(16.dp), contentAlignment = Alignment.Center) {
+                if (label.isNotBlank()) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelSmall.copy(shadow = ShortsOverlayDefaults.TextShadow),
+                        color = PlayerScrimContent,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
+            }
         }
     }
 }

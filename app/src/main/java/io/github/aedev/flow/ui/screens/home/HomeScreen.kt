@@ -1,5 +1,16 @@
 package io.github.aedev.flow.ui.screens.home
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerDefaults
+import androidx.compose.foundation.pager.PagerSnapDistance
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
+import io.github.aedev.flow.ui.screens.home.chips.ChipFeed
+import kotlinx.coroutines.flow.distinctUntilChanged
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutLinearInEasing
@@ -123,6 +134,29 @@ fun HomeScreen(
     }
     val headerState = rememberFlowScrollAwayState()
     val headerSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
+    val tabKeys = remember { FUSION_TOP_TABS.map { it.first } }
+    val tabPagerState = rememberPagerState(initialPage = tabKeys.indexOf(chips.selected).coerceAtLeast(0), pageCount = { tabKeys.size })
+    val cachedChipFeeds = remember { mutableStateMapOf<String, ChipFeed>() }
+    val latestSelectedChip by rememberUpdatedState(chips.selected)
+    LaunchedEffect(chips.selected, chips.feed) {
+        val f = chips.feed
+        if (f != null && f != ChipFeed.Loading) cachedChipFeeds[chips.selected] = f
+    }
+    LaunchedEffect(tabPagerState) {
+        snapshotFlow { tabPagerState.settledPage }.distinctUntilChanged().collect { page ->
+            val key = tabKeys.getOrNull(page) ?: return@collect
+            if (latestSelectedChip != key) {
+                headerState.show(headerSpec)
+                viewModel.selectChip(key)
+            }
+        }
+    }
+    LaunchedEffect(chips.selected) {
+        val idx = tabKeys.indexOf(chips.selected)
+        if (idx >= 0 && !tabPagerState.isScrollInProgress && tabPagerState.currentPage != idx) {
+            tabPagerState.animateScrollToPage(idx, animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 460f))
+        }
+    }
     val snackbarHostState = remember { SnackbarHostState() }
     val refreshFailed = stringResource(R.string.home_refresh_failed)
     val retryLabel = stringResource(R.string.retry)
@@ -170,8 +204,13 @@ fun HomeScreen(
     }
     val logoClicks = Modifier.homeLogoClicks(homeLabel, deepFlowLabel, onClick = reselectHome, onLongClick = {})
     OnTabReselected(FlowTab.Home.route) { headerState.show(headerSpec) }
-    BackHandler(enabled = !chips.isAll && !isSubsManaging) {
-        coroutineScope.launch { headerState.show(headerSpec) }
+    BackHandler(enabled = (!chips.isAll || tabPagerState.currentPage != 0) && !isSubsManaging) {
+        coroutineScope.launch {
+            headerState.show(headerSpec)
+            if (tabPagerState.currentPage != 0) {
+                tabPagerState.animateScrollToPage(0, animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 460f))
+            }
+        }
         viewModel.selectChip(HomeChip.All.key)
     }
 
@@ -225,26 +264,37 @@ fun HomeScreen(
                 )
                 if (homeFeedEnabled) {
                     HomeChipRow(
-                        state = chips,
+                        state = chips.copy(selected = tabKeys.getOrElse(tabPagerState.targetPage) { chips.selected }),
                         onSelect = { key ->
-                            coroutineScope.launch { headerState.show(headerSpec) }
+                            coroutineScope.launch {
+                                headerState.show(headerSpec)
+                                val idx = tabKeys.indexOf(key)
+                                if (idx >= 0 && tabPagerState.currentPage != idx) {
+                                    tabPagerState.animateScrollToPage(idx, animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 460f))
+                                }
+                            }
                             viewModel.selectChip(key)
                         },
                     )
                 }
             },
         ) { topPadding ->
-            val isSubsTab = chips.selected == HomeChip.RecentlyUploaded.key
-            AnimatedContent(
-                targetState = isSubsTab,
-                transitionSpec = {
-                    fadeIn(tween(120, delayMillis = 45, easing = FastOutSlowInEasing)) togetherWith
-                        fadeOut(tween(45, easing = FastOutLinearInEasing))
-                },
-                label = "home_subs_switch",
+            HorizontalPager(
+                state = tabPagerState,
+                userScrollEnabled = homeFeedEnabled && !isSubsManaging,
+                beyondViewportPageCount = 1,
+                flingBehavior =
+                    PagerDefaults.flingBehavior(
+                        state = tabPagerState,
+                        pagerSnapDistance = PagerSnapDistance.atMost(1),
+                        snapPositionalThreshold = 0.35f,
+                        snapAnimationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 460f),
+                    ),
+                key = { tabKeys[it] },
                 modifier = Modifier.fillMaxSize(),
-            ) { showingSubs ->
-                if (showingSubs) {
+            ) { page ->
+                val pageKey = tabKeys[page]
+                if (pageKey == HomeChip.RecentlyUploaded.key) {
                     SubscriptionsScreen(
                         onVideoClick = openVideo,
                         onShortClick = onShortClick,
@@ -256,10 +306,17 @@ fun HomeScreen(
                         modifier = Modifier.fillMaxSize(),
                     )
                 } else {
+                    val isHomePage = pageKey == HomeChip.All.key
+                    val pageChips =
+                        when {
+                            isHomePage -> chips.copy(selected = HomeChip.All.key, feed = null, isRefreshing = false)
+                            chips.selected == pageKey -> chips
+                            else -> chips.copy(selected = pageKey, feed = cachedChipFeeds[pageKey] ?: ChipFeed.Loading, isRefreshing = false)
+                        }
                     ResettableHomePullToRefreshBox(
-                        resetKey = uiState.isLoading && uiState.videos.isEmpty(),
-                        isRefreshing = if (chips.isAll) uiState.isRefreshing else chips.isRefreshing,
-                        onRefresh = { if (chips.isAll) viewModel.refreshFeed() else viewModel.refreshSelectedChip() },
+                        resetKey = isHomePage && uiState.isLoading && uiState.videos.isEmpty(),
+                        isRefreshing = if (isHomePage) uiState.isRefreshing else pageChips.isRefreshing,
+                        onRefresh = { if (isHomePage) viewModel.refreshFeed() else viewModel.refreshSelectedChip() },
                         indicatorTopPadding = topPadding,
                         modifier = Modifier.fillMaxSize(),
                     ) {
@@ -268,7 +325,7 @@ fun HomeScreen(
                                 HomeFeedBody(
                                     viewModel = viewModel,
                                     uiState = uiState,
-                                    chips = chips,
+                                    chips = pageChips,
                                     gridStates = gridStates,
                                     feedLayout = rememberFeedGridLayout(maxWidth, homeFeedColumns),
                                     isListView = homeViewMode == HomeViewMode.LIST,

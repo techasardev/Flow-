@@ -223,6 +223,8 @@ fun ShortsScreen(
         val canShrinkReel = maxHeight > maxWidth
         val sheetExpandedHeight = (maxHeight * SHORTS_SHEET_HEIGHT_FRACTION).takeIf { canShrinkReel }
         val sheetExpandedHeightPx = with(density) { (sheetExpandedHeight ?: 0.dp).toPx() }
+        val settingsSheetHeight = (maxHeight * 0.44f).takeIf { canShrinkReel }
+        val settingsSheetHeightPx = with(density) { (settingsSheetHeight ?: 0.dp).toPx() }
         SideEffect {
             sheetInsets.containerHeightPx = constraints.maxHeight.toFloat()
             sheetInsets.shrinkEnabled = canShrinkReel
@@ -429,8 +431,8 @@ fun ShortsScreen(
                     showDescriptionSheet = true
                 },
                 onDismiss = settingsSheet::close,
-                expandedHeight = sheetExpandedHeight,
-                onSheetProgressChange = { progress -> sheetInsets.follow((constraints.maxHeight * 0.38f) * progress) },
+                expandedHeight = settingsSheetHeight,
+                onSheetProgressChange = { progress -> sheetInsets.follow(settingsSheetHeightPx * progress) },
                 bottomContentPadding = bottomNavOverlayPadding,
             )
         }

@@ -62,6 +62,13 @@ internal fun ShortsPagerPlaybackEffects(
                 true
         }
     val playShortId = shorts.getOrNull(playPage)?.id
+    LaunchedEffect(playPage, shorts.size, playShortId) {
+        for (offset in listOf(0, 1, 2, 3, 4, -1)) {
+            shorts.getOrNull(playPage + offset)?.id?.let { id ->
+                viewModel.loadShortDetails(id)
+            }
+        }
+    }
     val preparedShortId = remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(playPage, playShortId, targetHeight) {

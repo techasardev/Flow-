@@ -4,7 +4,6 @@ import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -17,12 +16,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.navigation.NavBackStackEntry
 import io.github.aedev.flow.ui.components.layout.navigation.FlowTab
 
-internal enum class NavTransitionKind {
-    NONE,
-    TAB,
-    PAGE,
-    SHORTS_MODAL,
-}
+internal enum class NavTransitionKind { NONE, TAB, PAGE, SHORTS_MODAL }
 
 private val INSTANT_ROUTES =
     setOf(
@@ -54,28 +48,18 @@ internal class FlowNavTransitions(
     private val searchIsTab: () -> Boolean,
     private val reducedMotion: () -> Boolean = { false },
 ) {
-    private val smoothEase = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+    private val ease = CubicBezierEasing(0.2f, 0f, 0f, 1f)
     private var tabTapTargetId: String? = null
 
-    fun markTabTap(entryId: String?) {
-        tabTapTargetId = entryId
-    }
+    fun markTabTap(entryId: String?) { tabTapTargetId = entryId }
 
     private fun AnimatedContentTransitionScope<NavBackStackEntry>.kind(isPop: Boolean): NavTransitionKind {
-        val openingModalShorts = !isPop && targetState.isModalShorts() && !initialState.isModalShorts()
-        val closingModalShorts = isPop && initialState.isModalShorts() && !targetState.isModalShorts()
-        if (openingModalShorts || closingModalShorts) return NavTransitionKind.SHORTS_MODAL
-
+        if ((!isPop && targetState.isModalShorts() && !initialState.isModalShorts()) ||
+            (isPop && initialState.isModalShorts() && !targetState.isModalShorts())
+        ) return NavTransitionKind.SHORTS_MODAL
         val tapTarget = tabTapTargetId
         if (tapTarget != targetState.id) tabTapTargetId = null
-        val kind =
-            navTransitionKind(
-                fromRoute = initialState.destination.route,
-                fromTab = initialState.flowTab(),
-                toRoute = targetState.destination.route,
-                toTab = targetState.flowTab(),
-                searchIsTab = searchIsTab(),
-            )
+        val kind = navTransitionKind(initialState.destination.route, initialState.flowTab(), targetState.destination.route, targetState.flowTab(), searchIsTab())
         val tabSwitch = kind == NavTransitionKind.TAB || (kind == NavTransitionKind.PAGE && tapTarget == targetState.id)
         return when {
             tabSwitch && reducedMotion() -> NavTransitionKind.NONE
@@ -85,84 +69,58 @@ internal class FlowNavTransitions(
     }
 
     val enter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
-        when (kind(isPop = false)) {
+        when (kind(false)) {
             NavTransitionKind.NONE -> EnterTransition.None
-            NavTransitionKind.TAB -> fadeIn(tween(130, delayMillis = 50, easing = smoothEase))
-            NavTransitionKind.SHORTS_MODAL ->
-                scaleIn(tween(240, easing = smoothEase), initialScale = 0.72f, transformOrigin = TransformOrigin.Center) +
-                    fadeIn(tween(180, easing = smoothEase))
-            NavTransitionKind.PAGE ->
-                slideInHorizontally(tween(220, easing = smoothEase)) { (it * 0.14f).toInt() } +
-                    fadeIn(tween(190, easing = smoothEase))
+            NavTransitionKind.TAB -> fadeIn(tween(150, delayMillis = 30, easing = ease))
+            NavTransitionKind.SHORTS_MODAL -> scaleIn(tween(260, easing = ease), 0.65f, TransformOrigin.Center) + fadeIn(tween(200, easing = ease))
+            NavTransitionKind.PAGE -> slideInHorizontally(tween(240, easing = ease)) { (it * 0.22f).toInt() } + fadeIn(tween(200, easing = ease))
         }
     }
 
     val exit: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
-        when (kind(isPop = false)) {
+        when (kind(false)) {
             NavTransitionKind.NONE -> ExitTransition.None
-            NavTransitionKind.TAB -> fadeOut(tween(50, easing = FastOutLinearInEasing))
-            NavTransitionKind.SHORTS_MODAL ->
-                scaleOut(tween(240, easing = smoothEase), targetScale = 0.96f, transformOrigin = TransformOrigin.Center) +
-                    fadeOut(tween(180, easing = smoothEase))
-            NavTransitionKind.PAGE ->
-                slideOutHorizontally(tween(220, easing = smoothEase)) { -(it * 0.08f).toInt() } +
-                    fadeOut(tween(140, easing = smoothEase))
+            NavTransitionKind.TAB -> fadeOut(tween(110, easing = ease))
+            NavTransitionKind.SHORTS_MODAL -> scaleOut(tween(260, easing = ease), 0.96f, TransformOrigin.Center) + fadeOut(tween(260, easing = ease), targetAlpha = 0.85f)
+            NavTransitionKind.PAGE -> slideOutHorizontally(tween(240, easing = ease)) { -(it * 0.10f).toInt() } + fadeOut(tween(180, easing = ease))
         }
     }
 
     val popEnter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
-        when (kind(isPop = true)) {
+        when (kind(true)) {
             NavTransitionKind.NONE -> EnterTransition.None
-            NavTransitionKind.TAB -> fadeIn(tween(130, delayMillis = 50, easing = smoothEase))
-            NavTransitionKind.SHORTS_MODAL ->
-                scaleIn(tween(240, easing = smoothEase), initialScale = 0.96f, transformOrigin = TransformOrigin.Center) +
-                    fadeIn(tween(180, easing = smoothEase))
-            NavTransitionKind.PAGE ->
-                slideInHorizontally(tween(220, easing = smoothEase)) { -(it * 0.08f).toInt() } +
-                    fadeIn(tween(190, easing = smoothEase))
+            NavTransitionKind.TAB -> fadeIn(tween(150, delayMillis = 30, easing = ease))
+            NavTransitionKind.SHORTS_MODAL -> scaleIn(tween(260, easing = ease), 0.96f, TransformOrigin.Center) + fadeIn(tween(260, easing = ease), initialAlpha = 0.85f)
+            NavTransitionKind.PAGE -> slideInHorizontally(tween(240, easing = ease)) { -(it * 0.10f).toInt() } + fadeIn(tween(200, easing = ease))
         }
     }
 
     val popExit: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
-        when (kind(isPop = true)) {
+        when (kind(true)) {
             NavTransitionKind.NONE -> ExitTransition.None
-            NavTransitionKind.TAB -> fadeOut(tween(50, easing = FastOutLinearInEasing))
-            NavTransitionKind.SHORTS_MODAL ->
-                scaleOut(tween(240, easing = smoothEase), targetScale = 0.72f, transformOrigin = TransformOrigin.Center) +
-                    fadeOut(tween(180, easing = smoothEase))
-            NavTransitionKind.PAGE ->
-                slideOutHorizontally(tween(220, easing = smoothEase)) { (it * 0.14f).toInt() } +
-                    fadeOut(tween(140, easing = smoothEase))
+            NavTransitionKind.TAB -> fadeOut(tween(110, easing = ease))
+            NavTransitionKind.SHORTS_MODAL -> scaleOut(tween(260, easing = ease), 0.65f, TransformOrigin.Center) + fadeOut(tween(200, easing = ease))
+            NavTransitionKind.PAGE -> slideOutHorizontally(tween(240, easing = ease)) { (it * 0.22f).toInt() } + fadeOut(tween(180, easing = ease))
         }
     }
 
     val predictivePopEnter: AnimatedContentTransitionScope<NavBackStackEntry>.(Int) -> EnterTransition = {
-        when (kind(isPop = true)) {
+        when (kind(true)) {
             NavTransitionKind.NONE -> EnterTransition.None
-            NavTransitionKind.TAB -> fadeIn(predictiveBackSpec())
-            NavTransitionKind.SHORTS_MODAL ->
-                scaleIn(predictiveBackSpec(), initialScale = 0.96f, transformOrigin = TransformOrigin.Center) +
-                    fadeIn(predictiveBackSpec())
-            NavTransitionKind.PAGE ->
-                slideInHorizontally(predictiveBackSpec()) { -(it * 0.08f).toInt() } +
-                    fadeIn(predictiveBackSpec())
+            NavTransitionKind.TAB -> fadeIn(predSpec())
+            NavTransitionKind.SHORTS_MODAL -> scaleIn(predSpec(), 0.96f, TransformOrigin.Center) + fadeIn(predSpec(), initialAlpha = 0.85f)
+            NavTransitionKind.PAGE -> slideInHorizontally(predSpec()) { -(it * 0.10f).toInt() } + fadeIn(predSpec())
         }
     }
 
     val predictivePopExit: AnimatedContentTransitionScope<NavBackStackEntry>.(Int) -> ExitTransition = {
-        when (kind(isPop = true)) {
+        when (kind(true)) {
             NavTransitionKind.NONE -> ExitTransition.None
-            NavTransitionKind.TAB -> fadeOut(predictiveBackSpec())
-            NavTransitionKind.SHORTS_MODAL ->
-                scaleOut(predictiveBackSpec(), targetScale = 0.72f, transformOrigin = TransformOrigin.Center) +
-                    fadeOut(predictiveBackSpec())
-            NavTransitionKind.PAGE ->
-                slideOutHorizontally(predictiveBackSpec()) { (it * 0.14f).toInt() } +
-                    fadeOut(predictiveBackSpec())
+            NavTransitionKind.TAB -> fadeOut(predSpec())
+            NavTransitionKind.SHORTS_MODAL -> scaleOut(predSpec(), 0.65f, TransformOrigin.Center) + fadeOut(predSpec())
+            NavTransitionKind.PAGE -> slideOutHorizontally(predSpec()) { (it * 0.22f).toInt() } + fadeOut(predSpec())
         }
     }
 
-    private fun <T> predictiveBackSpec() = tween<T>(PREDICTIVE_BACK_DURATION_MS, easing = LinearEasing)
+    private fun <T> predSpec() = tween<T>(240, easing = LinearEasing)
 }
-
-private const val PREDICTIVE_BACK_DURATION_MS = 240
